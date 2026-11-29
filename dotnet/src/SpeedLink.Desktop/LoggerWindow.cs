@@ -494,7 +494,10 @@ public partial class MainWindow
     }
     private void VerifyLoggerSmoke(string[] args)
     {
-        if (loggerRows.Count != 38 || LoggerDefinition.Known.Count != RomInspector.KnownProfiles.Count || LoggerStartButton.IsEnabled || LoggerStopButton.IsEnabled || loggerCalibration is not null)
+        if (loggerRows.Count != 38 || LoggerDefinition.Known.Count == 0 ||
+            LoggerDefinition.Known.SelectMany(definition => definition.SoftwareIds)
+                .Any(id => !RomInspector.KnownProfiles.Any(profile => profile.Calibration == id)) ||
+            LoggerStartButton.IsEnabled || LoggerStopButton.IsEnabled || loggerCalibration is not null)
             throw new InvalidOperationException("Unexpected logger startup state.");
         if (!Resource("SpeedLink.LoggerHelp.md").Contains("Start logging", StringComparison.Ordinal)) throw new InvalidDataException("Logger help missing.");
         Pages.SelectedIndex = 2; LoggerSearchBox.Text = "fuel";

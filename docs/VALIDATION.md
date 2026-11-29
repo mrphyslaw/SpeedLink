@@ -213,7 +213,7 @@
   ECUs, power loss during erase, and in-vehicle programming remain pending.
   Mongoose write and recovery have synthetic desktop and transport coverage.
   Its physical programming tests remain pending.
-  Gen 2 flashing is planned for an upcoming release. [Flashing guide](FLASHING.md)
+  Current Gen 2 results are recorded separately in the [Gen 2 bench scope](GEN2_BENCH_TESTS.md).
 
 ## Logging restart and performance — 0.7.0-alpha.8
 

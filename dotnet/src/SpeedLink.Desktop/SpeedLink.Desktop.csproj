@@ -13,6 +13,7 @@
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../../firmware/gen2/driver.bin" LogicalName="SpeedLink.Gen2FlashDriver.bin" />
     <Resource Include="Assets/SpeedLink.ico" />
     <ProjectReference Include="../SpeedLink.Core/SpeedLink.Core.csproj" />
     <ProjectReference Include="../SpeedLink.Serial/SpeedLink.Serial.csproj" />
@@ -25,6 +26,7 @@
     <EmbeddedResource Include="../../../docs/EDITOR.md" LogicalName="SpeedLink.EditorHelp.md" />
     <EmbeddedResource Include="../../../docs/TUNING_HELP.md" LogicalName="SpeedLink.TuningHelp.md" />
     <EmbeddedResource Include="../../../docs/GEN2.md" LogicalName="SpeedLink.Gen2Help.md" />
+    <EmbeddedResource Include="../../../docs/GEN2_FLASHING.md" LogicalName="SpeedLink.Gen2FlashingHelp.md" />
     <EmbeddedResource Include="../../../docs/FLASHING.md" LogicalName="SpeedLink.FlashingHelp.md" />
     <EmbeddedResource Include="../../../docs/TROUBLESHOOTING.md" LogicalName="SpeedLink.SupportHelp.md" />
     <EmbeddedResource Include="../../../docs/NAVIGATION.md" LogicalName="SpeedLink.NavigationHelp.md" />

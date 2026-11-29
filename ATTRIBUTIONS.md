@@ -30,3 +30,11 @@ and embedded under Help & licenses. Adapter drivers are installed separately.
 
 Mazda, Mazdaspeed and vLinker names identify the platform and supported hardware.
 SpeedLink is an independent project and is not affiliated with those vendors.
+
+## Gen 2 ECU RAM program
+
+The separately executed ECU RAM program uses an MIT-licensed SpeedLink wrapper
+and Freescale MPC5500 H7F 3.2.3 FlashInit, FlashErase and FlashProgram routines.
+Their original distribution license is retained in
+[firmware/gen2/vendor/LICENSE.txt](firmware/gen2/vendor/LICENSE.txt) and bundled
+under Help & licenses. These routines are not relicensed under the host application license.

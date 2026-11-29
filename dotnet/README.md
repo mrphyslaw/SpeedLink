@@ -92,7 +92,7 @@ or ECU attached when running an ECU simulator through physical adapters.
 
 ## License
 
-GPL-3.0-or-later. See the repository LICENSE and this folder’s ATTRIBUTIONS.md. Runtime and dependency notices are bundled under Help & licenses. No ROM images or vendor drivers are included.
+GPL-3.0-or-later. See the repository LICENSE and this folder’s ATTRIBUTIONS.md. Runtime and dependency notices are bundled under Help & licenses. No ROM images or PC adapter drivers are included. The separately executed Gen 2 ECU RAM program includes Freescale routines under their bundled vendor license; see firmware/gen2 in the source tree.
 
 ## Diagnostic support reports
 

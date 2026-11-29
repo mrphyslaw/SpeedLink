@@ -57,7 +57,8 @@ public class MultiRomLoggerTests
         using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", "Catalog.json")));
         var expected = Profiles.Select(row => (string)row[0]).Order().ToArray();
         Assert.Equal(expected, LoggerDefinition.Known.SelectMany(p => p.SoftwareIds).Order().ToArray());
-        Assert.Equal(expected, RomInspector.KnownProfiles.Select(p => p.Calibration).Order().ToArray());
+        Assert.All(expected, id => Assert.Contains(RomInspector.KnownProfiles, p => p.Calibration == id));
+        Assert.Null(LoggerDefinition.ForCalibration("L3ECEA000"));
         Assert.Equal(3213, Profiles.Sum(row => (int)row[3]));
         Assert.Equal(420, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
         Assert.Equal(40, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));

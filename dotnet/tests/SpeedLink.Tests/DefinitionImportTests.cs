@@ -8,6 +8,7 @@ namespace SpeedLink.Tests;
 public sealed class DefinitionImportTests
 {
     public static IEnumerable<object[]> Profiles => RomInspector.KnownProfiles.Select(p => new object[] { p.Calibration });
+    public static IEnumerable<object[]> LoggerProfiles => LoggerDefinition.Known.SelectMany(p => p.SoftwareIds).Select(id => new object[] { id });
     private static string WriteEditor(TempFolder folder, string calibration, Action<XDocument>? change = null)
     {
         var xml = XDocument.Parse(Encoding.UTF8.GetString(DefinitionLibrary.BundledBytes(DefinitionKind.Editor, calibration)));
@@ -39,7 +40,7 @@ public sealed class DefinitionImportTests
         Assert.False(library.Load().Entries.Single(e => e.Kind == DefinitionKind.Editor && e.Calibration == calibration).Imported);
         Assert.Equal("import-test", editor.Definition.Version);
     }
-    [Theory, MemberData(nameof(Profiles))]
+    [Theory, MemberData(nameof(LoggerProfiles))]
     public void LoggerImportOverridesDecoderAndPreservesBundledFallback(string calibration)
     {
         using var folder = new TempFolder(); var library = new DefinitionLibrary(Path.Combine(folder.Path, "installed"));

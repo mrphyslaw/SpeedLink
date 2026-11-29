@@ -53,6 +53,7 @@ internal sealed partial class FlashWorkspace : UserControl
     internal string ActivityMessage => checking ? probeStatus.Text : loading && !identifying ? "Checking flash files…" : status.Text;
     internal event Action? HardwareUseChanged;
     internal event Action? ConnectionRequested;
+    internal event Action? Gen2Requested;
     private bool uiStateFailed;
     private readonly Func<IBenchFlashTransport>? offlineFactory;
     private readonly (RomInspector Inspector, TuningCodeGuard CodeGuard)? simulation;
@@ -72,7 +73,9 @@ internal sealed partial class FlashWorkspace : UserControl
         var top = new StackPanel { Margin = new(20), MaxWidth = 1050, HorizontalAlignment = HorizontalAlignment.Stretch };
         Content = new ScrollViewer { Content = top, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         top.Children.Add(new TextBlock { Text = "Flash & Recovery", FontSize = 25, FontWeight = FontWeights.SemiBold });
-        top.Children.Add(new TextBlock { Text = "Gen 1 only · Tactrix or vLinker FS · Mongoose-Plus ISO/CAN3 experimental", Foreground = UiTheme.Amber, Margin = new(0, 5, 0, 8), TextWrapping = TextWrapping.Wrap });
+        var gen2Button=new Button {Content="Gen 2 flashing & recovery…",HorizontalAlignment=HorizontalAlignment.Left,Margin=new(0,8,0,4)};
+        gen2Button.Click+=(_,_)=>Gen2Requested?.Invoke();top.Children.Add(gen2Button);inputs.Add(gen2Button);
+        top.Children.Add(new TextBlock { Text = "Gen 1 controls below · Tactrix or vLinker FS · Mongoose-Plus ISO/CAN3 experimental", Foreground = UiTheme.Amber, Margin = new(0, 5, 0, 8), TextWrapping = TextWrapping.Wrap });
         top.Children.Add(new TextBlock { Text = "Preserves the first 32 KiB. Erases and rewrites the complete application. Requires a verified original SpeedLink backup. After reset, each readback compares every byte with the intended image.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) });
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 5, 0, 8) }; top.Children.Add(modes);
         modes.Children.Add(writeMode); modes.Children.Add(recoverMode); inputs.AddRange([writeMode, recoverMode]);

@@ -2,6 +2,13 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: ['mrphyslaw/release-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag matching Directory.Build.props (for example v0.8.0-alpha.20)'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -27,16 +34,25 @@ jobs:
           persist-credentials: false
       - name: Require a release commit from main
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-          node --input-type=module -e 'import {verifyPackage} from "./.github/scripts/release.mjs"; if(!process.env.RELEASE_TAG.startsWith("v")) process.exit(1);'
+          tag="$REQUESTED_TAG"
+          if [ -z "$tag" ]; then
+            case "$GITHUB_REF" in
+              refs/tags/v*) tag="${GITHUB_REF#refs/tags/}" ;;
+              refs/heads/mrphyslaw/release-v*) tag="${GITHUB_REF#refs/heads/mrphyslaw/release-}" ;;
+              *) echo 'Unsupported release ref'; exit 1 ;;
+            esac
+          fi
+          RELEASE_TAG="$tag" node --input-type=module -e 'if(!/^v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(process.env.RELEASE_TAG)) process.exit(1);'
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-package
           path: release
       - name: Verify the package before attestation
-        run: node --input-type=module -e 'import {verifyPackage} from "./.github/scripts/release.mjs"; verifyPackage("release", process.env.GITHUB_REF_NAME, process.env.GITHUB_SHA);'
+        run: node --input-type=module -e 'import {verifyPackage} from "./.github/scripts/release.mjs"; verifyPackage("release", process.env.RELEASE_TAG, process.env.GITHUB_SHA);'
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-path: release/*

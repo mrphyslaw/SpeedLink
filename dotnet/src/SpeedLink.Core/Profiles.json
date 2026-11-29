@@ -401,5 +401,62 @@
     "LoopAddress": 660932,
     "LoopSize": 64,
     "LoopSha256": "905e31471b165c156c9d7bffbbe1789256e8bf0ade616dc6c11204784297274c"
+  },
+  {
+    "Calibration": "L3ECEA000",
+    "Model": "Mazdaspeed3 / Mazda3 MPS (Gen2)",
+    "IdentityOffset": 18284,
+    "Identity": "L3ECEA000L3T6020",
+    "BootSha256": "0edb75bd8d046e722654818b569119ea515608af2c17ca59fddf987579263610",
+    "ChecksumStart": 16384,
+    "CorrectionAddress": 262080,
+    "LayoutWords": [],
+    "LoopAddress": null,
+    "LoopSize": null,
+    "LoopSha256": "235dc5bfa8c8b19ea7f7051fbd281c2807859dbb22d9ffbf03e6531a59794b58",
+    "Family": "Gen2",
+    "BootLength": 16384,
+    "SumRanges": [
+      {
+        "Address": 16384,
+        "Length": 98304
+      },
+      {
+        "Address": 131072,
+        "Length": 655360
+      }
+    ],
+    "RoutineRanges": [
+      {
+        "Address": 77160,
+        "Length": 72
+      },
+      {
+        "Address": 77232,
+        "Length": 26
+      },
+      {
+        "Address": 77536,
+        "Length": 168
+      }
+    ],
+    "Markers": [
+      {
+        "Address": 16384,
+        "Value": 23205
+      },
+      {
+        "Address": 114686,
+        "Value": 42330
+      },
+      {
+        "Address": 131072,
+        "Value": 23205
+      },
+      {
+        "Address": 1048574,
+        "Value": 42330
+      }
+    ]
   }
 ]

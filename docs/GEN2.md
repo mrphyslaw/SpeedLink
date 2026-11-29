@@ -1,14 +1,17 @@
 # Experimental Gen 2 support
 
-L3CGEE000 adds a Gen 2 editor definition and a stock-ROM logger. Reading uses
-a separate Gen 2 application protocol. Real ECU acceptance, measured sensor
-values and update rates remain unverified. Gen 2 flashing is planned for an
-upcoming release. [The current flashing workflow](FLASHING.md) supports Gen 1 only.
+L3CGEE000 has a Gen 2 editor definition and a stock-ROM logger. L3ECEA000 adds
+295 tuning entries and 156 DTC controls with native checksum correction on save.
+Its logger identifiers have not been established. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
+L3CGEE000 through Tactrix and vLinker FS. L3ECEA000 passed the recorded bench
+write/recovery tests; L3CGEE000 physical qualification is pending. Reading uses a
+separate Gen 2 application protocol. Gen 2 logger sensor values and update rates
+remain unverified. See the [bench test scope](GEN2_BENCH_TESTS.md) before programming.
 
 ## Standard engine diagnostics
 
 The **Diagnostics** page uses normal OBD services independently of the Gen 2
-ROM reader and the Gen 1-only flashing workflow. No ROM file is needed.
+ROM reader and programming workflows. No ROM file is needed.
 Service support depends on the ECU. Gen 2 hardware qualification is pending;
 unsupported services and communication errors remain explicit.
 [Engine diagnostics guide](DIAGNOSTICS.md)
@@ -37,7 +40,7 @@ logging addresses or checksum rules from L3CGEE000.
 
 ## Editor and integrity
 
-The L3CGEE000 definition has 293 tuning entries and 155 DTC reporting controls.
+The L3CGEE000 definition has 295 tuning entries and 155 DTC reporting controls.
 Six MAP scaling controls cover the shared control and diagnostic conversion and
 the separate logging conversion. Both use sensor voltage times two multipliers,
 then subtract the offset in kPa. Keep the corresponding values matched. The

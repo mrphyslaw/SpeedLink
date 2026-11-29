@@ -1,10 +1,19 @@
 # Bundled tuning definitions
 
-These twelve XML files are SpeedLink snapshots of the MazdaSpeedDefs definitions,
+These thirteen XML files are SpeedLink snapshots of the MazdaSpeedDefs definitions,
 incorporated under its MIT license (LICENSE in this folder). They
 are embedded into the executable. No ROM image or commercial software is bundled.
 
 Source: https://github.com/mrphyslaw/MazdaSpeedDefs
+
+L3ECEA000 is the complete, byte-identical XML from upstream commit
+[`bbb7384`](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/bbb73849fa82cf16e4aa1967f7793d83ca6ad18a).
+It includes 295 tuning entries and 156 DTC controls for L3ECEA000L3T6020.
+The matching native checksum policy, markers and program signature are bundled.
+Its logging identifiers have not been ported from another calibration.
+Display help for the corresponding knock-reference and encoded injector controls
+uses SpeedLink's established Gen 2 wording; the upstream file and storage/scaling
+remain intact. A legacy “UI label” suffix is removed from the displayed unit.
 
 The full upstream definitions at [2882a15](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/2882a15020134bb2fc2e26cc3319eec894504d17)
 include separate front wideband and rear O2 fuel-feedback gain and response-period

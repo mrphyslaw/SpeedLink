@@ -21,7 +21,7 @@ Running read/log/diagnostic operations keep a status strip and Stop action visib
 - **ECU:** Diagnostics, Read backup and Saved backups.
 - **Editor:** Maps and **ROM information…** for the saved file's identity/integrity.
 - **Logging:** Live data and Recordings.
-- **Flash & Recovery:** Gen 1 writing and interrupted-write recovery. Gen 2 flashing is planned.
+- **Flash & Recovery:** Gen 1 writing and interrupted-write recovery, plus the separate Gen 2 entry for L3ECEA000/L3CGEE000.
 
 The adapter dropdown contains the COM port/baud or registered J2534 driver and
 **Refresh devices**. A programming operation releases an idle ordinary connection
@@ -55,7 +55,7 @@ after a ROM read before using diagnostics.
    ROM-specific checksum/integrity checks. The original and existing files are preserved.
 
 Drag the table/preview divider to resize it. **Map → Fit entire map** restores automatic
-sizing. Ctrl+B hides or restores the browser. Editing requires one of the twelve
+sizing. Ctrl+B hides or restores the browser. Editing requires one of the thirteen
 [supported stock program layouts](SUPPORTED_ROMS.md). Static axes are read-only
 and extended or patched layouts are unsupported.
 

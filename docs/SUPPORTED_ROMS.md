@@ -6,7 +6,7 @@ Editor exports always apply the profile's mandatory checksum/integrity policy;
 checksum correction and verification cannot be disabled when saving an edited ROM.
 See the [editor save requirement](EDITOR.md).
 
-All twelve layouts below have bundled editor definitions. File inspection uses the
+All thirteen layouts below have bundled editor definitions. File inspection uses the
 same list to select a known integrity policy. Unknown images can be backed up and
 reopened for file inspection with size and SHA-256 checks.
 
@@ -26,6 +26,7 @@ reopened for file inspection with size and SHA-256 checks.
 | L33XEH000 | Mazdaspeed3 / Axela | 0x048000 | 0x048000 |
 | L37JEF000 | Mazda CX-7 2.3 DISI Turbo (2007 automatic, reported) | 0x048000 | 0x048000 |
 | L3CGEE000 | Mazdaspeed3 / Mazda3 MPS (Gen 2) | Native code sum with split ranges | 0x03FFC0 |
+| L3ECEA000 | Mazdaspeed3 / Mazda3 MPS (2012 Gen 2) | Native code sum with split ranges | 0x03FFC0 |
 
 These layouts correspond to the published or locally prepared MazdaSpeedDefs
 definitions. File checks use each ROM's identity, boot fingerprint and checksum
@@ -34,7 +35,8 @@ checksum is not guessed. Read success does not require a passing known-ROM check
 
 ## Stock-ROM logging
 
-All twelve layouts have logger profiles. L38KEG000, L38KEH000 and the three
+Twelve layouts have logger profiles. L3ECEA000 has editor and backup support;
+its native logger profile remains to be established. L38KEG000, L38KEH000 and the three
 L39S variants have 38 parameters. L3M7EF000, L33XEH000 and L3P4EM000 have 35.
 L35HEH000 and the CX-7 L37JEF000 have 36.
 L37JEF000 uses its own MAP calibration from the current ECU backup. Desired fuel
@@ -57,7 +59,10 @@ Eleven **Gen 1** layouts in the table support writing and stock recovery with th
 bundled definition and a verified original backup from the same ECU. They include
 ten Mazdaspeed/MPS layouts and the Mazda CX-7 L37JEF000. CX-7 backup, write, and
 recovery paths have offline coverage. Physical CX-7 testing is pending.
-L3CGEE000 is Gen 2. Gen 2 flashing is planned for an upcoming release.
+L3CGEE000 and L3ECEA000 support the [Gen 2 flashing and stock recovery workflow](GEN2_FLASHING.md)
+through Tactrix or vLinker FS. L3ECEA000 passed stock writing and early/late
+interrupted recovery on an isolated bench. L3CGEE000 physical qualification,
+physical cold power-cycle recovery and in-vehicle Gen 2 testing are pending.
 [Flashing and recovery guide](FLASHING.md)
 
 ## Validation limits
@@ -67,4 +72,4 @@ The shared reader has been tested through real adapters against a simulated ECU.
 L3M6EG000 has a hardware backup with two matching 1 MiB passes through vLinker FS.
 A user has also reported a successful Mongoose ECU dump; formal adapter and
 vehicle qualification remains incomplete. The physical programming results
-currently cover one L3M6EG000 bench ECU. [Validation scope](VALIDATION.md)
+cover L3M6EG000 (Gen 1) and L3ECEA000 (Gen 2) bench ECUs. [Validation scope](VALIDATION.md)
