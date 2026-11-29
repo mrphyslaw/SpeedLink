@@ -7,11 +7,17 @@ namespace SpeedLink.Core;
 public static class SecurityAccess
 {
     public static byte[] SeedKey(ReadOnlySpan<byte> seed)
+        => DeriveKey(seed, "MazdA"u8);
+
+    internal static byte[] Gen2ProgrammingKey(ReadOnlySpan<byte> seed)
+        => DeriveKey(seed, "IvfeR"u8);
+
+    private static byte[] DeriveKey(ReadOnlySpan<byte> seed, ReadOnlySpan<byte> suffix)
     {
         if (seed.Length != 3)
             throw new InvalidDataException("The read-access seed must contain exactly three bytes.");
         uint state = 0xC541A9;
-        foreach (var value in seed.ToArray().Concat("MazdA"u8.ToArray()))
+        foreach (var value in seed.ToArray().Concat(suffix.ToArray()))
         {
             int current = value;
             for (int bit = 0; bit < 8; bit++)

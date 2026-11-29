@@ -4,3 +4,9 @@
 *.bat text eol=crlf
 # Preserve the upstream tuning snapshots byte for byte, including their CRLFs.
 definitions/tuning/*.xml -text -whitespace
+# Preserve the vendor's source arrays and compiled ECU program exactly.
+firmware/gen2/vendor/*.c -text -whitespace
+firmware/gen2/driver.bin binary
+# Retain the original third-party license formatting.
+firmware/gen2/vendor/LICENSE.txt -whitespace
+dotnet/third_party/Gen2-Freescale-LICENSE.txt -whitespace

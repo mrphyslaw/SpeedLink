@@ -69,7 +69,7 @@ public class BenchFlashTests
             BenchFlashWorkflow.IsNativeWriterVerified(profile.Calibration)));
 
         using var temp = new TempFolder();
-        var gen2 = bundled.Single(profile => profile.Family == "Gen2");
+        var gen2 = bundled.First(profile => profile.Family == "Gen2");
         string backup = TestBackup(temp.Path, Fixture.Image(gen2), gen2.Identity, Chassis);
         Assert.Throws<InvalidDataException>(() => SimPlan(backup, backup));
 

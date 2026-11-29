@@ -70,3 +70,12 @@ node --test .github/scripts/release-retention.test.mjs
 The daily catch-up also covers releases created using another workflow's
 `GITHUB_TOKEN`, which does not trigger follow-on release workflows. See
 [workflow trigger rules](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-when-your-workflow-runs/triggering-a-workflow).
+
+## Publish a version
+
+Set the version and changelog, merge the tested source into main, then push a
+matching `v*` tag or a `mrphyslaw/release-v*` branch from that main commit.
+The Release workflow also accepts an explicit tag through Run workflow. Every
+route runs the complete checks, requires main ancestry, verifies exact source
+and executable hashes, and publishes the tested package with provenance.
+A release branch name must end in the same version tag recorded in the package.

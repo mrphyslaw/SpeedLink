@@ -49,6 +49,15 @@ public sealed class TuningTable
 
 public sealed class TuningDefinition
 {
+    private static readonly Lazy<IReadOnlyDictionary<string, (string Units, string Description)>> gen2DisplayHelp = new(() =>
+    {
+        // Share the established Gen 2 explanations for the same native controls.
+        // Keep the imported XML, addresses, dimensions and scaling intact.
+        using var stream = typeof(TuningDefinition).Assembly.GetManifestResourceStream("SpeedLink.Core.Tuning.L3CGEE000.xml")!;
+        return XDocument.Load(stream).Root!.Element("rom")!.Elements("table")
+            .Where(t => (string?)t.Attribute("name") is "Knock Retard Additive" or "Knock Retard Multiplier" or "Injector Base Pulsewidth - 1" or "Injector Base Pulsewidth - 2")
+            .ToDictionary(t => (string)t.Attribute("name")!, t => ((string)t.Element("scaling")!.Attribute("units")!, t.Element("description")!.Value));
+    });
     public required string Calibration { get; init; }
     public required string Model { get; init; }
     public required string Version { get; init; }
@@ -106,13 +115,17 @@ public sealed class TuningDefinition
                 throw new InvalidDataException("Invalid dimensions or unsupported dynamic axes.");
             var endian = Attr(node, "endian");
             if (endian is not ("big" or "little")) throw new InvalidDataException("Invalid byte order.");
+            string units = ((string?)scaling.Attribute("units") ?? "").Replace(" (UI label)", "", StringComparison.Ordinal);
+            string description = node.Element("description")?.Value ?? "";
+            if (Text("internalidstring") == "L3ECEA000L3T6020" && gen2DisplayHelp.Value.TryGetValue(Attr(node, "name"), out var help))
+            { units = help.Units; description = help.Description; }
             var result = new TuningTable
             {
                 Name = Attr(node, "name"), Category = Attr(node, "category"), Kind = kind,
                 Storage = Attr(node, "storagetype"), Address = Address(Attr(node, "storageaddress")),
                 Columns = columns, Rows = rows, BigEndian = endian == "big",
-                Units = (string?)scaling.Attribute("units") ?? "", Format = (string?)scaling.Attribute("format") ?? "0.####",
-                Description = node.Element("description")?.Value ?? "",
+                Units = units, Format = (string?)scaling.Attribute("format") ?? "0.####",
+                Description = description,
                 Decode = ScalingExpression.Compile(Attr(scaling, "expression")), Encode = ScalingExpression.Compile(Attr(scaling, "to_byte")),
                 Bits = bits, BitNames = node.Elements("bit").Select(b => Attr(b, "name")).ToArray(),
                 States = node.Elements("state").Select(s => new TuningState(Attr(s, "name"), ulong.Parse(Attr(s, "data"), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray(),

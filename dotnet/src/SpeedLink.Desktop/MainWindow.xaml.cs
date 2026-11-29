@@ -410,6 +410,7 @@ public partial class MainWindow : Window
         foreach (var name in Assembly.GetExecutingAssembly().GetManifestResourceNames().Where(x => x.StartsWith("SpeedLink.Notices.", StringComparison.Ordinal)))
             documents["Notices / " + name[18..]] = name;
         documents["Gen 1 flashing and recovery"] = "SpeedLink.FlashingHelp.md";
+        documents["Gen 2 flashing and recovery"] = "SpeedLink.Gen2FlashingHelp.md";
         documents["Engine diagnostics"] = "SpeedLink.ObdHelp.md";
         documents["Navigation"] = "SpeedLink.NavigationHelp.md";
         documents["Tuning guide"] = "SpeedLink.TuningHelp.md";
@@ -568,6 +569,9 @@ public partial class MainWindow : Window
                 simulatorAvailable = false,
                 liveProgrammingEnabled = true,
                 programmingFamily = "Gen1",
+                programmingFamilies = new[] { "Gen1", "Gen2" },
+                gen2ProgrammingTargets = new[] { "L3ECEA000", "L3CGEE000" },
+                gen2BenchTestedTargets = new[] { "L3ECEA000" },
                 experimentalProgrammingAdapters = new[] { "Mongoose-Plus ISO/CAN3" },
                 programmingTargets = RomInspector.KnownProfiles.Where(profile => BenchFlashWorkflow.IsNativeWriterVerified(profile.Calibration))
                     .Select(profile => profile.Calibration).ToArray(),

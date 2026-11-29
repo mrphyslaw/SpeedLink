@@ -92,7 +92,8 @@ public partial class MainWindow
             throw new InvalidOperationException("The permanent application menus are incomplete.");
         if (!menu[4].Items.OfType<MenuItem>().Any(item => Equals(item.Header, "Gen 1 _flashing and recovery…")) ||
             !menu[5].Items.OfType<MenuItem>().Any(item => Equals(item.Tag, "Gen 1 flashing and recovery")) ||
-            !Resource("SpeedLink.FlashingHelp.md").Contains("Gen 2 flashing is planned", StringComparison.Ordinal))
+            !menu[4].Items.OfType<MenuItem>().Any(item => Equals(item.Header, "Gen 2 flashing and recovery…")) ||
+            !Resource("SpeedLink.FlashingHelp.md").Contains("Gen 2 flashing and recovery", StringComparison.Ordinal))
             throw new InvalidOperationException("Gen 1 flashing or the built-in guide is missing from the menus.");
         if (ApplicationSaveMenu.IsEnabled || EditorPane.UndoButton.IsEnabled || EditorPane.CompareButton.IsEnabled)
             throw new InvalidOperationException("Editing is available without a ROM.");

@@ -24,3 +24,6 @@ dotnet/publish/
 dotnet/release/
 runtime-update.json
 runtime-update.patch
+
+# Separate ECU RAM program, not a ROM image.
+!firmware/gen2/driver.bin
