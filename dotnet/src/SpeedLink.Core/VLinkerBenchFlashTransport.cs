@@ -4,12 +4,12 @@ using System.Text;
 
 namespace SpeedLink.Core;
 
-public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonotonicClock? clock = null) : IBenchFlashTransport
+public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonotonicClock? clock = null, bool gen2LocalTest = false) : IBenchFlashTransport
 {
     private readonly VLinkerReadTransport link = new(serial, clock);
     public string Mode => link.Mode;
-    public string Adapter => link.Adapter + " · Gen 1 programming";
-    public int ReadChunkSize => link.ReadChunkSize;
+    public string Adapter => link.Adapter + (gen2LocalTest ? " · Gen 2 programming" : " · Gen 1 programming");
+    public int ReadChunkSize => gen2LocalTest ? 1023 : link.ReadChunkSize;
     public bool ReadAttempted { get => link.ReadAttempted; set => link.ReadAttempted = value; }
     public string? CloseWarning => link.CloseWarning;
     public int BatteryMillivolts
@@ -34,7 +34,7 @@ public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonoto
         link.InitializeBench();
     }
 
-    public byte[] Exchange(byte[] request) => link.ExchangeBench(request);
+    public byte[] Exchange(byte[] request) => link.ExchangeBench(request, gen2LocalTest);
     public void Dispose() => link.Dispose();
 }
 
@@ -50,9 +50,10 @@ public sealed partial class VLinkerReadTransport
         catch { Failed = true; throw; }
     }
 
-    internal byte[] ExchangeBench(byte[] request)
+    internal byte[] ExchangeBench(byte[] request, bool gen2LocalTest = false)
     {
-        BenchRequestPermit.CheckRequest(request);
+        if (gen2LocalTest) Gen2FlashProtocol.CheckRequest(request);
+        else BenchRequestPermit.CheckRequest(request);
         if (request[0] is 0x09 or 0x01 or 0x23)
             return ExchangeRead(request, 12);
         if (!Ready || Failed)

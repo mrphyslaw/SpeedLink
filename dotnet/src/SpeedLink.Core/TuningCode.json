@@ -58,5 +58,10 @@
     "Calibration": "L3M6EG000",
     "CodeStart": 258048,
     "Sha256": "05016e33748cf00ef61d861349004a802d4be4875ba7a8ff821242b69524de68"
+  },
+  {
+    "Calibration": "L3ECEA000",
+    "CodeStart": 16384,
+    "Sha256": "4520165264356c228c90b4fbb3405556e6116934f21533b34ca30881786f6aa0"
   }
 ]

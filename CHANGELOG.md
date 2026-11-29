@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0-alpha.20
+
+- Add the complete L3ECEA000 Gen 2 definition: 295 tuning controls, 156 DTC controls, verified backups and mandatory checksum correction on save. Enhanced logging for this ROM remains unavailable.
+- Add Gen 2 writing and stock recovery for L3ECEA000/L3CGEE000 through Tactrix and vLinker FS, accessible from Flash & Recovery and Tools. Preserve both boot regions, erase all ten application regions before transfer, check every region CRC and require two complete post-reset readbacks.
+- Find verified Gen 2 originals from remembered backup folders and discover interrupted runs without a JSON file picker. Retain support for journals created by the local test builds.
+- Validate L3ECEA000 stock writes and cross-adapter recovery after early and late host interruptions. All eight full readbacks matched the original. Physical cold power-cycle recovery, in-vehicle Gen 2 programming and L3CGEE000 hardware qualification remain untested.
+- Use the existing FTDI backend for Gen 2 vLinker programming. Measured application transfer was about 96 seconds with vLinker and 75 seconds with Tactrix, excluding full readback time.
+
 ## 0.8.0-alpha.19
 
 - Add offline editing and checksum-verified exports for the Mazda CX-7 L37JEF000 ROM. The 892 bundled controls include the new in-gear and neutral idle targets indexed by coolant temperature.

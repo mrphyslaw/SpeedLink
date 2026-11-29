@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 
 [assembly: InternalsVisibleTo("SpeedLink")]
 [assembly: InternalsVisibleTo("SpeedLink.Tests")]
+[assembly: InternalsVisibleTo("SpeedLink.Gen2Bench")]
 
 namespace SpeedLink.Core;
 
@@ -132,7 +133,14 @@ public sealed class BenchFlashPlan
 /// <summary>Only one explicitly prepared request may cross the private native write boundary.</summary>
 public sealed class BenchRequestPermit
 {
+    public bool Gen2 { get; private init; }
     private string? expected;
+    public void Validate(ReadOnlySpan<byte> request)
+    {
+        if (Gen2) Gen2FlashProtocol.CheckRequest(request);
+        else CheckRequest(request);
+    }
+    public static BenchRequestPermit ForGen2LocalTest() => new() { Gen2 = true };
     public static void CheckRequest(ReadOnlySpan<byte> request)
     {
         bool allowed = request.SequenceEqual(new byte[] { 9, 2 }) || request.SequenceEqual(new byte[] { 9, 4 }) ||
@@ -151,6 +159,7 @@ public sealed class BenchRequestPermit
     }
     public void Prepare(byte[] request)
     {
+        Validate(request);
         if (expected is not null) throw new TransportException("A request is already outstanding.");
         expected = RomInspector.Hash(request);
     }

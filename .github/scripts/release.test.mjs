@@ -12,7 +12,7 @@ function fixture() {
   const names = ['SpeedLink.exe', `SpeedLink-${tag}-source.zip`];
   for (const name of names) writeFileSync(join(folder, name), 'synthetic packaging test');
   const files = Object.fromEntries(names.map(name => [name, digest(name)]));
-  writeFileSync(join(folder, 'release.json'), JSON.stringify({ schemaVersion: 1, version: tag.slice(1), tag, sourceCommit: sha, files, architecture: 'win-x86', ecuProgrammingEnabled: true, programmingFamily: 'Gen1' }));
+  writeFileSync(join(folder, 'release.json'), JSON.stringify({ schemaVersion: 1, version: tag.slice(1), tag, sourceCommit: sha, files, architecture: 'win-x86', ecuProgrammingEnabled: true, programmingFamily: 'Gen1', programmingFamilies: ['Gen1','Gen2'], gen2ProgrammingTargets: ['L3ECEA000','L3CGEE000'] }));
   writeFileSync(join(folder, 'SHA256SUMS.txt'), [...names, 'release.json'].map(name => `${digest(name)}  ${name}`).join('\n') + '\n');
   return folder;
 }
@@ -53,13 +53,13 @@ for (const failure of ['upload', 'digest', 'host', 'inventory', 'existing']) tes
     if (failure === 'host') assert.equal(fake.calls.some(c => c.host === 'example.com'), false);
   } finally { rmSync(folder, { recursive: true }); }
 });
-for (const failure of ['changed executable', 'wrong commit', 'wrong tag', 'extra file', 'missing hashes', 'Gen 2 programming']) test(`rejects ${failure}`, () => {
+for (const failure of ['changed executable', 'wrong commit', 'wrong tag', 'extra file', 'missing hashes', 'invalid primary programming family']) test(`rejects ${failure}`, () => {
   const folder = fixture();
   try {
     if (failure === 'changed executable') writeFileSync(join(folder, 'SpeedLink.exe'), 'different');
     if (failure === 'extra file') writeFileSync(join(folder, 'image.bin'), 'not allowed');
     if (failure === 'missing hashes') writeFileSync(join(folder, 'SHA256SUMS.txt'), '');
-    if (failure === 'Gen 2 programming') {
+    if (failure === 'invalid primary programming family') {
       const manifestPath = join(folder, 'release.json');
       const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
       manifest.programmingFamily = 'Gen2';
