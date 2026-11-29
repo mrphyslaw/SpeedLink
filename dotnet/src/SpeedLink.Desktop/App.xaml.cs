@@ -7,6 +7,26 @@ public partial class App : Application
     {
         base.OnStartup(e);
         InstallCrashReporting();
+        if (e.Args.Contains("--gen2-flash-smoke", StringComparer.Ordinal)||e.Args.Contains("--gen2-local-smoke", StringComparer.Ordinal))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            string Get(string key) { int i = Array.IndexOf(e.Args, key); return i >= 0 && i + 1 < e.Args.Length ? e.Args[i + 1] : throw new ArgumentException("Missing " + key); }
+            Gen2FlashWindow? local = null;
+            try
+            {
+                local = new Gen2FlashWindow(System.IO.Path.Combine(Get("--output"), "data")); MainWindow = local;
+                string? recoveryJournal=e.Args.Contains("--journal",StringComparer.Ordinal)?Get("--journal"):null;
+                var report = await local.Smoke(e.Args.Contains("--file",StringComparer.Ordinal)?Get("--file"):"", System.IO.Path.Combine(Get("--output"), recoveryJournal is null?"gen2-flashing.png":"gen2-recovery.png"),recoveryJournal,e.Args.Contains("--auto-backup",StringComparer.Ordinal));
+                System.IO.File.WriteAllText(Get("--smoke-report"), System.Text.Json.JsonSerializer.Serialize(report));
+                local.Close(); Shutdown(0);
+            }
+            catch (Exception error)
+            {
+                System.IO.File.WriteAllText(Get("--smoke-report"), System.Text.Json.JsonSerializer.Serialize(new { passed = false, error = error.ToString() }));
+                local?.Close(); Shutdown(1);
+            }
+            return;
+        }
         if (await RunCrashChecks(e.Args)) return;
         if (e.Args.Contains("--obd-smoke", StringComparer.Ordinal))
         {

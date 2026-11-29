@@ -1,7 +1,7 @@
 # SpeedLink documentation
 
 SpeedLink combines ROM reading, offline editing, stock-ECU logging, engine diagnostics, and Gen 1
-flashing and recovery. Gen 2 flashing is planned for an upcoming release.
+flashing and recovery. Supported Gen 2 layouts use the [Gen 2 workflow](GEN2_FLASHING.md).
 
 ## Using SpeedLink
 

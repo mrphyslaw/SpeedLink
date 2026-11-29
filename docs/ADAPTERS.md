@@ -2,7 +2,12 @@
 
 Hardware support is separate from ROM/profile coverage. For programming, normal
 write checks used one L3M6EG000 bench ECU with both adapters. Tactrix also passed
-controlled interruption and recovery on that ECU. [Gen 1 flashing guide](FLASHING.md)
+controlled interruption and recovery on that ECU. [Flashing guides](FLASHING.md)
+
+Gen 2 L3ECEA000 additionally passed stock writes and interrupted stock recovery
+through both Tactrix and vLinker FS. These used diagnostic resets; cold power-cycle
+recovery is untested. L3CGEE000 physical qualification is pending.
+[Gen 2 test scope](GEN2_BENCH_TESTS.md)
 
 | Adapter | SpeedLink status |
 | --- | --- |

@@ -1,6 +1,6 @@
 # SpeedLink ROM editor
 
-An offline editor for twelve stock ROM layouts, built into the same Windows app
+An offline editor for thirteen stock ROM layouts, built into the same Windows app
 as the reader and logger. No adapter is needed to edit a file. The
 [flashing workflow](../FLASHING.md) supports eleven Gen 1 ROMs, including the
 Mazda CX-7 L37JEF000. The experimental Gen 2

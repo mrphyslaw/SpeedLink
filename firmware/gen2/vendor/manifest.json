@@ -1,0 +1,20 @@
+{
+  "package": "Freescale MPC5500 H7F standard software driver 3.2.3",
+  "routines": [
+    {
+      "name": "FlashInit",
+      "codeSha256": "16b0f179942a17a024dc2635547d5eba375ccb77f614478a3f4af0742f3304e6",
+      "sourceSha256": "230a9e6c2b82e06d1857f3215a954ae7f9d37adff8084cca49f7a4aaf655023e"
+    },
+    {
+      "name": "FlashErase",
+      "codeSha256": "2cb77f195e768701704d598ce45f03d1782af45bd5e07debe9e47e76a9ee0df4",
+      "sourceSha256": "c226465da35d99e381adac774ec10336d220a1796401a2ba9539a07f2303a698"
+    },
+    {
+      "name": "FlashProgram",
+      "codeSha256": "abb047ce3b2955350c80d3d8de51429f5facfe71c27773647238a89ed720b213",
+      "sourceSha256": "c99ddd8acdd4a6935ed29ca0114ff15b428f91c43ea80eddb7680b6fb4d53319"
+    }
+  ]
+}

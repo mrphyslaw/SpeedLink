@@ -17,7 +17,7 @@ Auto fit preserves text size and measured cell minimums; smaller panes scroll.
 Independent 85–150% map text zoom, selections and graph views.
 Per-calibration map layouts and detached-window positions restore on ROM open.
 Floating editor panels follow the active workspace; empty graphs stay hidden.
-Twelve tuning definitions, Fit map, floating panels, changes and undo/redo.
+Thirteen tuning definitions, Fit map, floating panels, changes and undo/redo.
 Permanent application menus, labeled navigation, saved layouts and zoomable long MAF curves.
 Opening a ROM shows its maps; the Maps button restores the browser at any time.
 Compact wrapping value cards with units, Apply/Cancel, baseline and change.
@@ -64,7 +64,10 @@ Both wired adapters passed sustained read-only logging on one L3M6EG000 bench EC
 Post-read reconnect guidance and recoverable display/recording input errors.
 Further ECU profiles, physical sensor accuracy and running-engine rates need validation.
 Flashing and stock recovery support eleven Gen 1 ROM layouts, including Mazda CX-7 L37JEF000.
-Gen 2 flashing is planned for an upcoming release.
+Gen 2 L3ECEA000/L3CGEE000 flashing and stock recovery through Tactrix and vLinker FS.
+L3ECEA000: 295 tuning controls and 156 DTC controls; enhanced logging is not yet included.
+L3ECEA000 stock writing and early/late interrupted recovery passed bench tests.
+L3CGEE000 physical programming and Gen 2 cold power-cycle recovery remain pending.
 Flash & Recovery opens across the top. Help contains the flashing guide.
 Find verified backups by VIN or chassis ID and calibration, or by interrupted journal.
 Check ECU state before recovery. Normal writes can skip readback and remain unverified.

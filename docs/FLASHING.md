@@ -1,11 +1,12 @@
-# Gen 1 flashing and recovery
+# Flashing and recovery
 
 SpeedLink supports writing and stock recovery for eleven **Gen 1** ROM layouts,
 including ten Mazdaspeed/MPS layouts and the Mazda CX-7 L37JEF000. The CX-7
 uses the same verified backup, writing, and recovery workflow described below.
-**Gen 2 flashing is planned for an upcoming release** and remains disabled in
-this build. See the [supported ROM list](SUPPORTED_ROMS.md) and
-[adapter matrix](ADAPTERS.md) before starting.
+**Gen 2 flashing and recovery** for L3ECEA000 and L3CGEE000 uses its own entry
+in **Flash & Recovery → Gen 2 flashing & recovery…**. Follow the
+[Gen 2 flashing guide](GEN2_FLASHING.md). The instructions below describe Gen 1.
+See the [supported ROM list](SUPPORTED_ROMS.md) and [adapter matrix](ADAPTERS.md).
 
 ## Before writing
 

@@ -24,7 +24,10 @@ public sealed class DefinitionLibrary
             foreach (var profile in RomInspector.KnownProfiles)
             {
                 string name = kind == DefinitionKind.Editor ? $"SpeedLink.Core.Tuning.{profile.Calibration}.xml" : $"SpeedLink.Core.Logging.{profile.Calibration}.logger.json";
-                using var input = assembly.GetManifestResourceStream(name) ?? throw new InvalidDataException("Bundled definition is missing.");
+                using var input = assembly.GetManifestResourceStream(name);
+                // An editor/read profile does not establish native logger identifiers.
+                if (input is null && kind == DefinitionKind.Logger) continue;
+                if (input is null) throw new InvalidDataException("Bundled editor definition is missing.");
                 using var memory = new MemoryStream(); input.CopyTo(memory); result.Add((kind, profile.Calibration), memory.ToArray());
             }
         return result;

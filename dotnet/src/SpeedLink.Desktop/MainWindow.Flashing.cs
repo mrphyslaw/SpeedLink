@@ -27,6 +27,7 @@ public partial class MainWindow
             flashWorkspace = workspace ?? new(Path.Combine(vault, "flashing"), flashBackups);
             flashWorkspace.HardwareUseChanged += () => { if (!busy) StatusText.Text = flashWorkspace.ActivityMessage; Controls(); };
             flashWorkspace.ConnectionRequested += OpenSharedConnection;
+            flashWorkspace.Gen2Requested += () => Gen2Flash_Click(this,new RoutedEventArgs());
             flashWorkspace.ReadVerificationRequested += ShowReadForVerification;
             if (workspace is null)
             {

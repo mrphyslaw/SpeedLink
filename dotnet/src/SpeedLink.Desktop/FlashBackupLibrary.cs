@@ -9,6 +9,7 @@ namespace SpeedLink.Desktop;
 // still validate every file in the selected backup before it can be used.
 internal sealed class FlashBackupLibrary(string dataFolder, string sourcesFolder)
 {
+    internal IEnumerable<string> KnownFolders => Roots();
     internal void Remember(string folder)
     {
         folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
@@ -97,7 +98,7 @@ internal sealed class FlashBackupLibrary(string dataFolder, string sourcesFolder
                     Field(saved, "vin") != identity.Vin || Field(saved, "chassisId") != identity.ChassisId)
                     return null;
                 string? calibration = Field(saved, "calibration");
-                if (!RomInspector.KnownProfiles.Any(p => p.Family == "Gen1" &&
+                if (!RomInspector.KnownProfiles.Any(p => p.Family is "Gen1" or "Gen2" &&
                     (p.Identity == calibration || p.Calibration == calibration) &&
                     (p.Identity == identity.Calibration || p.Calibration == identity.Calibration)))
                     return null;

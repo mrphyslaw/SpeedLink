@@ -55,9 +55,9 @@ handoff. There is no need to visit another page or manually close an idle sessio
 While programming uses the adapter, selection, Connect/Disconnect and section
 navigation are locked. The flashing workflow retains its own stage-dependent Stop
 rules and confirmation prompts. When its transport closes, the shared controls
-show Disconnected; reconnect there for normal ECU communication. **Flashing and
-recovery remain Gen 1 only. Gen 2 flashing is planned.** See [flashing and
-recovery](FLASHING.md).
+show Disconnected; reconnect there for normal ECU communication. For Gen 2 L3ECEA000/L3CGEE000, choose **Gen 2 flashing & recovery…** in this
+section. It opens the dedicated Gen 2 window after releasing an idle shared
+connection. See [flashing and recovery](FLASHING.md).
 
 ## Existing shortcuts and settings
 
