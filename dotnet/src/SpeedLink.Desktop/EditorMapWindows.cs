@@ -611,7 +611,7 @@ public partial class EditorWorkspace
             };
             // The former Gen 2 labels pointed to the rear loop. Preserve the
             // original address so upgrading never selects a different control.
-            string sensor = definition.Calibration == "L3CGEE000" ? "Rear O2" : "Primary Wideband";
+            string sensor = definition.Calibration is "L3CGEE000" or "L3ECEA000" ? "Rear O2" : "Primary Wideband";
             return control is null ? key : key[..(separator + 1)] + $"Fuel Feedback - {sensor} {control}";
         }
         var maps = saved.Maps.Select(s => s with { Key = CurrentKey(s.Key) }).DistinctBy(s => s.Key).ToArray();

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0-alpha.21
+
+- Add the L3ECEA000 stock-ROM logger with 22 channels across 21 native read-only identifiers. Include calculated boost, ambient-air and catalyst temperature.
+- Bind the complete ECU identity and matching ROM, with L3ECEA000-specific response buffers, MAP gain/offset and native code guards. No ROM modification or programming session is required for logging.
+- Validate identifier lookup, support flags, callback payloads and numeric encoding through 519 checks of the original ROM routines, plus 85 decoder/calculated-channel vectors. Physical ECU query acceptance, sensor accuracy and polling rates remain pending.
+- Extend recording, replay, reconnect/error handling and definition-import checks to the new logger. All thirteen editor layouts now have matching logging profiles.
+- Apply the existing Gen 2 fuel-feedback workspace migration to L3ECEA000, preserving the original rear-loop controls when restoring older layouts.
+
 ## 0.8.0-alpha.20
 
 - Add the complete L3ECEA000 Gen 2 definition: 295 tuning controls, 156 DTC controls, verified backups and mandatory checksum correction on save. Enhanced logging for this ROM remains unavailable.

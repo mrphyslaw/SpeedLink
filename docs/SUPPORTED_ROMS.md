@@ -35,8 +35,11 @@ checksum is not guessed. Read success does not require a passing known-ROM check
 
 ## Stock-ROM logging
 
-Twelve layouts have logger profiles. L3ECEA000 has editor and backup support;
-its native logger profile remains to be established. L38KEG000, L38KEH000 and the three
+All thirteen layouts have logger profiles. L3ECEA000 offers 22 channels across
+21 native read-identifier queries, including calculated boost, ambient-air and
+catalyst temperature. It has independent native ROM checks and its own MAP
+calibration binding; physical query acceptance, sensor values and rates remain
+pending. L38KEG000, L38KEH000 and the three
 L39S variants have 38 parameters. L3M7EF000, L33XEH000 and L3P4EM000 have 35.
 L35HEH000 and the CX-7 L37JEF000 have 36.
 L37JEF000 uses its own MAP calibration from the current ECU backup. Desired fuel

@@ -2,7 +2,8 @@
 
 L3CGEE000 has a Gen 2 editor definition and a stock-ROM logger. L3ECEA000 adds
 295 tuning entries and 156 DTC controls with native checksum correction on save.
-Its logger identifiers have not been established. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
+It also has a 22-channel stock-ROM logger with its own native identifiers,
+MAP calibration and code guards. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
 L3CGEE000 through Tactrix and vLinker FS. L3ECEA000 passed the recorded bench
 write/recovery tests; L3CGEE000 physical qualification is pending. Reading uses a
 separate Gen 2 application protocol. Gen 2 logger sensor values and update rates
@@ -61,16 +62,30 @@ calibration integrity rules remain unestablished.
 ## Logger
 
 Load the matching current ECU backup, then select parameters and start logging.
-Short `L3CGEE000` and complete `L3CGEE000L3T6060` calibration IDs select the same
-profile. Other build suffixes do not match automatically.
+Short and complete identities select only their matching logger:
 
-The first set offers 20 parameters: RPM, speed, timing, coolant and intake
+| ROM | Complete identity | Channels | ECU queries per all-channel scan |
+| --- | --- | ---: | ---: |
+| L3CGEE000 | L3CGEE000L3T6060 | 20 | 19 |
+| L3ECEA000 | L3ECEA000L3T6020 | 22 | 21 |
+
+Other build suffixes do not match automatically.
+
+Both profiles offer the following 20 parameters: RPM, speed, timing, coolant and intake
 temperature, airflow, absolute and relative throttle position, pedal position,
 fuel trims, manifold and barometric pressure, calculated boost, rail pressure,
 measured and requested lambda, absolute and calculated load, and module voltage.
-Only verified native identifiers are polled. Ambient temperature is factory
-disabled in the checked identifier lookup; other unestablished baseline
-channels are listed as unavailable in the definition.
+L3ECEA000 additionally offers ambient-air and catalyst temperature. Its
+native lookup enables those identifiers; L3CGEE000 retains its existing
+exclusions. Only independently checked native identifiers are polled. Other
+unestablished baseline channels remain unavailable, including knock retard,
+wastegate duty cycle, injection pulsewidth and actual cam timing.
+
+L3ECEA000 passed 519 native checks, including identifier lookup, support flags,
+exact callback payloads and 59 physical encoder cases. Its 85 decoder and
+calculated-channel vectors cover every offered channel. The current backup
+binds its own MAP gain and offset; the L3CGEE000 calibration is not substituted.
+Physical query acceptance, sensor accuracy and rates remain pending.
 
 Manifold pressure uses a stock diagnostic byte with 1 kPa resolution and a
 255 kPa ceiling. Boost is manifold minus barometric pressure, requiring fresh

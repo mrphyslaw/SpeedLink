@@ -15,6 +15,7 @@ public class MultiRomLoggerTests
         { "L39SEE000", 38, 34, 298 }, { "L39SEF000", 38, 34, 298 },
         { "L3M7EF000", 35, 31, 277 }, { "L35HEH000", 36, 32, 284 }, { "L37JEF000", 36, 32, 284 },
         { "L33XEH000", 35, 31, 277 }, { "L3P4EM000", 35, 31, 277 }, { "L3CGEE000", 20, 19, 77 },
+        { "L3ECEA000", 22, 21, 85 },
         { "L3M6EG000", 33, 30, 247 }
     };
     private static string Data(string id, string kind) => Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", $"{id}.{kind}.json");
@@ -46,7 +47,7 @@ public class MultiRomLoggerTests
         var logger = new LiveLogger(definition, Calibration(data.RootElement), peer,
             new EcuIdentity("test", "fixture", null, complete), definition.ChannelIds);
         var frame = logger.ReadFrame();
-        Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id == "L3CGEE000" ? queries : queries - 4, peer.Requests.Count);
+        Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id is "L3CGEE000" or "L3ECEA000" ? queries : queries - 4, peer.Requests.Count);
         Assert.Equal(vectors, data.RootElement.GetProperty("vectors").GetArrayLength());
         Assert.All(frame.Readings.Values, reading => Assert.Equal("OK", reading.Status));
     }
@@ -58,10 +59,10 @@ public class MultiRomLoggerTests
         var expected = Profiles.Select(row => (string)row[0]).Order().ToArray();
         Assert.Equal(expected, LoggerDefinition.Known.SelectMany(p => p.SoftwareIds).Order().ToArray());
         Assert.All(expected, id => Assert.Contains(RomInspector.KnownProfiles, p => p.Calibration == id));
-        Assert.Null(LoggerDefinition.ForCalibration("L3ECEA000"));
-        Assert.Equal(3213, Profiles.Sum(row => (int)row[3]));
-        Assert.Equal(420, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
-        Assert.Equal(40, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
+        Assert.Equal(RomInspector.KnownProfiles.Select(p => p.Calibration).Order(), expected);
+        Assert.Equal(3298, Profiles.Sum(row => (int)row[3]));
+        Assert.Equal(442, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
+        Assert.Equal(60, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
         foreach (var profile in document.RootElement.GetProperty("profiles").EnumerateArray())
         {
             string path = Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", profile.GetProperty("profileFile").GetString()!);
@@ -128,7 +129,7 @@ public class MultiRomLoggerTests
         var logger = new LiveLogger(profile, Calibration(data.RootElement), peer,
             new EcuIdentity("test", "fixture", null, "SW-" + id + ".HEX"), profile.ChannelIds);
         var frame = logger.ReadFrame();
-        Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id == "L3CGEE000" ? queries : queries - 4, peer.Requests.Count);
+        Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id is "L3CGEE000" or "L3ECEA000" ? queries : queries - 4, peer.Requests.Count);
         Assert.Equal(profile.QueryIds.Order(), peer.Requests.SelectMany(r => r.StartsWith("01", StringComparison.Ordinal) ? Convert.FromHexString(r[2..]).Select(pid => "00" + pid.ToString("X2")) : new[] { r[2..] }).Order());
         Assert.All(frame.Readings.Values, r => { Assert.NotNull(r.Value); Assert.Equal("OK", r.Status); });
         foreach (var missing in profile.UnavailableChannels) Assert.DoesNotContain(missing.Id, frame.Readings.Keys);

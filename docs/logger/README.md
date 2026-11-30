@@ -2,7 +2,7 @@
 
 Choose engine parameters, watch live values and record a CSV for later review.
 The logger supports eleven Gen 1 profiles with 33–38 parameters each, plus the
-experimental L3CGEE000 Gen 2 profile with 20. Reader/logger adapter paths include
+experimental Gen 2 profiles L3CGEE000 with 20 and L3ECEA000 with 22. Reader/logger adapter paths include
 Vgate vLinker FS USB and Tactrix Openport 2.0, with Mongoose-Plus ISO/CAN3
 available for experimental testing. The logger uses the stock ROM interface.
 See the [adapter matrix](../ADAPTERS.md) and [Gen 2 scope](../GEN2.md).

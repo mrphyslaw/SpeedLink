@@ -153,7 +153,7 @@ public partial class EditorWorkspace
             edited.AsSpan().SequenceEqual(reopened.Snapshot()), "Deleting a tab removes only its layout and retains applied edits");
         reopened.Undo();
         Check(original.AsSpan().SequenceEqual(reopened.Snapshot()), "Workspace presentation and undo preserve the synthetic ROM");
-        string sensor = reopened.Definition.Calibration == "L3CGEE000" ? "Rear O2" : "Primary Wideband";
+        string sensor = reopened.Definition.Calibration is "L3CGEE000" or "L3ECEA000" ? "Rear O2" : "Primary Wideband";
         var gain = reopened.Definition.Tables.Single(t => t.Name == $"Fuel Feedback - {sensor} Gain");
         var period = reopened.Definition.Tables.Single(t => t.Name == $"Fuel Feedback - {sensor} Response Period");
         string oldGain = $"{gain.Address:X}:Fuel Feedback Gain", oldPeriod = $"{period.Address:X}:Fuel Feedback Response Period";
