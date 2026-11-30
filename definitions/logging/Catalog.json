@@ -145,6 +145,18 @@
       "romSha256": "c1820a3dee0c5a935a401d97647a6d21a05527adca456be8b093787b0c516b0b",
       "definitionSha256": "f8cb55a60175221acf1a316c00bbd2a67cd7ff5fd60708973ef543f34c3e0e18",
       "realEcuTested": false
+    },
+    {
+      "calibration": "L3ECEA000",
+      "vehicle": "Mazdaspeed3 / Mazda3 MPS (Gen2)",
+      "profileFile": "L3ECEA000.logger.json",
+      "channels": 22,
+      "queries": 21,
+      "unavailable": 20,
+      "vectors": 85,
+      "romSha256": "2975328c09a97376e2bbb4e4fd33b0520cd60a35b80a048b14384f7679b36b04",
+      "definitionSha256": "bc9b2a613223a714bf5b42610a23c49c4c9f37c7702a5ee7b762c44c890164d1",
+      "realEcuTested": false
     }
   ]
 }

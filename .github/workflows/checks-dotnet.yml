@@ -17,7 +17,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -86,7 +86,7 @@ jobs:
           }
           $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
           if ($result.passed -ne $true -or $result.pages -ne 8 -or $result.mainSections -ne 4 -or $result.simulatorAvailable -ne $false -or
-              $result.editorDefinitions -ne 13 -or $result.loggerProfiles -ne 12 -or
+              $result.editorDefinitions -ne 13 -or $result.loggerProfiles -ne 13 -or
               $result.liveProgrammingEnabled -ne $true -or $result.programmingFamily -ne 'Gen1' -or
               $result.programmingFamilies.Count -ne 2 -or $result.gen2ProgrammingTargets.Count -ne 2 -or
               $result.gen2ProgrammingTargets -notcontains 'L3ECEA000' -or $result.gen2ProgrammingTargets -notcontains 'L3CGEE000' -or

@@ -1,12 +1,12 @@
 # Stock-ROM logger definitions
 
-The catalog covers **twelve ROMs with tuning definitions**. Eleven Gen 1 profiles
-offer 33–38 parameters each, plus L3CGEE000 Gen 2 with 20. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
+The catalog covers **thirteen ROMs with tuning definitions**. Eleven Gen 1 profiles
+offer 33–38 parameters each, plus Gen 2 L3CGEE000 with 20 and L3ECEA000 with 22. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
 [channel coverage](All_ROM_Coverage.csv), and the
 [live ECU checklist](All_ROM_ECU_Checklist.csv). `Catalog.json` inventories the
 profiles. Every profile has its own requests, MAP bindings, code guards, native
 vectors and evidence. Physical sensor accuracy and running-engine rates remain
-to be checked for the 420 included ROM/channel combinations.
+to be checked for the 442 included ROM/channel combinations.
 
 `LoggerDefinition.Known` exposes the embedded catalog;
 `LoggerDefinition.ForCalibration` selects a unique live calibration ID;

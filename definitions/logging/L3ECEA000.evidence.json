@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "calibration": "L3ECEA000",
+  "romSHA256": "2975328c09a97376e2bbb4e4fd33b0520cd60a35b80a048b14384f7679b36b04",
+  "definitionSHA256": "bc9b2a613223a714bf5b42610a23c49c4c9f37c7702a5ee7b762c44c890164d1",
+  "source": "Independent native ROM analysis",
+  "nativeInstructionChecks": 519,
+  "callbackPayloadVectors": 84,
+  "physicalEncoderVectors": 59,
+  "decodeAndCalculatedVectors": 85,
+  "identifierLookupChecked": true,
+  "supportFlagsChecked": true,
+  "negativeResponsesAreUnavailable": true,
+  "realEcuTested": false,
+  "measuredSensorValuesVerified": false,
+  "measuredRatesVerified": false,
+  "readOnly": true,
+  "firmwarePayloadIncluded": false
+}
