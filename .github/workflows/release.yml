@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag matching Directory.Build.props (for example v0.8.0-alpha.20)'
+        description: 'Release tag matching Directory.Build.props (for example v0.8.0-alpha.21)'
         required: true
         type: string
 permissions:

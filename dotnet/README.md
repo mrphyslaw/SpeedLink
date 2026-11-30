@@ -1,13 +1,13 @@
 # SpeedLink — C#/.NET
 
-ROM reading, offline editing, data logging, and Gen 1 flashing and recovery for Mazdaspeed and Mazda MPS, built with .NET 10 and WPF for Windows.
+ROM reading, offline editing, data logging, and supported Gen 1 / Gen 2 flashing and recovery for Mazdaspeed and Mazda MPS, built with .NET 10 and WPF for Windows.
 
 Connect a Vgate vLinker FS USB or Tactrix Openport 2.0 and select it in the adapter list. For vLinker, also select its COM port. Switch ignition on with the engine stopped, then choose **Connect & identify** followed by **Read & verify backup**.
 
 A definition is not required to dump a ROM. Two matching full 1 MiB reads are required before a verified backup is sealed. Original captures, manifest and durable journal are retained in the `data` folder beside the executable. Keep the whole backup folder.
 
-**Editor** opens twelve bundled layouts for offline editing, including the
-experimental Gen 2 L3CGEE000 profile and the Mazda CX-7 L37JEF000.
+**Editor** opens thirteen bundled layouts for offline editing, including the
+experimental Gen 2 L3CGEE000/L3ECEA000 profiles and the Mazda CX-7 L37JEF000.
 **ROM checks → Inspect ROM…** opens known or unknown complete 1 MiB images for
 inspection. Known layouts have guarded checks and separate checksum-corrected-copy
 export; unknown layouts have no guessed checksum. Vehicle match and factory
@@ -29,7 +29,7 @@ successful dump. Logging and programming still need physical qualification.
 See the [adapter testing guide](../docs/ADAPTERS.md).
 
 The **Logger** workspace provides 33–38 parameters for each of the eleven Gen 1
-profiles and 20 for L3CGEE000 Gen 2. It shows measured host sample rates and
+profiles, 20 for L3CGEE000 Gen 2 and 22 for L3ECEA000 Gen 2. It shows measured host sample rates and
 supports selectable units, up to six synchronized plots and CSV recording.
 Load the ECU's current matching ROM backup for MAP calibration.
 The CX-7 L37JEF000 provides 36 parameters and uses its own MAP binding.
@@ -48,7 +48,7 @@ and rescans. [Guide](../docs/DIAGNOSTICS.md)
 
 ## Offline ROM editing
 
-Open **Editor**. The twelve bundled tuning
+Open **Editor**. The thirteen bundled tuning
 definitions provide grid editing, 2D curves, rotatable 3D surfaces, comparison,
 selection arithmetic, clipboard, interpolation and undo/redo. Single values use
 a dedicated value/state card; small grids and previews stay proportional to the

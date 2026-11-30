@@ -3,7 +3,7 @@
 For a visual tour, see the [logger overview and screenshots](logger/README.md).
 
 The logger covers eleven Gen 1 ROMs with 33–38 parameters, plus experimental Gen 2
-L3CGEE000 with 20. It uses the factory application's read-identifier interface
+L3CGEE000 with 20 and L3ECEA000 with 22. It uses the factory application's read-identifier interface
 with stock ROMs. The encoders and offline conversions have been checked.
 
 Both vLinker FS and Tactrix logger paths have passed isolated bench tests across
@@ -207,8 +207,10 @@ adapter acceptance and logging rates are pending.
 
 ## Experimental Gen 2 logger
 
-L3CGEE000 offers 20 native parameters with its own identifier mapping and full
-identity binding. Load its matching ECU backup. Pressure has a 1 kPa resolution
+L3CGEE000 offers 20 parameters and L3ECEA000 offers 22. Each profile has its own
+identifier mapping, response buffers, code guards and complete identity binding.
+L3ECEA000 additionally offers ambient-air and catalyst temperature. Load the
+current matching ECU backup; a different Gen 2 profile is not substituted. Pressure has a 1 kPa resolution
 and 255 kPa diagnostic ceiling. Other baseline channels remain unavailable until
 established for this ROM. See [Gen 2 support](GEN2.md) for coverage and limits.
 Real ECU sensor values and rates are pending.
