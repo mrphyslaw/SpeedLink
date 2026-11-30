@@ -114,7 +114,7 @@ stay selected. Disconnect and reconnect when switching between ROM reading and
 logging, or after a connection error.
 
 The logger supports eleven Gen 1 profiles with 33–38 parameters each, plus the
-experimental L3CGEE000 Gen 2 profile with 20. Logging can run with the engine
+experimental Gen 2 profiles L3CGEE000 with 20 and L3ECEA000 with 22. Logging can run with the engine
 running; ROM reads require it stopped. The **Hz** column
 shows measured host sample rates. Leave **Polling** on **Max** for the fastest
 completed-reply polling; numeric limits are optional. Physical readings and
@@ -184,7 +184,9 @@ before sharing.
 
 ## Experimental Gen 2
 
-L3CGEE000 has a 448-control editor and 20-parameter stock logger. Known ROMs
+L3CGEE000 has a 450-control editor and 20-parameter stock logger. L3ECEA000
+has a 451-control editor and 22-parameter stock logger, with independent native
+identifier and encoder checks. Physical Gen 2 logger validation is pending. Known ROMs
 choose their reader automatically. For an unknown compatible Gen 2 ECU, select
 **Gen 2 read protocol (experimental)** under **ECU → Read backup**. Both read passes must match.
 Gen 2 saves validate the supported code layout and markers and correct the

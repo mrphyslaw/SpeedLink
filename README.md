@@ -4,16 +4,16 @@ SpeedLink is an open-source Windows tool for backing up, editing, and logging
 Mazdaspeed and Mazda MPS ECUs. It also reads and clears engine fault codes
 and supports flashing and recovery for compatible Gen 1 and Gen 2 ECUs.
 
-**[Download SpeedLink v0.8.0-alpha.20](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.20/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
+**[Download SpeedLink v0.8.0-alpha.21](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.21/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
 
-[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.20) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.21) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 ## Compatibility
 
 | ECU | Available workflows |
 | --- | --- |
 | **Gen 1 Mazdaspeed3, Mazdaspeed6, and Mazda MPS** | Ten bundled ROM layouts support editing, stock ECU logging, flashing, and recovery. Flashing requires a verified original backup from the same ECU. |
-| **Gen 2 Mazdaspeed3 / Mazda3 MPS** | **L3CGEE000** supports experimental editing and logging; **L3ECEA000** adds editing and checksum support. Compatible Gen 2 ROMs can be backed up. Both layouts support flashing and stock recovery through Tactrix or vLinker FS. L3ECEA000 passed bench writing and early/late interrupted recovery; L3CGEE000 physical qualification is pending. L3ECEA000 enhanced logging is not included. |
+| **Gen 2 Mazdaspeed3 / Mazda3 MPS** | **L3CGEE000** supports experimental editing and logging; **L3ECEA000** supports editing, checksum correction and a 22-channel logger. Compatible Gen 2 ROMs can be backed up. Both layouts support flashing and stock recovery through Tactrix or vLinker FS. L3ECEA000 passed bench writing and early/late interrupted recovery; L3CGEE000 physical qualification is pending. L3ECEA000 logging has native ROM and offline workflow validation; physical query acceptance, sensor values and rates remain pending. |
 | **Mazda CX-7 2.3 DISI Turbo (2007 automatic, reported)** | **L37JEF000** supports verified backups, editing, stock ECU logging with 36 parameters, flashing, and stock recovery. Use a verified original backup from the same ECU for flashing. Physical CX-7 testing is pending. |
 | **Unknown compatible 1 MiB MZR DISI ROMs** | Select the appropriate read protocol to capture and verify a backup. Editing and logging require matching profiles. |
 

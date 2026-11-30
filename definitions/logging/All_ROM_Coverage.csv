@@ -459,3 +459,45 @@ L37JEF000,ignition_timing,Ignition timing advance,deg,000E,True,True,pending,,Ig
 L37JEF000,knock_retard,Knock retard,deg,1746,True,True,pending,,Ignition timing removed by knock control.
 L37JEF000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
 L37JEF000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,Inactive native lookup; no active encoder established,
+L3ECEA000,engine_rpm,Engine speed,RPM,F40C,True,True,pending,,"Engine speed, displayed in RPM. Real ECU values and update rate need validation."
+L3ECEA000,vehicle_speed,Vehicle speed,km/h,F40D,True,True,pending,,"Vehicle speed, displayed in km/h. Real ECU values and update rate need validation."
+L3ECEA000,ignition_timing,Ignition timing,deg advance,F40E,True,True,pending,,"Ignition timing, displayed in deg advance. Positive values are advance before top dead center; negative values are retard. Real ECU values and update rate need validation."
+L3ECEA000,intake_air_temperature,Intake air temperature,degC,F40F,True,True,pending,,"Intake air temperature, displayed in degC. Real ECU values and update rate need validation."
+L3ECEA000,mass_airflow,Mass airflow,g/s,F410,True,True,pending,,"Mass airflow, displayed in g/s. Real ECU values and update rate need validation."
+L3ECEA000,absolute_throttle_position,Absolute throttle position,%,F411,True,True,pending,,"Absolute throttle position, displayed in %. Real ECU values and update rate need validation."
+L3ECEA000,coolant_temperature,Coolant temperature,degC,F405,True,True,pending,,"Coolant temperature, displayed in degC. Real ECU values and update rate need validation."
+L3ECEA000,short_term_fuel_trim,Short-term fuel trim,%,F406,True,True,pending,,"Short-term fuel trim, displayed in %. Real ECU values and update rate need validation."
+L3ECEA000,long_term_fuel_trim,Long-term fuel trim,%,F407,True,True,pending,,"Long-term fuel trim, displayed in %. Real ECU values and update rate need validation."
+L3ECEA000,manifold_absolute_pressure,Manifold absolute pressure,kPa,F40B,True,True,pending,,"Manifold absolute pressure, displayed in kPa. Stock diagnostic pressure has 1 kPa resolution and saturates at 255 kPa. Real ECU values and update rate need validation."
+L3ECEA000,barometric_pressure,Barometric pressure,kPa,F433,True,True,pending,,"Barometric pressure, displayed in kPa. Real ECU values and update rate need validation."
+L3ECEA000,fuel_rail_pressure,Fuel rail pressure,kPa,F423,True,True,pending,,"Fuel rail pressure, displayed in kPa. Real ECU values and update rate need validation."
+L3ECEA000,actual_lambda,Measured lambda,lambda,F434,True,True,pending,,"Measured lambda, displayed in lambda. Uses the first two bytes of the native four-byte sensor response. Real ECU values and update rate need validation."
+L3ECEA000,desired_lambda,Requested lambda,lambda,F444,True,True,pending,,"Requested lambda, displayed in lambda. Real ECU values and update rate need validation."
+L3ECEA000,absolute_load,Absolute engine load,load,F443,True,True,pending,,"Absolute engine load, displayed in load. A value of 1.0 represents 100% absolute load. Real ECU values and update rate need validation."
+L3ECEA000,battery_voltage,Control module voltage,V,F442,True,True,pending,,"Control module voltage, displayed in V. Real ECU values and update rate need validation."
+L3ECEA000,calculated_load,Calculated engine load,%,F404,True,True,pending,,"Calculated engine load, displayed in %. Real ECU values and update rate need validation."
+L3ECEA000,relative_throttle_position,Relative throttle position,%,F445,True,True,pending,,"Relative throttle position, displayed in %. Real ECU values and update rate need validation."
+L3ECEA000,accelerator_pedal_position,Accelerator pedal position,%,F449,True,True,pending,,"Accelerator pedal position, displayed in %. Real ECU values and update rate need validation."
+L3ECEA000,ambient_air_temperature,Ambient air temperature,degC,F446,True,True,pending,,"Ambient air temperature, displayed in degC. Native diagnostic encoder verified; physical sensor accuracy requires running-vehicle validation."
+L3ECEA000,catalyst_temperature,Catalyst temperature,degC,F43C,True,True,pending,,"Catalyst temperature, displayed in degC. Native diagnostic encoder verified; physical sensor accuracy requires running-vehicle validation."
+L3ECEA000,boost_pressure,Boost pressure,kPa,calculated,True,True,pending,,Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples.
+L3ECEA000,boost_air_temperature,Boost air temperature,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,map_sensor_voltage,MAP sensor voltage,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,fuel_injection_amount,Fuel injection amount,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,injection_pulsewidth,Fuel injection pulse width,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,injector_duty_cycle,Injector duty cycle,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,short_term_fuel_trim_secondary,Short term fuel trim (secondary sensor),,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,actual_valve_timing,Actual valve timing,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,clutch_switch,Clutch pedal position,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,module_voltage,Control module voltage,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,desired_engine_rpm,Desired engine RPM,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,desired_throttle_position,Desired throttle position,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,fan_duty_cycle,Fan duty cycle,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,maf_sensor_voltage,Mass airflow sensor voltage,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,neutral_switch,Neutral gear status,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
+L3ECEA000,knock_retard,Knock retard,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
