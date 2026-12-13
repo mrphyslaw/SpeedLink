@@ -1,7 +1,5 @@
 name: CSharp checks
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -10,8 +8,8 @@ on:
         type: boolean
         default: false
 concurrency:
-  group: checks-${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  group: checks-${{ github.workflow }}-${{ inputs.release && github.run_id || github.head_ref || github.ref }}
+  cancel-in-progress: ${{ !inputs.release && github.ref_type != 'tag' }}
 permissions:
   contents: read
 jobs:
