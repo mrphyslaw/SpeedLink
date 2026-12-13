@@ -21,11 +21,11 @@ public class LoggerDefinitionTests
     public void All38ChannelsHaveEvidenceAndPendingEcuChecks()
     {
         var profile = Profile();
-        Assert.Equal(38, profile.ChannelIds.Count);
+        Assert.Equal(40, profile.ChannelIds.Count);
         Assert.Equal(34, profile.QueryIds.Count);
         using var document = JsonDocument.Parse(File.ReadAllBytes(Data("L38KEH000.logger.json")));
         var channels = document.RootElement.GetProperty("channels").EnumerateArray().ToArray();
-        Assert.Equal(new[] { 5, 12, 19, 2 }, new[] { "Boost", "Fuel", "General", "Ignition" }
+        Assert.Equal(new[] { 5, 14, 19, 2 }, new[] { "Boost", "Fuel", "General", "Ignition" }
             .Select(group => channels.Count(c => c.GetProperty("group").GetString() == group)).ToArray());
         foreach (var channel in channels)
         {
@@ -55,12 +55,12 @@ public class LoggerDefinitionTests
             {
                 var inputs = vector.GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name,
                     p => new LoggerSample(p.Value.GetDouble(), now));
-                result = profile.Calculate(id, inputs, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50));
+                result = profile.Calculate(id, inputs, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50), VectorCalibration(vector, calibration));
             }
             Near(vector.GetProperty("expected").GetDouble(), result);
             covered.Add(id); count++;
         }
-        Assert.Equal(298, count);
+        Assert.Equal(300, count);
         Assert.True(covered.SetEquals(profile.ChannelIds));
     }
 
@@ -71,7 +71,7 @@ public class LoggerDefinitionTests
         Assert.Equal(profile.RequestFor("map_sensor_voltage"), profile.RequestFor("manifold_absolute_pressure"));
         Assert.Equal(profile.RequestFor("clutch_switch"), profile.RequestFor("neutral_switch"));
         var distinct = new HashSet<string>();
-        foreach (string id in profile.ChannelIds.Except(["boost_pressure", "injector_duty_cycle"]))
+        foreach (string id in profile.ChannelIds.Except(["boost_pressure", "injection_window_degrees", "maximum_injection_pulse", "injector_duty_cycle"]))
         {
             byte[] request = profile.RequestFor(id);
             Assert.Equal(3, request.Length); Assert.Equal(0x22, request[0]);
@@ -158,29 +158,58 @@ public class LoggerDefinitionTests
     }
 
     [Fact]
-    public void CalculationsPreserveVacuumAndUse360DegreeInjectionWindow()
+    public void CalculationsPreserveVacuumAndUseTheCalibrationInjectionWindow()
     {
         var profile = Profile(); var now = DateTimeOffset.UnixEpoch;
         Near(-60, profile.Calculate("boost_pressure", new Dictionary<string, LoggerSample>
         { ["manifold_absolute_pressure"] = new(40, now), ["barometric_pressure"] = new(100, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
-        Near(60, profile.Calculate("injector_duty_cycle", new Dictionary<string, LoggerSample>
-        { ["injection_pulsewidth"] = new(6, now), ["engine_rpm"] = new(6000, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        var flat = LoggerCalibration.ExplicitMap(1, 0).WithCurve("injection_window_degrees", [500, 7000], [180, 180]);
+        var rpm = new Dictionary<string, LoggerSample> { ["engine_rpm"] = new(6000, now) };
+        Near(180, profile.Calculate("injection_window_degrees", rpm, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50), flat));
+        Near(5, profile.Calculate("maximum_injection_pulse", new Dictionary<string, LoggerSample>
+        { ["injection_window_degrees"] = new(180, now), ["engine_rpm"] = new(6000, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
         Near(120, profile.Calculate("injector_duty_cycle", new Dictionary<string, LoggerSample>
-        { ["injection_pulsewidth"] = new(12, now), ["engine_rpm"] = new(6000, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        { ["injection_pulsewidth"] = new(6, now), ["maximum_injection_pulse"] = new(5, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        Near(240, profile.Calculate("injector_duty_cycle", new Dictionary<string, LoggerSample>
+        { ["injection_pulsewidth"] = new(12, now), ["maximum_injection_pulse"] = new(5, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        var sloped = LoggerCalibration.ExplicitMap(1, 0).WithCurve("injection_window_degrees", [500, 7000], [200, 100]);
+        Near(150, profile.Calculate("injection_window_degrees", new Dictionary<string, LoggerSample>
+        { ["engine_rpm"] = new(3750, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50), sloped));
+        Near(45, profile.Calculate("injector_duty_cycle", new Dictionary<string, LoggerSample>
+        {
+            ["injection_pulsewidth"] = new(3, now),
+            ["maximum_injection_pulse"] = new(profile.Calculate("maximum_injection_pulse", new Dictionary<string, LoggerSample>
+            { ["injection_window_degrees"] = new(150, now), ["engine_rpm"] = new(3750, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)), now)
+        }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        Assert.Throws<TransportException>(() => profile.Calculate("injector_duty_cycle", new Dictionary<string, LoggerSample>
+        { ["injection_pulsewidth"] = new(6, now), ["engine_rpm"] = new(6000, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        Assert.Throws<TransportException>(() => profile.Calculate("injection_window_degrees", rpm, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        Assert.Throws<TransportException>(() => profile.Calculate("maximum_injection_pulse", new Dictionary<string, LoggerSample>
+        { ["injection_window_degrees"] = new(180, now), ["engine_rpm"] = new(0, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
+        var closed = LoggerCalibration.ExplicitMap(1, 0).WithCurve("injection_window_degrees", [500, 7000], [0, 0]);
+        Assert.Throws<TransportException>(() => profile.Calculate("injection_window_degrees", rpm, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50), closed));
+    }
+
+    private static LoggerCalibration VectorCalibration(JsonElement vector, LoggerCalibration calibration)
+    {
+        if (!vector.TryGetProperty("curve", out var curve)) return calibration;
+        return calibration.WithCurve("injection_window_degrees",
+            curve.GetProperty("breakpointsRpm").EnumerateArray().Select(item => item.GetDouble()).ToArray(),
+            curve.GetProperty("degrees").EnumerateArray().Select(item => item.GetDouble()).ToArray());
     }
 
     [Fact]
     public void CalculationsRejectMissingInvalidStaleFutureAndSkewedSamples()
     {
         var profile = Profile(); var now = DateTimeOffset.UnixEpoch.AddSeconds(10);
-        var inputs = new Dictionary<string, LoggerSample> { ["injection_pulsewidth"] = new(6, now), ["engine_rpm"] = new(6000, now) };
-        foreach (var invalid in new[] { new LoggerSample(6000, now, false), new(double.NaN, now), new(6000, now.AddSeconds(-2)),
-                     new(6000, now.AddSeconds(1)), new(6000, now.AddMilliseconds(-100)) })
+        var inputs = new Dictionary<string, LoggerSample> { ["injection_pulsewidth"] = new(6, now), ["maximum_injection_pulse"] = new(5, now) };
+        foreach (var invalid in new[] { new LoggerSample(5, now, false), new(double.NaN, now), new(5, now.AddSeconds(-2)),
+                     new(5, now.AddSeconds(1)), new(5, now.AddMilliseconds(-100)) })
         {
-            inputs["engine_rpm"] = invalid;
+            inputs["maximum_injection_pulse"] = invalid;
             Assert.Throws<TransportException>(() => profile.Calculate("injector_duty_cycle", inputs, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
         }
-        inputs.Remove("engine_rpm");
+        inputs.Remove("maximum_injection_pulse");
         Assert.Throws<TransportException>(() => profile.Calculate("injector_duty_cycle", inputs, now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50)));
     }
 

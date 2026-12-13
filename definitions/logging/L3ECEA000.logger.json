@@ -1,7 +1,7 @@
 {
   "$schema": "logger-definition.schema.json",
   "schemaVersion": 1,
-  "definitionVersion": "0.1.0",
+  "definitionVersion": "0.2.0",
   "id": "mzr-disi-l3ecea000",
   "vehicle": "Mazdaspeed3 / Mazda3 MPS (Gen2)",
   "softwareIds": [
@@ -27,7 +27,7 @@
     "requireIdentifierEcho": true
   },
   "calibration": {
-    "sourcePolicy": "Bind the matching backup. These coefficients describe the stock diagnostic MAP encoder; its transmitted pressure is already in kPa.",
+    "sourcePolicy": "Bind the matching backup. These coefficients describe the stock diagnostic MAP encoder; its transmitted pressure is already in kPa. Injector duty reads Injection Start Phase Maximum minus Injection Capacity End Phase Minimum from that backup.",
     "referenceDefaultsAreNotVehicleConfirmation": true,
     "parameters": {
       "map_gain_kpa_per_v": 65.77999877929688,
@@ -59,9 +59,50 @@
             "byteOrder": "big"
           }
         ]
+      },
+      "injection_window_degrees": {
+        "operation": "uint16_difference",
+        "scale": 0.02197265625,
+        "breakpoints": [
+          500,
+          601.5625,
+          699.21875,
+          800.78125,
+          1000,
+          1250,
+          1500,
+          1750,
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500,
+          7000
+        ],
+        "startPhaseMaximum": {
+          "offset": "0x0CE36E",
+          "storage": "uint16",
+          "byteOrder": "big",
+          "count": 19
+        },
+        "capacityEndPhaseMinimum": {
+          "offset": "0x0CE39A",
+          "storage": "uint16",
+          "byteOrder": "big",
+          "count": 19
+        }
       }
     },
-    "requiredForChannels": []
+    "requiredForChannels": [
+      "injection_window_degrees",
+      "maximum_injection_pulse",
+      "injector_duty_cycle"
+    ]
   },
   "queries": {
     "F40C": {
@@ -231,6 +272,14 @@
       "nativeDescriptorOffset": "0x021B44",
       "nativePayloadRam": "0x40007FBE",
       "descriptorSha256": "7d6ebad5e300fe95ac29643a4f4119767b8da98946cef201f2a9cc8f9e24f6f2"
+    },
+    "036C": {
+      "requestHex": "22036C",
+      "positiveHeaderHex": "62036C",
+      "dataBytes": 2,
+      "nativeDescriptorOffset": "0x021194",
+      "nativePayloadRam": "0x40008376",
+      "descriptorSha256": "d8c44fd185e92a24685bcf19661f341f67d1be60187951d735df18e22cce55e3"
     }
   },
   "channels": [
@@ -781,6 +830,101 @@
       ]
     },
     {
+      "id": "injection_pulsewidth",
+      "name": "Fuel injection pulse width",
+      "group": "Fuel",
+      "kind": "query",
+      "unit": "ms",
+      "help": "Calculated logging pulse width from identifier 036C. Unsigned 16-bit times 0.008 ms. This is the ECU logging value, not a measured injector on-time.",
+      "query": "036C",
+      "decode": {
+        "operation": "linear",
+        "byteOffset": 0,
+        "byteLength": 2,
+        "signed": false,
+        "multiplier": 0.008,
+        "offset": 0
+      },
+      "verification": {
+        "nativeEncoder": true,
+        "romInterfaceBasis": "native_descriptor_and_encoder",
+        "nativeVectors": true,
+        "ecu": "pending"
+      },
+      "nativeSourceRam": [
+        "0x40008376"
+      ]
+    },
+    {
+      "id": "injection_window_degrees",
+      "name": "Injection capacity window",
+      "group": "Fuel",
+      "kind": "calculated",
+      "unit": "deg",
+      "help": "Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.",
+      "calculation": {
+        "operation": "calibrated_curve",
+        "curve": "injection_window_degrees",
+        "inputs": [
+          "engine_rpm"
+        ],
+        "requireValidFreshInputs": true
+      },
+      "verification": {
+        "nativeEncoderApplicable": false,
+        "romInterfaceBasis": "verified_input_dependencies",
+        "nativeVectors": true,
+        "ecu": "pending"
+      },
+      "nativeSourceRam": []
+    },
+    {
+      "id": "maximum_injection_pulse",
+      "name": "Available injection pulse",
+      "group": "Fuel",
+      "kind": "calculated",
+      "unit": "ms",
+      "help": "Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.",
+      "calculation": {
+        "operation": "crank_angle_duration",
+        "inputs": [
+          "injection_window_degrees",
+          "engine_rpm"
+        ],
+        "requireValidFreshInputs": true
+      },
+      "verification": {
+        "nativeEncoderApplicable": false,
+        "romInterfaceBasis": "verified_input_dependencies",
+        "nativeVectors": true,
+        "ecu": "pending"
+      },
+      "nativeSourceRam": []
+    },
+    {
+      "id": "injector_duty_cycle",
+      "name": "Injector duty cycle",
+      "group": "Fuel",
+      "kind": "calculated",
+      "unit": "%",
+      "help": "Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.",
+      "calculation": {
+        "operation": "ratio_percent",
+        "inputs": [
+          "injection_pulsewidth",
+          "maximum_injection_pulse"
+        ],
+        "requireValidFreshInputs": true
+      },
+      "verification": {
+        "nativeEncoderApplicable": false,
+        "romInterfaceBasis": "verified_input_dependencies",
+        "nativeVectors": true,
+        "ecu": "pending"
+      },
+      "nativeSourceRam": []
+    },
+    {
       "id": "boost_pressure",
       "name": "Boost pressure",
       "group": "Boost",
@@ -899,20 +1043,8 @@
       "ecu": "not_offered_by_this_profile"
     },
     {
-      "id": "injection_pulsewidth",
-      "name": "Fuel injection pulse width",
-      "reason": "Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
-      "ecu": "not_offered_by_this_profile"
-    },
-    {
       "id": "fuel_pressure_sensor_voltage",
       "name": "Fuel pressure sensor voltage",
-      "reason": "Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
-      "ecu": "not_offered_by_this_profile"
-    },
-    {
-      "id": "injector_duty_cycle",
-      "name": "Injector duty cycle",
       "reason": "Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
       "ecu": "not_offered_by_this_profile"
     },
@@ -994,10 +1126,10 @@
     "readOnlyBenchTested": false,
     "loggerAdapterBenchTested": false,
     "realEcuTested": false,
-    "nativeQueryChannelsChecked": 21,
-    "calculatedChannelsChecked": 1,
-    "distinctNativeRequests": 21,
-    "nativeVectorsPassed": 85,
+    "nativeQueryChannelsChecked": 22,
+    "calculatedChannelsChecked": 4,
+    "distinctNativeRequests": 22,
+    "nativeVectorsPassed": 92,
     "nativeInstructionChecks": 519,
     "physicalEncoderVectorsPassed": 59
   }

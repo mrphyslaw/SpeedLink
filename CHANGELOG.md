@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-alpha.23
+
+- Calculate injector duty from the open calibration. The percent is pulse width divided by the crank time, at the current RPM, from Injection Start Phase Maximum to Injection Capacity End Phase Minimum.
+- Use that window on the eleven Gen 1 profiles and on Gen 2 L3CGEE000 and L3ECEA000. Pulse width stays its own channel. Gen 2 pulse width is identifier 036C, unsigned 16-bit times 0.008 ms.
+- Leave the percent unavailable unless the loaded ROM supplies the window. Logging still requires the current ECU backup.
+
 ## 0.8.0-alpha.22
 
 - Add **OBDLink EX (experimental)** to the shared adapter picker for diagnostics, logging, verified backups, and Gen 1 and Gen 2 flashing and recovery.

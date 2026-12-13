@@ -8,6 +8,7 @@ public class LiveLoggerTests
 {
     private static LoggerDefinition Profile() => LoggerDefinition.Load(Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", "L38KEH000.logger.json"));
     private static LoggerCalibration Calibration() => LoggerCalibration.ExplicitMap(54.117647260427475, 1.6469999551773071);
+    private static LoggerCalibration Windowed() => Calibration().WithCurve("injection_window_degrees", [500, 7000], [180, 180]);
     private static EcuIdentity Identity(string? calibration = "L38KEH000") => new("test", "offline fixture", null, calibration);
     private sealed class Peer : IReadTransport
     {
@@ -46,8 +47,17 @@ public class LiveLoggerTests
         var frame = logger.ReadFrame();
         Assert.Equal(34, logger.UngroupedQueryCount); Assert.Equal(30, logger.QueryCount); Assert.Equal(30, peer.Requests.Count);
         Assert.Equal(30, peer.Requests.Distinct().Count()); Assert.All(peer.Requests, request => Assert.True(request.StartsWith("22", StringComparison.Ordinal) || request.StartsWith("01", StringComparison.Ordinal)));
-        Assert.False(peer.ReadAttempted); Assert.Equal(38, frame.Readings.Count);
-        Assert.All(frame.Readings.Values, value => { Assert.NotNull(value.Value); Assert.Equal("OK", value.Status); Assert.NotNull(value.Timestamp); });
+        Assert.False(peer.ReadAttempted); Assert.Equal(40, frame.Readings.Count);
+        Assert.All(frame.Readings.Values, value =>
+        {
+            if (value.Channel is "injection_window_degrees" or "maximum_injection_pulse" or "injector_duty_cycle")
+            {
+                Assert.Null(value.Value);
+                Assert.Contains("unavailable", value.Status, StringComparison.OrdinalIgnoreCase);
+                return;
+            }
+            Assert.NotNull(value.Value); Assert.Equal("OK", value.Status); Assert.NotNull(value.Timestamp);
+        });
         Assert.Equal(30, frame.Exchanges.Count); Assert.Equal(1, frame.Scan);
         Assert.Equal(2, logger.ReadFrame().Scan);
     }
@@ -56,12 +66,14 @@ public class LiveLoggerTests
     public void SubsetAutomaticallyIncludesDependenciesAndDeduplicatesSharedMapQuery()
     {
         var definition = Profile(); using var peer = new Peer(definition);
-        var logger = new LiveLogger(definition, Calibration(), peer, Identity(), ["boost_pressure", "map_sensor_voltage", "injector_duty_cycle"]);
+        peer.Override = key => key == "22000C" ? [0x62, 0x00, 0x0C, 0x5D, 0xC0] : peer.Replies[key];
+        var logger = new LiveLogger(definition, Windowed(), peer, Identity(), ["boost_pressure", "map_sensor_voltage", "injector_duty_cycle"]);
         var frame = logger.ReadFrame();
         Assert.Equal(4, logger.QueryCount); Assert.Equal(3, frame.Readings.Count);
         Assert.Equal(1, peer.Requests.Count(request => request == "220900"));
         Assert.DoesNotContain("barometric_pressure", frame.Readings.Keys);
         Assert.All(frame.Readings.Values, value => Assert.NotNull(value.Value));
+        Assert.Equal(0, frame.Readings["injector_duty_cycle"].Value);
         Assert.Equal("220900", peer.Requests[0]); Assert.Equal("220033", peer.Requests[1]);
     }
 
@@ -138,10 +150,24 @@ public class LiveLoggerTests
     public void ExcessiveInputSkewDoesNotProduceInjectorDuty()
     {
         var definition = Profile(); using var peer = new Peer(definition);
-        peer.Override = key => { if (key == "22000C") Thread.Sleep(550); return peer.Replies[key]; };
-        var logger = new LiveLogger(definition, Calibration(), peer, Identity(), ["injector_duty_cycle"]);
+        peer.Override = key => { if (key == "22000C") Thread.Sleep(550); return key == "22000C" ? [0x62, 0x00, 0x0C, 0x5D, 0xC0] : peer.Replies[key]; };
+        var logger = new LiveLogger(definition, Windowed(), peer, Identity(), ["injector_duty_cycle"]);
         var reading = logger.ReadFrame().Readings["injector_duty_cycle"];
         Assert.Null(reading.Value); Assert.Contains("apart", reading.Status);
+    }
+
+    [Fact]
+    public void InjectorDutyUsesTheCalibrationWindowInsteadOfAFullRevolution()
+    {
+        var definition = Profile(); using var peer = new Peer(definition);
+        peer.Override = key => key switch
+        {
+            "22000C" => [0x62, 0x00, 0x0C, 0x5D, 0xC0],
+            "221410" => [0x62, 0x14, 0x10, 0x02, 0xEE],
+            _ => peer.Replies[key]
+        };
+        var logger = new LiveLogger(definition, Windowed(), peer, Identity(), ["injector_duty_cycle"]);
+        Assert.Equal(120, logger.ReadFrame().Readings["injector_duty_cycle"].Value);
     }
     [Fact]
     public void CancellationRetainsPartialFrameEvenWithoutAProgressCallback()

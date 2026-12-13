@@ -85,6 +85,6 @@ Both boot regions must match the analyzed loader and original backup. ROM
 identity, code layout, checksum, validity markers and definition-backed changes
 are checked before programming. Other Gen 2 layouts remain unsupported.
 
-L3ECEA000 now has a separate 22-channel logger verified against its native
+L3ECEA000 now has a separate 26-channel logger verified against its native
 diagnostic table and encoders. Logging adapter acceptance, physical sensor
 accuracy and scan rates remain pending. See [Gen 2 logging](GEN2.md#logger).

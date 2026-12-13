@@ -2,8 +2,8 @@
 
 For a visual tour, see the [logger overview and screenshots](logger/README.md).
 
-The logger covers eleven Gen 1 ROMs with 33–38 parameters, plus experimental Gen 2
-L3CGEE000 with 20 and L3ECEA000 with 22. It uses the factory application's read-identifier interface
+The logger covers eleven Gen 1 ROMs with 35–40 parameters, plus experimental Gen 2
+L3CGEE000 with 24 and L3ECEA000 with 26. It uses the factory application's read-identifier interface
 with stock ROMs. The encoders and offline conversions have been checked.
 
 Both vLinker FS and Tactrix logger paths have passed isolated bench tests across
@@ -87,6 +87,9 @@ See [measured bench performance](LOGGER_PERFORMANCE.md) and the
 Only selected parameters and their dependencies are polled. Shared identifiers
 are queried once per scan. Calculated boost and injector duty require fresh
 inputs no more than 500 ms apart. Data older than five seconds is unavailable.
+Direct-injection duty uses the open calibration: the crank span from Injection
+Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM.
+Pulse width stays its own channel.
 These initial limits are explicit draft settings, pending ECU validation.
 
 A rejected channel shows its negative-response code instead of a number.
@@ -191,14 +194,14 @@ The report includes requests, timing, errors and factory security access; person
 information is redacted and ROM bytes remain in your backup files. Review the ZIP
 before sharing.
 
-L3P4EM000 adds 35 parameters checked against its own ROM handlers and MAP
+L3P4EM000 adds 37 parameters checked against its own ROM handlers and MAP
 calibration bindings. Its live ECU logging, rates and adapter acceptance still
 need testing. Desired fuel rail pressure, fuel injection amount and ambient air
 temperature are excluded from this profile.
 
 ## Mazda CX-7 L37JEF000 stock interface
 
-L37JEF000 offers 36 parameters across 32 enhanced identifiers. When all five
+L37JEF000 offers 38 parameters across 32 enhanced identifiers. When all five
 verified standard aliases are batched, the all-channel plan uses 28 requests per
 scan. Load the backup from the current ECU to use this profile's own MAP
 calibration. Desired fuel rail pressure and ambient air temperature are
@@ -208,7 +211,7 @@ adapter acceptance and logging rates are pending.
 
 ## Experimental Gen 2 logger
 
-L3CGEE000 offers 20 parameters and L3ECEA000 offers 22. Each profile has its own
+L3CGEE000 offers 24 parameters and L3ECEA000 offers 26. Each profile has its own
 identifier mapping, response buffers, code guards and complete identity binding.
 L3ECEA000 additionally offers ambient-air and catalyst temperature. Load the
 current matching ECU backup; a different Gen 2 profile is not substituted. Pressure has a 1 kPa resolution
@@ -218,7 +221,7 @@ Real ECU sensor values and rates are pending.
 
 ## L3M6EG000 stock interface
 
-This profile offers 33 parameters across 30 enhanced identifiers. Standard
+This profile offers 35 parameters across 30 enhanced identifiers. Standard
 batching can reduce the all-channel plan to 26 requests per scan. Native encoder,
 identifier-copy and conversion checks use synthetic inputs. Read-only queries and
 recording passed on one powered L3M6EG000 bench ECU. Physical sensor accuracy and

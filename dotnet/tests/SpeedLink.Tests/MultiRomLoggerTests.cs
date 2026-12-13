@@ -11,12 +11,12 @@ public class MultiRomLoggerTests
 {
     public static TheoryData<string, int, int, int> Profiles => new()
     {
-        { "L38KEH000", 38, 34, 298 }, { "L38KEG000", 38, 34, 298 }, { "L39SED000", 38, 34, 298 },
-        { "L39SEE000", 38, 34, 298 }, { "L39SEF000", 38, 34, 298 },
-        { "L3M7EF000", 35, 31, 277 }, { "L35HEH000", 36, 32, 284 }, { "L37JEF000", 36, 32, 284 },
-        { "L33XEH000", 35, 31, 277 }, { "L3P4EM000", 35, 31, 277 }, { "L3CGEE000", 20, 19, 77 },
-        { "L3ECEA000", 22, 21, 85 },
-        { "L3M6EG000", 33, 30, 247 }
+        { "L38KEH000", 40, 34, 300 }, { "L38KEG000", 40, 34, 300 }, { "L39SED000", 40, 34, 300 },
+        { "L39SEE000", 40, 34, 300 }, { "L39SEF000", 40, 34, 300 },
+        { "L3M7EF000", 37, 31, 279 }, { "L35HEH000", 38, 32, 286 }, { "L37JEF000", 38, 32, 286 },
+        { "L33XEH000", 37, 31, 279 }, { "L3P4EM000", 37, 31, 279 }, { "L3CGEE000", 24, 20, 84 },
+        { "L3ECEA000", 26, 22, 92 },
+        { "L3M6EG000", 35, 30, 249 }
     };
     private static string Data(string id, string kind) => Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", $"{id}.{kind}.json");
     private static JsonDocument Vectors(string id) => JsonDocument.Parse(File.ReadAllBytes(Data(id, "vectors")));
@@ -49,7 +49,7 @@ public class MultiRomLoggerTests
         var frame = logger.ReadFrame();
         Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id is "L3CGEE000" or "L3ECEA000" ? queries : queries - 4, peer.Requests.Count);
         Assert.Equal(vectors, data.RootElement.GetProperty("vectors").GetArrayLength());
-        Assert.All(frame.Readings.Values, reading => Assert.Equal("OK", reading.Status));
+        Assert.All(frame.Readings.Values, AssertCalculatedWindowOrOk);
     }
 
     [Fact]
@@ -60,9 +60,9 @@ public class MultiRomLoggerTests
         Assert.Equal(expected, LoggerDefinition.Known.SelectMany(p => p.SoftwareIds).Order().ToArray());
         Assert.All(expected, id => Assert.Contains(RomInspector.KnownProfiles, p => p.Calibration == id));
         Assert.Equal(RomInspector.KnownProfiles.Select(p => p.Calibration).Order(), expected);
-        Assert.Equal(3298, Profiles.Sum(row => (int)row[3]));
-        Assert.Equal(442, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
-        Assert.Equal(60, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
+        Assert.Equal(3334, Profiles.Sum(row => (int)row[3]));
+        Assert.Equal(472, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
+        Assert.Equal(56, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
         foreach (var profile in document.RootElement.GetProperty("profiles").EnumerateArray())
         {
             string path = Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", profile.GetProperty("profileFile").GetString()!);
@@ -83,7 +83,7 @@ public class MultiRomLoggerTests
             double actual = vector.GetProperty("type").GetString() == "decode"
                 ? profile.Decode(channel, Convert.FromHexString(vector.GetProperty("responseHex").GetString()!), calibration)
                 : profile.Calculate(channel, vector.GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name,
-                    p => new LoggerSample(p.Value.GetDouble(), now)), now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50));
+                    p => new LoggerSample(p.Value.GetDouble(), now)), now, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(50), VectorCalibration(vector, calibration));
             double expected = vector.GetProperty("expected").GetDouble();
             Assert.InRange(Math.Abs(actual - expected), 0, Math.Max(1e-10, Math.Abs(expected) * 2e-12));
             covered.Add(channel); count++;
@@ -131,7 +131,7 @@ public class MultiRomLoggerTests
         var frame = logger.ReadFrame();
         Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id is "L3CGEE000" or "L3ECEA000" ? queries : queries - 4, peer.Requests.Count);
         Assert.Equal(profile.QueryIds.Order(), peer.Requests.SelectMany(r => r.StartsWith("01", StringComparison.Ordinal) ? Convert.FromHexString(r[2..]).Select(pid => "00" + pid.ToString("X2")) : new[] { r[2..] }).Order());
-        Assert.All(frame.Readings.Values, r => { Assert.NotNull(r.Value); Assert.Equal("OK", r.Status); });
+        Assert.All(frame.Readings.Values, AssertCalculatedWindowOrOk);
         foreach (var missing in profile.UnavailableChannels) Assert.DoesNotContain(missing.Id, frame.Readings.Keys);
         Assert.False(peer.ReadAttempted);
     }
@@ -151,6 +151,19 @@ public class MultiRomLoggerTests
         int subtract = Offset(bindings["map_offset_kpa"]!["sources"]![0]!);
         void Write(int address, float value) => BinaryPrimitives.WriteInt32BigEndian(image.AsSpan(address, 4), BitConverter.SingleToInt32Bits(value));
         Write(first, 250); Write(second, .25f); Write(subtract, 3);
+        var window = bindings["injection_window_degrees"];
+        int windowStart = 0, windowEnd = 0, windowCount = 0;
+        if (window is not null)
+        {
+            windowStart = Offset(window["startPhaseMaximum"]!);
+            windowEnd = Offset(window["capacityEndPhaseMinimum"]!);
+            windowCount = window["startPhaseMaximum"]!["count"]!.GetValue<int>();
+            for (int i = 0; i < windowCount; i++)
+            {
+                BinaryPrimitives.WriteUInt16BigEndian(image.AsSpan(windowStart + 2 * i, 2), 8000);
+                BinaryPrimitives.WriteUInt16BigEndian(image.AsSpan(windowEnd + 2 * i, 2), 2000);
+            }
+        }
         foreach (var fingerprint in node["codeFingerprints"]!.AsArray())
         {
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -158,6 +171,11 @@ public class MultiRomLoggerTests
             {
                 int start = Convert.ToInt32(range!["start"]!.GetValue<string>()[2..], 16), length = range["length"]!.GetValue<int>();
                 Assert.DoesNotContain(new[] { first, second, subtract }, slot => slot < start + length && slot + 4 > start);
+                if (windowCount > 0)
+                {
+                    Assert.False(windowStart < start + length && windowStart + windowCount * 2 > start);
+                    Assert.False(windowEnd < start + length && windowEnd + windowCount * 2 > start);
+                }
                 hash.AppendData(image.AsSpan(start, length));
             }
             fingerprint["sha256"] = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
@@ -168,6 +186,8 @@ public class MultiRomLoggerTests
         Assert.Equal(62.5, profile.BindRom(image).Values["map_gain_kpa_per_v"]);
         Assert.Equal(3, profile.BindRom(image).Values["map_offset_kpa"]);
         Write(first, 300); Assert.Equal(75, profile.BindRom(image).Values["map_gain_kpa_per_v"]);
+        if (window is not null)
+            Assert.Equal(6000 * window["scale"]!.GetValue<double>(), profile.BindRom(image).Curves["injection_window_degrees"].At(3000));
         foreach (var fingerprint in node["codeFingerprints"]!.AsArray())
         {
             int start = Convert.ToInt32(fingerprint!["ranges"]![0]!["start"]!.GetValue<string>()[2..], 16);
@@ -185,5 +205,25 @@ public class MultiRomLoggerTests
         Assert.Throws<InvalidDataException>(() => LoggerDefinition.BindKnownRom(image));
         Encoding.ASCII.GetBytes("SW-L38KEH000.HEX SW-L39SED000.HEX").CopyTo(image, 0x100);
         Assert.Throws<InvalidDataException>(() => LoggerDefinition.BindKnownRom(image));
+    }
+
+    private static LoggerCalibration VectorCalibration(JsonElement vector, LoggerCalibration calibration)
+    {
+        if (!vector.TryGetProperty("curve", out var curve)) return calibration;
+        return calibration.WithCurve("injection_window_degrees",
+            curve.GetProperty("breakpointsRpm").EnumerateArray().Select(item => item.GetDouble()).ToArray(),
+            curve.GetProperty("degrees").EnumerateArray().Select(item => item.GetDouble()).ToArray());
+    }
+
+    private static void AssertCalculatedWindowOrOk(LoggerReading reading)
+    {
+        if (reading.Channel is "injection_window_degrees" or "maximum_injection_pulse" or "injector_duty_cycle")
+        {
+            Assert.Null(reading.Value);
+            Assert.Contains("unavailable", reading.Status, StringComparison.OrdinalIgnoreCase);
+            return;
+        }
+        Assert.NotNull(reading.Value);
+        Assert.Equal("OK", reading.Status);
     }
 }

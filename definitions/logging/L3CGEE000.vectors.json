@@ -548,6 +548,60 @@
         "barometric_pressure": 100
       },
       "expected": 100
+    },
+    {
+      "type": "decode",
+      "case": "036C_0",
+      "channel": "injection_pulsewidth",
+      "responseHex": "62036C0000",
+      "expected": 0.0
+    },
+    {
+      "type": "decode",
+      "case": "036C_1",
+      "channel": "injection_pulsewidth",
+      "responseHex": "62036C0001",
+      "expected": 0.008
+    },
+    {
+      "type": "decode",
+      "case": "036C_706",
+      "channel": "injection_pulsewidth",
+      "responseHex": "62036C02C2",
+      "expected": 5.648
+    },
+    {
+      "type": "decode",
+      "case": "036C_65535",
+      "channel": "injection_pulsewidth",
+      "responseHex": "62036CFFFF",
+      "expected": 524.28
+    },
+    {
+      "type": "calculate",
+      "case": "capacity_window",
+      "channel": "injection_window_degrees",
+      "inputs": { "engine_rpm": 1000 },
+      "curve": { "breakpointsRpm": [500, 1500], "degrees": [210, 90] },
+      "expected": 150,
+      "evidence": "Synthetic axis for the capacity-window lookup. These degrees are not a stock calibration."
+    },
+    {
+      "type": "calculate",
+      "case": "available_pulse",
+      "channel": "maximum_injection_pulse",
+      "inputs": { "injection_window_degrees": 180, "engine_rpm": 6000 },
+      "expected": 5,
+      "evidence": "Synthetic crank span used to check milliseconds. This span is not a stock calibration."
+    },
+    {
+      "type": "calculate",
+      "case": "duty_from_available_pulse",
+      "channel": "injector_duty_cycle",
+      "inputs": { "injection_pulsewidth": 6, "maximum_injection_pulse": 5 },
+      "expected": 120,
+      "evidence": "Synthetic available pulse. This span is not a stock calibration."
     }
+
   ]
 }

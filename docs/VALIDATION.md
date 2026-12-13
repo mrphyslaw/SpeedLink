@@ -362,9 +362,9 @@ See [measured performance](LOGGER_PERFORMANCE.md) for rates and their limits.
   format. Native bounds limit blocks to 1,023 bytes in an exact 1 MiB range.
   Offline tests check both passes, tail bounds, response lengths, cancellation,
   mismatches, storage failures, native J2534 receive handling and support export.
-- The 20-parameter logger uses 19 native identifiers. Original identifier lookup,
+- The 24-parameter logger uses 20 native identifiers. Original identifier lookup,
   payload callbacks and physical encoder slices pass 379 instruction checks;
-  77 decoding/calculation vectors cover all offered channels. Ambient temperature
+  84 decoding/calculation vectors cover all offered channels. Ambient temperature
   is factory disabled in the checked lookup. Other unestablished baseline
   channels remain unavailable, without assuming their signals are absent.
 - The suite passes 407 unit cases, including all 62 baseline regressions. Nine
