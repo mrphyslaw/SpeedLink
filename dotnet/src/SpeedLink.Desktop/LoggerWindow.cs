@@ -494,7 +494,7 @@ public partial class MainWindow
     }
     private void VerifyLoggerSmoke(string[] args)
     {
-        if (loggerRows.Count != 38 || LoggerDefinition.Known.Count == 0 ||
+        if (loggerRows.Count != 40 || LoggerDefinition.Known.Count == 0 ||
             LoggerDefinition.Known.SelectMany(definition => definition.SoftwareIds)
                 .Any(id => !RomInspector.KnownProfiles.Any(profile => profile.Calibration == id)) ||
             LoggerStartButton.IsEnabled || LoggerStopButton.IsEnabled || loggerCalibration is not null)
