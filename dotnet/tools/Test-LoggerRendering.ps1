@@ -1,10 +1,9 @@
-param([string]$Output = 'TestResults/LoggerRendering')
+param([string]$Output = 'TestResults/LoggerRendering', [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $folder = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Logger rendering harness build failed.' }
-$executable = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+$executable = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Logger rendering harness build failed.'
 $report = Join-Path $folder 'report.json'
 $arguments = @('--logger-render-offline','--require-stable','--output',('"'+$folder+'"'),'--report',('"'+$report+'"'))
 $process = Start-Process -FilePath $executable -ArgumentList $arguments -WindowStyle Hidden -PassThru

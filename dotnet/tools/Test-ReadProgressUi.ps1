@@ -1,23 +1,32 @@
-param([string]$Output = 'TestResults/ReadProgressUi')
+param([string]$Output = 'TestResults/ReadProgressUi', [ValidateRange(1, 4)][int]$Parallelism = 2, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $folder = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $folder | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Read-progress UI harness build failed.' }
-$executable = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+$executable = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Read-progress UI harness build failed.'
+$cases = @()
 foreach ($generation in @('Gen1','Gen2','Gen2Unknown','Gen1Chassis','Gen2Chassis')) {
-foreach ($scenario in @('success','cancel','timeout','short','mismatch','preflight')) {
-    if ($generation -in @('Gen2Unknown','Gen1Chassis','Gen2Chassis') -and $scenario -ne 'success') { continue }
-    $case = Join-Path $folder ($generation + '-' + $scenario)
-    New-Item -ItemType Directory -Path $case | Out-Null
-    $report = Join-Path $case 'report.json'
-    $arguments = @('--read-progress-offline','--scenario',$scenario,'--output',('"'+$case+'"'),'--report',('"'+$report+'"'))
+    foreach ($scenario in @('success','cancel','timeout','short','mismatch','preflight')) {
+        if ($generation -in @('Gen2Unknown','Gen1Chassis','Gen2Chassis') -and $scenario -ne 'success') { continue }
+        $cases += ,@{ Generation = $generation; Scenario = $scenario }
+    }
+}
+Invoke-UiBatch -Items $cases -Parallelism $Parallelism -TimeoutMilliseconds 55000 -Start {
+    param($case)
+    $generation = $case.Generation; $scenario = $case.Scenario
+    $caseFolder = Join-Path $folder ($generation + '-' + $scenario)
+    New-Item -ItemType Directory -Path $caseFolder | Out-Null
+    $report = Join-Path $caseFolder 'report.json'
+    $arguments = @('--read-progress-offline','--scenario',$scenario,'--output',('"'+$caseFolder+'"'),'--report',('"'+$report+'"'))
     if ($generation.StartsWith('Gen2')) { $arguments += '--gen2' }
     if ($generation -eq 'Gen2Unknown') { $arguments += '--unknown-cal' }
     if ($generation.EndsWith('Chassis')) { $arguments += '--chassis-id' }
     $process = Start-Process -FilePath $executable -ArgumentList $arguments -WindowStyle Hidden -PassThru
-    if (!$process.WaitForExit(55000)) { $process.Kill(); throw "Read-progress UI timed out: $scenario" }
-    if ($process.ExitCode -ne 0) { if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw }; throw "Read-progress UI failed: $scenario" }
+    @{ Process = $process; Generation = $generation; Scenario = $scenario; Report = $report; TimeoutMessage = "Read-progress UI timed out: $scenario" }
+} -Complete {
+    param($job)
+    $generation = $job.Generation; $scenario = $job.Scenario; $report = $job.Report
+    if ($job.Process.ExitCode -ne 0) { if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw }; throw "Read-progress UI failed: $scenario" }
     $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
     if (!$result.passed -or $result.hardwareAccessed -or !$result.actualReadButton -or !$result.progressReset -or !$result.controlsLocked -or !$result.unverifiedTransferCapped -or !$result.lateCallbacksIgnored -or !$result.minimumWindowVerified) { throw "Unexpected read-progress UI result: $scenario" }
     $expectedLabel = if ($generation.EndsWith('Chassis')) { 'Chassis ID' } else { 'VIN' }
@@ -27,6 +36,5 @@ foreach ($scenario in @('success','cancel','timeout','short','mismatch','preflig
     if ($scenario -in @('success','mismatch') -and $result.memoryRequests -ne $expectedReads) { throw 'Unexpected two-pass request count.' }
     if ($scenario -eq 'preflight' -and $result.memoryRequests -ne 0) { throw 'Preflight failure started a read.' }
     Write-Output "Read-progress UI passed: $generation $scenario"
-}
 }
 Write-Output "Read-progress UI results: $folder"

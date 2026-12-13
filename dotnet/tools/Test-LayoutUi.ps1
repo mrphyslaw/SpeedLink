@@ -1,11 +1,11 @@
-param([string]$Output = 'TestResults/LayoutUi')
+param([string]$Output = 'TestResults/LayoutUi', [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $runRoot = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runRoot -Force | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Layout harness build failed.' }
-$harness = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+$harness = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Layout harness build failed.'
 $reports = @()
+# One calibration at a time: this check round-trips the Windows clipboard.
 foreach ($calibration in @('L33XEH000','L35HEH000','L37JEF000','L38KEH000','L38KEG000','L39SED000','L39SEE000','L39SEF000','L3M6EG000','L3M7EF000','L3P4EM000')) {
     $folder = Join-Path $runRoot $calibration
     New-Item -ItemType Directory -Path $folder -Force | Out-Null

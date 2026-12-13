@@ -1,29 +1,34 @@
-param([string]$Output = 'TestResults/LoggerUi')
+param([string]$Output = 'TestResults/LoggerUi', [ValidateRange(1, 4)][int]$Parallelism = 2, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $dotnetRoot = Split-Path $PSScriptRoot -Parent
 $repoRoot = Split-Path $dotnetRoot -Parent
 $runRoot = Join-Path ([System.IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runRoot -Force | Out-Null
-$harnessProject = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj'
-dotnet build $harnessProject -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Logger UI harness build failed.' }
-$harness = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
-$reports = @()
+$harness = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Logger UI harness build failed.'
+$script:reports = @()
+$cases = @()
 foreach ($definitionFile in (Get-ChildItem -LiteralPath (Join-Path $repoRoot 'definitions/logging') -Filter '*.logger.json' | Sort-Object Name)) {
-    $definition = $definitionFile.FullName
     $calibration = $definitionFile.Name.Replace('.logger.json', '')
-    $vectors = Join-Path $definitionFile.DirectoryName ($calibration + '.vectors.json')
-foreach ($mode in @('record-stop', 'connection-failure', 'identity-change')) {
-    $folder = Join-Path $runRoot ($calibration + '-' + $mode)
+    foreach ($mode in @('record-stop', 'connection-failure', 'identity-change')) {
+        $cases += ,@{ Definition = $definitionFile.FullName; Vectors = (Join-Path $definitionFile.DirectoryName ($calibration + '.vectors.json')); Calibration = $calibration; Mode = $mode }
+    }
+}
+Invoke-UiBatch -Items $cases -Parallelism $Parallelism -TimeoutMilliseconds 45000 -Start {
+    param($case)
+    $folder = Join-Path $runRoot ($case.Calibration + '-' + $case.Mode)
     New-Item -ItemType Directory -Path $folder | Out-Null
     $report = Join-Path $folder 'report.json'
-    $arguments = @('--logger-offline', '--definition', ('"' + $definition + '"'), '--vectors', ('"' + $vectors + '"'),
+    $arguments = @('--logger-offline', '--definition', ('"' + $case.Definition + '"'), '--vectors', ('"' + $case.Vectors + '"'),
         '--vault', ('"' + (Join-Path $folder 'data') + '"'), '--report', ('"' + $report + '"'), '--screenshot', ('"' + (Join-Path $folder 'logger.png') + '"'))
-    if ($mode -eq 'connection-failure') { $arguments += '--fault' }
-    if ($mode -eq 'identity-change') { $arguments += '--identity-change' }
+    if ($case.Mode -eq 'connection-failure') { $arguments += '--fault' }
+    if ($case.Mode -eq 'identity-change') { $arguments += '--identity-change' }
     $process = Start-Process -FilePath $harness -ArgumentList $arguments -WindowStyle Hidden -PassThru
-    if (-not $process.WaitForExit(45000)) { $process.Kill(); throw "Offline logger UI timed out: $mode" }
-    if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $report)) {
+    @{ Process = $process; Calibration = $case.Calibration; Mode = $case.Mode; Report = $report; TimeoutMessage = "Offline logger UI timed out: $($case.Mode)" }
+} -Complete {
+    param($job)
+    $calibration = $job.Calibration; $mode = $job.Mode; $report = $job.Report
+    if ($job.Process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $report)) {
         if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw | Write-Output }
         throw "Offline logger UI failed: $calibration $mode; see $report"
     }
@@ -33,9 +38,8 @@ foreach ($mode in @('record-stop', 'connection-failure', 'identity-change')) {
     if ($mode -eq 'identity-change' -and !$result.identityChangeRejected) { throw "Logger identity-change regression missing: $calibration" }
     if ($mode -ne 'connection-failure' -and !$result.latestRecordingShortcutVerified) { throw "Latest-recording shortcut regression missing: $calibration" }
     if ($mode -eq 'connection-failure' -and ($result.startStopCycles -ne 1 -or !$result.connectionReleased -or $result.faultRequests -ne 1)) { throw "Logger failure cleanup regression missing: $calibration" }
-    $reports += $result
+    $script:reports += $result
 }
-}
-$summary = @{ passed = $true; hardwareAccessed = $false; reports = $reports }
+$summary = @{ passed = $true; hardwareAccessed = $false; reports = $script:reports }
 $summary | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $runRoot 'summary.json') -Encoding utf8
 Write-Output ("Offline logger UI checks passed: " + $runRoot)

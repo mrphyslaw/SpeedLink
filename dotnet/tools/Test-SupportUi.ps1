@@ -1,11 +1,10 @@
-param([string]$Output = 'TestResults/SupportUi', [string]$Executable)
+param([string]$Output = 'TestResults/SupportUi', [string]$Executable, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $folder = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $folder | Out-Null
 if (!$Executable) {
-    dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-    if ($LASTEXITCODE -ne 0) { throw 'Support UI harness build failed.' }
-    $Executable = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+    $Executable = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Support UI harness build failed.'
     $mode = '--support-offline'; $reportArgument = '--report'
 } else { $mode = '--support-smoke'; $reportArgument = '--smoke-report' }
 $report = Join-Path $folder 'report.json'

@@ -1,11 +1,10 @@
-param([string]$Output='TestResults/ReplayUi')
+param([string]$Output='TestResults/ReplayUi', [switch]$SkipBuild)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $dotnetRoot=Split-Path $PSScriptRoot -Parent
 $runRoot=Join-Path ([System.IO.Path]::GetFullPath($Output)) ('run-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Replay harness build failed.' }
-$harness=Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+$harness = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Replay harness build failed.'
 $source=Join-Path $dotnetRoot 'tests/fixtures/Synthetic-Speed6-log.csv'
 $before=(Get-FileHash -LiteralPath $source).Hash
 $report=Join-Path $runRoot 'Replay.json'
