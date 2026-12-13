@@ -105,7 +105,7 @@ public partial class MainWindow
     private GridLength visiblePlotsWidth = new(1, GridUnitType.Star);
     private bool loggerPlotsHidden;
     private static readonly string[] EssentialChannels = ["engine_rpm", "absolute_load", "boost_pressure", "actual_lambda", "desired_lambda",
-        "fuel_rail_pressure", "desired_fuel_rail_pressure", "injection_pulsewidth", "injector_duty_cycle", "knock_retard", "boost_air_temperature", "relative_throttle_position"];
+        "fuel_rail_pressure", "desired_fuel_rail_pressure", "injection_pulsewidth", "injection_window_degrees", "maximum_injection_pulse", "injector_duty_cycle", "knock_retard", "boost_air_temperature", "relative_throttle_position"];
     private string LoggerFolder => System.IO.Path.Combine(vault, "logs");
 
     private void InitializeLogger()

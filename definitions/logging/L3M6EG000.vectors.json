@@ -86,7 +86,7 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 0.0,
-        "engine_rpm": 0.0
+        "maximum_injection_pulse": 10
       },
       "expected": 0.0
     },
@@ -323,9 +323,9 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 1.0,
-        "engine_rpm": 750.0
+        "maximum_injection_pulse": 10
       },
-      "expected": 1.25
+      "expected": 10.0
     },
     {
       "type": "decode",
@@ -560,9 +560,9 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 2.0,
-        "engine_rpm": 1500.0
+        "maximum_injection_pulse": 10
       },
-      "expected": 5.0
+      "expected": 20.0
     },
     {
       "type": "decode",
@@ -797,9 +797,9 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 4.0,
-        "engine_rpm": 3000.0
+        "maximum_injection_pulse": 10
       },
-      "expected": 20.0
+      "expected": 40.0
     },
     {
       "type": "decode",
@@ -1034,9 +1034,9 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 8.0,
-        "engine_rpm": 6500.0
+        "maximum_injection_pulse": 10
       },
-      "expected": 86.66666666666667
+      "expected": 80.0
     },
     {
       "type": "decode",
@@ -1271,9 +1271,9 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 12.0,
-        "engine_rpm": 8000.0
+        "maximum_injection_pulse": 10
       },
-      "expected": 160.0
+      "expected": 120.0
     },
     {
       "type": "decode",
@@ -1508,9 +1508,9 @@
       "channel": "injector_duty_cycle",
       "inputs": {
         "injection_pulsewidth": 20.0,
-        "engine_rpm": 16000.0
+        "maximum_injection_pulse": 10
       },
-      "expected": 533.3333333333334
+      "expected": 200.0
     },
     {
       "type": "decode",
@@ -1777,6 +1777,23 @@
       "channel": "clutch_switch",
       "responseHex": "62A2110401",
       "expected": 1
+    },
+    {
+      "type": "calculate",
+      "case": "capacity_window",
+      "channel": "injection_window_degrees",
+      "inputs": { "engine_rpm": 1000 },
+      "curve": { "breakpointsRpm": [500, 1500], "degrees": [210, 90] },
+      "expected": 150,
+      "evidence": "Synthetic axis for the capacity-window lookup. These degrees are not a stock calibration."
+    },
+    {
+      "type": "calculate",
+      "case": "available_pulse",
+      "channel": "maximum_injection_pulse",
+      "inputs": { "injection_window_degrees": 180, "engine_rpm": 6000 },
+      "expected": 5,
+      "evidence": "Synthetic crank span used to check milliseconds. This span is not a stock calibration."
     }
   ]
 }

@@ -113,7 +113,7 @@ connection ready for another Start. The current ROM, selections, units and plots
 stay selected. Disconnect and reconnect when switching between ROM reading and
 logging, or after a connection error.
 
-The logger supports eleven Gen 1 profiles with 33–38 parameters each, plus the
+The logger supports eleven Gen 1 profiles with 35–40 parameters each, plus the
 experimental Gen 2 profiles L3CGEE000 with 20 and L3ECEA000 with 22. Logging can run with the engine
 running; ROM reads require it stopped. The **Hz** column
 shows measured host sample rates. Leave **Polling** on **Max** for the fastest
@@ -123,7 +123,7 @@ on one L3M6EG000 bench ECU passed through vLinker FS and Tactrix. See the [logge
 unavailable data, plus [measured bench performance](LOGGER_PERFORMANCE.md).
 
 For the CX-7 L37JEF000, load the current ECU backup to use its profile-specific
-MAP calibration. This profile offers 36 parameters. Desired fuel rail pressure
+MAP calibration. This profile offers 38 parameters. Desired fuel rail pressure
 and ambient air temperature are unavailable. Physical CX-7 logging and rate
 tests are pending.
 

@@ -11,7 +11,9 @@ L38KEH000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L38KEH000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L38KEH000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L38KEH000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L38KEH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L38KEH000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L38KEH000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L38KEH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L38KEH000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L38KEH000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L38KEH000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -49,7 +51,9 @@ L39SED000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L39SED000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L39SED000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L39SED000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L39SED000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L39SED000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L39SED000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L39SED000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L39SED000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L39SED000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L39SED000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -87,7 +91,9 @@ L39SEE000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L39SEE000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L39SEE000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L39SEE000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L39SEE000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L39SEE000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L39SEE000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L39SEE000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L39SEE000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L39SEE000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L39SEE000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -125,7 +131,9 @@ L39SEF000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L39SEF000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L39SEF000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L39SEF000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L39SEF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L39SEF000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L39SEF000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L39SEF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L39SEF000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L39SEF000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L39SEF000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -161,7 +169,9 @@ L3M7EF000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,
 L3M7EF000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
 L3M7EF000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3M7EF000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L3M7EF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L3M7EF000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L3M7EF000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L3M7EF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L3M7EF000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3M7EF000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3M7EF000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -200,7 +210,9 @@ L35HEH000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L35HEH000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L35HEH000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L35HEH000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L35HEH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L35HEH000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L35HEH000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L35HEH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L35HEH000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L35HEH000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L35HEH000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -238,7 +250,9 @@ L33XEH000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L33XEH000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L33XEH000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L33XEH000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L33XEH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L33XEH000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L33XEH000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L33XEH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L33XEH000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L33XEH000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L33XEH000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -275,7 +289,9 @@ L3P4EM000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,
 L3P4EM000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
 L3P4EM000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3P4EM000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L3P4EM000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L3P4EM000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L3P4EM000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L3P4EM000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L3P4EM000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3P4EM000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3P4EM000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -355,7 +371,9 @@ L3M6EG000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,
 L3M6EG000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
 L3M6EG000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3M6EG000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L3M6EG000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L3M6EG000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L3M6EG000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L3M6EG000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L3M6EG000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3M6EG000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3M6EG000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -395,7 +413,9 @@ L38KEG000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L38KEG000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L38KEG000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L38KEG000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L38KEG000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L38KEG000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L38KEG000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L38KEG000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L38KEG000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L38KEG000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L38KEG000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -432,7 +452,9 @@ L37JEF000,fuel_injection_amount,Fuel injection amount,mg,1752,True,True,pending,
 L37JEF000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,Injection pulsewidth calculated by the ECU for logging.
 L37JEF000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L37JEF000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
-L37JEF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Calculated injection time as a percentage of a 360-degree engine revolution.
+L37JEF000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
+L37JEF000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
+L37JEF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
 L37JEF000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L37JEF000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L37JEF000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
