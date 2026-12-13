@@ -154,6 +154,9 @@ local paths; review reports before sharing them.
   latency setting when closing the connection.
 - **Tactrix:** select the installed J2534 driver. No COM port or baud selection
   is needed. Registered Openport-compatible entries remain available.
+- **OBDLink EX (experimental):** select its COM port and start at **115200**.
+  SpeedLink uses the installed FTDI driver and a temporary 2 Mbps serial link.
+  See the [adapter guide](ADAPTERS.md) for setup and hardware validation status.
 - **Mongoose-Plus ISO/CAN3 (experimental):** choose its experimental adapter
   option and registered 32-bit 04.04 driver. A user reported a successful dump.
   Logging and Gen 1 flashing and recovery are also available for experimental

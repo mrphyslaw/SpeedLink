@@ -92,7 +92,8 @@ jobs:
               $result.gen2ProgrammingTargets -notcontains 'L3ECEA000' -or $result.gen2ProgrammingTargets -notcontains 'L3CGEE000' -or
               $result.gen2BenchTestedTargets.Count -ne 1 -or $result.gen2BenchTestedTargets -notcontains 'L3ECEA000' -or $result.programmingTargets.Count -ne 11 -or
               $result.programmingTargets -notcontains 'L37JEF000' -or $result.programmingTargets -contains 'L3CGEE000' -or
-              $result.mongooseSelectionVerified -ne $true -or $result.experimentalProgrammingAdapters -notcontains 'Mongoose-Plus ISO/CAN3') {
+              $result.mongooseSelectionVerified -ne $true -or $result.experimentalProgrammingAdapters -notcontains 'Mongoose-Plus ISO/CAN3' -or
+              $result.obdLinkExSelectionVerified -ne $true -or $result.experimentalProgrammingAdapters -notcontains 'OBDLink EX') {
             throw 'Unexpected standalone smoke-test result.'
           }
           $expectedRuntime = ([xml](Get-Content -LiteralPath Directory.Build.props -Raw)).Project.PropertyGroup.RuntimeFrameworkVersion

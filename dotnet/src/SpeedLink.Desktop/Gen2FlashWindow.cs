@@ -21,7 +21,7 @@ internal sealed class Gen2FlashWindow : Window
     private readonly List<string> additionalRunRoots = [];
     private readonly FlashBackupLibrary backupLibrary;
     private FrameworkElement? imageRow;
-    private sealed record AdapterChoice(string Caption, Func<IBenchFlashTransport> Open, string? Port = null, string? DriverPath = null) { public override string ToString()=>Caption; }
+    private sealed record AdapterChoice(string Caption, Func<IBenchFlashTransport> Open, SerialAdapterPort? Port = null, string? DriverPath = null) { public override string ToString()=>Caption; }
     private sealed record InterruptedChoice(string Journal,string Caption) { public override string ToString()=>Caption; }
     private readonly Button check = new() { Content = "Check image & original backup" }, write = new() { Content = "Write Gen 2 ROM", IsEnabled = false };
     private readonly Button stop=new() {Content="Stop when safe",IsEnabled=false,HorizontalAlignment=HorizontalAlignment.Left};
@@ -45,7 +45,7 @@ internal sealed class Gen2FlashWindow : Window
         var panel = new StackPanel { Margin = new(20) };
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         panel.Children.Add(new TextBlock { Text = "Gen 2 flashing and recovery", FontSize = 25, FontWeight = FontWeights.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Gen 2 · L3ECEA000 / L3CGEE000 · Tactrix or vLinker FS", Foreground = UiTheme.Amber, Margin = new(0, 6, 0, 10) });
+        panel.Children.Add(new TextBlock { Text = "Gen 2 · L3ECEA000 / L3CGEE000 · Tactrix, vLinker FS, or experimental OBDLink EX", Foreground = UiTheme.Amber, Margin = new(0, 6, 0, 10), TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new TextBlock { Text = "Writes all ten application regions while retaining both boot regions. Completion requires two full readbacks matching the intended image.", TextWrapping = TextWrapping.Wrap });
         imageRow=Row(panel, "ROM to write", image); Row(panel, "Original verified backup", backup);
         var findFolder=new Button { Content="Find backup or interrupted run folder…",HorizontalAlignment=HorizontalAlignment.Left };
@@ -70,7 +70,7 @@ internal sealed class Gen2FlashWindow : Window
         adapters.Children.Add(new TextBlock { Text = "Adapter", Width = 180, VerticalAlignment = VerticalAlignment.Center });
         var choices=J2534Drivers.Discover().Where(d=>Path.GetFileName(d.LibraryPath).Equals("op20pt32.dll",StringComparison.OrdinalIgnoreCase))
             .Select(d=>new AdapterChoice(d.Name,()=>BenchFlashTransport.Create(d,gen2LocalTest:true),DriverPath:d.LibraryPath))
-            .Concat(SerialConnection.GetPorts().Select(port=>new AdapterChoice("vLinker FS ("+port+")",()=>new VLinkerBenchFlashTransport(new FtdiSerialConnection(port,115200),gen2LocalTest:true),Port:port))).ToArray();
+            .Concat(SerialAdapterPort.Available().Select(SerialChoice)).ToArray();
         adapter.ItemsSource = choices;
         adapter.SelectedIndex = adapter.Items.Count > 0 ? 0 : -1;
         adapter.SelectionChanged+=(_,_)=>Invalidate();
@@ -87,12 +87,14 @@ internal sealed class Gen2FlashWindow : Window
         status.Text = "Choose the image and check its original verified backup. Backup files can be found automatically or selected with Browse.";
     }
     private void Invalidate(){plan=null;recovery=null;ready.IsChecked=false;Refresh();}
-    internal void SelectAdapter(string? port,J2534Driver? driver)
+    private static AdapterChoice SerialChoice(SerialAdapterPort port) => new(port.ToString(), () => port.OpenProgramming(gen2: true), Port: port);
+
+    internal void SelectAdapter(SerialAdapterPort? port, J2534Driver? driver)
     {
         var selected=adapter.Items.Cast<AdapterChoice>().FirstOrDefault(c=>driver is not null
             ? string.Equals(c.DriverPath,driver.LibraryPath,StringComparison.OrdinalIgnoreCase)
-            : port is not null&&string.Equals(c.Port,port,StringComparison.OrdinalIgnoreCase));
-        if(driver is not null||!string.IsNullOrWhiteSpace(port))adapter.SelectedItem=selected;
+            : c.Port?.Matches(port) == true);
+        if(driver is not null || port is not null)adapter.SelectedItem=selected;
     }
     private static string[] SafeDirectories(string path)
     {try{return Directory.GetDirectories(path);}catch(Exception error)when(error is IOException or UnauthorizedAccessException){return [];}}
@@ -195,6 +197,15 @@ internal sealed class Gen2FlashWindow : Window
     {
         if(string.IsNullOrWhiteSpace(original))
         {
+            var originalChoices = adapter.ItemsSource;
+            var originalSelection = adapter.SelectedItem;
+            var ex = new SerialAdapterPort("COM99", SerialAdapterModel.ObdLinkEx);
+            adapter.ItemsSource = new[] { SerialChoice(new SerialAdapterPort(ex.Name)), SerialChoice(ex) };
+            SelectAdapter(ex, null);
+            if (adapter.SelectedItem is not AdapterChoice selected || !ex.Matches(selected.Port))
+                throw new InvalidOperationException("The Gen 2 window did not inherit the selected OBDLink EX.");
+            adapter.ItemsSource = originalChoices;
+            adapter.SelectedItem = originalSelection;
             using var resource=typeof(Gen2FlashWindow).Assembly.GetManifestResourceStream("SpeedLink.Gen2FlashDriver.bin")??throw new InvalidDataException("Gen 2 RAM driver missing.");
             using var data=new MemoryStream();resource.CopyTo(data);
             string hash=RomInspector.Hash(data.ToArray());
@@ -274,8 +285,7 @@ public partial class MainWindow
         {
             await PrepareSharedProgramming();
             var window=new Gen2FlashWindow(Path.Combine(vault, "gen2-flash"),flashBackups) { Owner = this };
-            bool passThru=AdapterBox.SelectedIndex!=0;
-            window.SelectAdapter(passThru?null:PortBox.Text.Trim(),passThru?DriverBox.SelectedItem as J2534Driver:null);
+            window.SelectAdapter(SharedSerialPort, SharedDriver);
             window.ShowDialog();
         }
         catch (Exception error) { StatusText.Text = error.Message; }

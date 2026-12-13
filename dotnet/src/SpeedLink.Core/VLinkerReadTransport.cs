@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace SpeedLink.Core;
 
@@ -96,7 +97,7 @@ public class ElmTransport : IObdTransport
         throw new TransportException("Adapter timeout. Command was sent once; reconnect before continuing.");
     }
     public string Command(string command, double timeout = 4) => CommandCore(command, timeout, allowSilence: false)!;
-    private protected string? ProbeAdapterIdentity(double timeout) => CommandCore("ATI", timeout, allowSilence: true);
+    private protected string? ProbeAdapterIdentity(string command, double timeout) => CommandCore(command, timeout, allowSilence: true);
     private string? CommandCore(string command, double timeout, bool allowSilence)
     {
         if (Failed)
@@ -172,9 +173,23 @@ public class ElmTransport : IObdTransport
     }
 }
 
-public sealed partial class VLinkerReadTransport : ElmTransport
+public enum SerialAdapterModel { VLinkerFs, ObdLinkEx }
+
+public sealed class VLinkerReadTransport(ISerialConnection serial, IMonotonicClock? clock = null,
+    int transferBaud = StnReadTransport.TransferBaud, IDiagnosticSink? diagnostics = null)
+    : StnReadTransport(serial, SerialAdapterModel.VLinkerFs, clock, transferBaud, diagnostics);
+
+public partial class StnReadTransport : ElmTransport
 {
+    private readonly SerialAdapterModel model;
     private string serialIdentity = "";
+    private string? exFirmware;
+    private string ModelName => model == SerialAdapterModel.ObdLinkEx ? "OBDLink EX" : "vLinker FS";
+    private string SyncCommand => model == SerialAdapterModel.ObdLinkEx ? "STI" : "ATI";
+    [GeneratedRegex(@"\AOBDLink EX r\d+\.\d+(?:\.\d+)?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex ExHardwareIdentity();
+    [GeneratedRegex(@"\ASTN223[012] v\d+\.\d+\.\d+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex ExFirmwareIdentity();
     // Host USB-UART rate. ATSP6 configures the separate 500 kbit/s CAN link.
     public const int DefaultBaud = 115200;
     public const int TransferBaud = 2000000;
@@ -188,23 +203,37 @@ public sealed partial class VLinkerReadTransport : ElmTransport
     {
         get; private set;
     }
-    public VLinkerReadTransport(ISerialConnection serial, IMonotonicClock? clock = null, int transferBaud = TransferBaud, IDiagnosticSink? diagnostics = null) : base(serial, clock, diagnostics)
+    public StnReadTransport(ISerialConnection serial, SerialAdapterModel model, IMonotonicClock? clock = null,
+        int transferBaud = TransferBaud, IDiagnosticSink? diagnostics = null) : base(serial, clock, diagnostics)
     {
         if (transferBaud is not (115200 or 230400 or 500000 or 1000000 or 2000000))
             throw new ArgumentOutOfRangeException(nameof(transferBaud), "Select a supported serial transfer rate.");
         ConfiguredTransferBaud = transferBaud;
+        this.model = model;
     }
     public override void Initialize()
     {
         try
         {
-            SynchronizeStartup();
-            Command("ATE0");
-            serialIdentity = Command("ATI").Trim();
-            if (serialIdentity.Length == 0 || serialIdentity.Contains('?')) throw new TransportException("Adapter identity was not established.");
-            var firmware = Command("VTI").Trim();
-            if (!firmware.StartsWith("vLinker FS ", StringComparison.Ordinal))
-                throw new TransportException("SpeedLink requires a Vgate vLinker FS.");
+            var hardware = SynchronizeStartup();
+            var echoOff = IdentityLines(Command("ATE0"), "ATE0");
+            if (echoOff is not ["OK"]) throw new TransportException("Adapter rejected echo configuration.");
+            serialIdentity = Command(SyncCommand).Trim();
+            string firmware;
+            if (model == SerialAdapterModel.ObdLinkEx)
+            {
+                if (!ExFirmwareIdentity().IsMatch(serialIdentity))
+                    throw new TransportException("The OBDLink EX firmware identity was not recognized.");
+                exFirmware = serialIdentity;
+                firmware = $"{hardware} · {exFirmware}";
+            }
+            else
+            {
+                if (serialIdentity.Length == 0 || serialIdentity.Contains('?')) throw new TransportException("Adapter identity was not established.");
+                firmware = Command("VTI").Trim();
+                if (!firmware.StartsWith("vLinker FS ", StringComparison.Ordinal))
+                    throw new TransportException("SpeedLink requires a Vgate vLinker FS.");
+            }
             foreach (var command in new[] { "ATL0", "ATS0", "ATH0", "ATSP6", "ATCAF1", "ATCFC1", "ATSH7E0", "ATCRA7E8", "ATAT0", "ATST32", "ATFCSM0", "STCSEGT1", "STCSEGR1" })
                 if (Command(command).Trim() != "OK")
                     throw new TransportException(command + " was not accepted.");
@@ -215,9 +244,10 @@ public sealed partial class VLinkerReadTransport : ElmTransport
         }
         catch { Failed = true; Ready = false; throw; }
     }
-    private void SynchronizeStartup()
+    private string SynchronizeStartup()
     {
         int selectedBaud = Serial.BaudRate;
+        string command = model == SerialAdapterModel.ObdLinkEx ? "STDI" : "ATI";
         // A failed session may close without restoring the adapter's default baud.
         // Probe only the selected rate and SpeedLink's own transfer/default rates.
         int[] rates = [.. new[] { selectedBaud, TransferBaud, DefaultBaud }.Distinct()];
@@ -227,26 +257,28 @@ public sealed partial class VLinkerReadTransport : ElmTransport
             if (Serial.BaudRate != rate)
                 Serial.BaudRate = rate;
             Serial.DiscardInput();
-            var response = ProbeAdapterIdentity(rate == selectedBaud ? 4 : 2);
+            var response = ProbeAdapterIdentity(command, rate == selectedBaud ? 4 : 2);
             if (response is null)
                 continue;
 
             // A probe at the wrong rate can leave an unrecognized command in the
-            // adapter's input. Only retry ATI after its complete '?' reply.
-            var lines = IdentityLines(response);
+            // adapter's input. Only retry identification after a complete '?' reply.
+            var lines = IdentityLines(response, command);
             if (lines is ["?"])
-                lines = IdentityLines(ProbeAdapterIdentity(2) ?? "");
-            if (lines is not [var identity] || !identity.StartsWith("ELM327 ", StringComparison.OrdinalIgnoreCase))
-                throw new TransportException($"Unexpected vLinker FS identification reply at {rate:N0} baud. Check the selected adapter and reconnect.");
+                lines = IdentityLines(ProbeAdapterIdentity(command, 2) ?? "", command);
+            if (lines is not [var identity] || !(model == SerialAdapterModel.ObdLinkEx
+                    ? ExHardwareIdentity().IsMatch(identity)
+                    : identity.StartsWith("ELM327 ", StringComparison.OrdinalIgnoreCase)))
+                throw new TransportException($"Unexpected {ModelName} identification reply at {rate:N0} baud. Check the selected adapter and reconnect.");
             if (rate != selectedBaud)
                 diagnostics?.Record("serial.startup_baud_recovered", new { selectedBaud, actualBaud = rate });
-            return;
+            return identity;
         }
-        throw new TransportException($"No vLinker FS reply at {string.Join(", ", rates.Select(rate => rate.ToString("N0")))} baud. Check the USB connection, adapter power and selected COM port, then reconnect.");
+        throw new TransportException($"No {ModelName} reply at {string.Join(", ", rates.Select(rate => rate.ToString("N0")))} baud. Check the USB connection, adapter power and selected COM port, then reconnect.");
     }
-    private static string[] IdentityLines(string response) =>
+    private static string[] IdentityLines(string response, string command) =>
         response.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(line => !line.Equals("ATI", StringComparison.OrdinalIgnoreCase)).ToArray();
+            .Where(line => !line.Equals(command, StringComparison.OrdinalIgnoreCase)).ToArray();
 
     private void SetBaud(int baud)
     {
@@ -263,6 +295,7 @@ public sealed partial class VLinkerReadTransport : ElmTransport
         {
             var count = Serial.Read(buffer, 0, Math.Max(1, Math.Min(Serial.BytesToRead, buffer.Length)));
             response.Write(buffer, 0, count);
+            if (response.Length > 4096) throw new TransportException("Baud switch reply exceeded the receive limit.");
             var text = Encoding.ASCII.GetString(response.GetBuffer(), 0, (int)response.Length);
             if (text.Contains("OK", StringComparison.Ordinal) || text.Contains('?'))
                 break;
@@ -292,6 +325,8 @@ public sealed partial class VLinkerReadTransport : ElmTransport
                 var lines = reply.Replace('>', '\r').Replace('\n', '\r').Split('\r', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 if (lines.Count(line => line.StartsWith("STN", StringComparison.Ordinal)) != 1 || lines.Any(line => line != "STI" && !line.StartsWith("STN", StringComparison.Ordinal)))
                     throw new TransportException("Unexpected baud identity content.");
+                if (exFirmware is not null && !lines.Contains(exFirmware, StringComparer.Ordinal))
+                    throw new TransportException("The OBDLink EX firmware identity changed during the baud switch.");
                 return;
             }
         }
@@ -388,8 +423,8 @@ public sealed partial class VLinkerReadTransport : ElmTransport
         WriteExact("!"u8.ToArray());
         string footer = Prompt(3, 4096).Trim();
         if (footer is not ("" or "STOPPED")) throw new TransportException("Unexpected receive completion footer.");
-        string adapter = Command("ATI", 3).Trim();
-        if (adapter == "?") adapter = Command("ATI", 3).Trim(); // Only adapter identification is repeated.
+        string adapter = Command(SyncCommand, 3).Trim();
+        if (adapter == "?") adapter = Command(SyncCommand, 3).Trim(); // Only adapter identification is repeated.
         if (adapter != serialIdentity)
             throw new TransportException("Receive completion did not restore a synchronized adapter prompt.");
     }

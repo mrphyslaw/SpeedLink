@@ -42,6 +42,7 @@ A definition is not required to dump a ROM.
 
 Adapters: Vgate vLinker FS (USB), Tactrix Openport 2.0
 Experimental: Mongoose-Plus ISO/CAN3 reading, logging and Gen 1 programming.
+Experimental: OBDLink EX engine diagnostics, logging, backups, and Gen 1/Gen 2 flashing and recovery. Offline validation only.
 Stock-ROM logger: eleven Gen 1 profiles with 33–38 parameters and two Gen 2 profiles with 20 and 22.
 L38KEG000: 889 editor controls, automatic checksum correction and 38 logging parameters.
 L37JEF000: Mazda CX-7 2.3 DISI Turbo backup, editing with automatic checksum correction, 36 logging parameters, flashing and stock recovery.
