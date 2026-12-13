@@ -67,7 +67,7 @@ public partial class MainWindow : Window
         Title = $"SpeedLink · Alpha {Version}";
         BaudBox.ItemsSource = new[] { 115200, 38400, 57600, 230400, 500000, 1000000, 2000000 };
         BaudBox.SelectedItem = 115200;
-        AdapterBox.ItemsSource = new[] { "Vgate vLinker FS", "Tactrix Openport 2.0", "Mongoose-Plus ISO/CAN3 (experimental)" };
+        AdapterBox.ItemsSource = new[] { "Vgate vLinker FS", "Tactrix Openport 2.0", "Mongoose-Plus ISO/CAN3 (experimental)", "OBDLink EX (experimental)" };
         LoadAdapterSelection();
         ReadFamilyBox.ItemsSource = new[] { "Gen 1 read protocol", "Gen 2 read protocol (experimental)" };
         ReadFamilyBox.SelectedIndex = 0;
@@ -153,7 +153,8 @@ public partial class MainWindow : Window
     {
         if (busy || closing || exportingReport || flashWorkspace?.IsWorking == true || (transport is not null && !reconnect))
             return;
-        bool passThruAdapter = AdapterBox.SelectedIndex > 0;
+        bool passThruAdapter = UsePassThru;
+        var serialModel = SelectedSerialModel;
         var name = PortBox.Text.Trim();
         int baud = BaudBox.SelectedItem is int selectedBaud ? selectedBaud : 115200;
         var driver = DriverBox.SelectedItem as J2534Driver;
@@ -190,9 +191,9 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    serial = new FtdiSerialConnection(name, baud);
+                    serial = new FtdiSerialConnection(name, baud, serialModel);
                     diagnosticSession?.Record("serial.opened", new { backend = FtdiSerialConnection.Backend, originalLatencyMs = serial.OriginalLatency, latencyMs = 1, baud });
-                    var elm = new VLinkerReadTransport(serial, diagnostics: diagnosticSession);
+                    var elm = new StnReadTransport(serial, serialModel, diagnostics: diagnosticSession);
                     link = elm;
                     try { elm.Initialize(); }
                     catch { elm.Dispose(); throw; }
@@ -240,7 +241,7 @@ public partial class MainWindow : Window
         {
             await Task.Run(link.Dispose);
             var device = link is DiagnosticTransport traced ? traced.Inner : link;
-            if (device is VLinkerReadTransport elm)
+            if (device is StnReadTransport elm)
             {
                 BaudBox.SelectedItem = elm.Baud;
                 if (elm.CloseWarning is not null)
@@ -315,13 +316,19 @@ public partial class MainWindow : Window
     {
         if (SerialPanel is null || TactrixPanel is null)
             return;
-        bool passThruAdapter = AdapterBox.SelectedIndex > 0;
-        bool experimental = AdapterBox.SelectedIndex == 2;
+        bool passThruAdapter = UsePassThru;
+        bool mongoose = AdapterBox.SelectedIndex == 2;
+        bool obdLinkEx = AdapterBox.SelectedIndex == ObdLinkExIndex;
         SerialPanel.Visibility = passThruAdapter ? Visibility.Collapsed : Visibility.Visible;
         TactrixPanel.Visibility = passThruAdapter ? Visibility.Visible : Visibility.Collapsed;
-        AdapterNote.Visibility = experimental ? Visibility.Visible : Visibility.Collapsed;
+        AdapterNote.Visibility = mongoose || obdLinkEx ? Visibility.Visible : Visibility.Collapsed;
+        AdapterNote.Text = obdLinkEx
+            ? "OBDLink EX support is experimental. Diagnostics, logging, backups, flashing and recovery have offline coverage. Physical testing is pending."
+            : "Mongoose supports experimental reading, logging and Gen 1 programming. Physical programming qualification is pending.";
         RefreshDrivers();
-        StatusText.Text = experimental ? "Experimental · select the installed Mongoose-Plus ISO/CAN3 driver" : passThruAdapter ? "Ready · select the installed Tactrix driver" : "Ready · select your adapter COM port";
+        StatusText.Text = mongoose ? "Experimental · select the installed Mongoose-Plus ISO/CAN3 driver"
+            : obdLinkEx ? "Experimental · select the OBDLink EX COM port"
+            : passThruAdapter ? "Ready · select the installed Tactrix driver" : "Ready · select your adapter COM port";
     }
     private void RefreshPorts_Click(object sender, RoutedEventArgs e) => RefreshPorts();
     private void LoadImage(string path)
@@ -483,7 +490,7 @@ public partial class MainWindow : Window
         if (Navigation.Children.OfType<RadioButton>().Count() != 4 || Pages.Items.Count != ObdPage + 1 || !ReferenceEquals(Pages.Items[ObdPage], ObdTab) || !ReferenceEquals(Pages.Items[FlashPage], FlashTab) ||
             transport is not null || image is not null || !ConnectButton.IsEnabled || ReadButton.IsEnabled || CorrectButton.IsEnabled)
             throw new InvalidOperationException("Unexpected startup state.");
-        if (AdapterBox.Items.Count != 3 || AdapterBox.SelectedIndex != 0 || typeof(ReadWorkflow).Assembly.GetType("SpeedLink.Core.Simulator") is not null)
+        if (AdapterBox.Items.Count != 4 || AdapterBox.SelectedIndex != 0 || typeof(ReadWorkflow).Assembly.GetType("SpeedLink.Core.Simulator") is not null)
             throw new InvalidOperationException("Unexpected connection modes.");
         AdapterBox.SelectedIndex = 1;
         UpdateLayout();
@@ -508,6 +515,11 @@ public partial class MainWindow : Window
         AdapterBox.SelectedIndex = 1; UpdateLayout();
         if (AdapterNote.Visibility != Visibility.Collapsed || DriverBox.Items.Cast<J2534Driver>().Any(d => d.Kind != J2534AdapterKind.Tactrix))
             throw new InvalidOperationException("Experimental driver selection leaked into the Tactrix path.");
+        AdapterBox.SelectedIndex = ObdLinkExIndex;
+        UpdateLayout();
+        if (SerialPanel.Visibility != Visibility.Visible || TactrixPanel.Visibility != Visibility.Collapsed ||
+            AdapterNote.Visibility != Visibility.Visible || SelectedSerialModel != SerialAdapterModel.ObdLinkEx || SharedDriver is not null || ReadButton.IsEnabled)
+            throw new InvalidOperationException("Unexpected experimental OBDLink EX selection state.");
         AdapterBox.SelectedIndex = 0;
         VerifyLoggerSmoke(args);
         if (!Resource("SpeedLink.About.txt").Contains("{version}", StringComparison.Ordinal))
@@ -563,7 +575,8 @@ public partial class MainWindow : Window
                 processBits = IntPtr.Size * 8,
                 tactrixSelectionVerified = true,
                 mongooseSelectionVerified = true,
-                experimentalHardware = new[] { "Mongoose-Plus ISO/CAN3" },
+                experimentalHardware = new[] { "Mongoose-Plus ISO/CAN3", "OBDLink EX" },
+                obdLinkExSelectionVerified = true,
                 mongooseHardwareTested = false,
                 registeredDriverNames = DriverBox.Items.Cast<J2534Driver>().Select(item => item.Name).ToArray(),
                 simulatorAvailable = false,
@@ -572,7 +585,7 @@ public partial class MainWindow : Window
                 programmingFamilies = new[] { "Gen1", "Gen2" },
                 gen2ProgrammingTargets = new[] { "L3ECEA000", "L3CGEE000" },
                 gen2BenchTestedTargets = new[] { "L3ECEA000" },
-                experimentalProgrammingAdapters = new[] { "Mongoose-Plus ISO/CAN3" },
+                experimentalProgrammingAdapters = new[] { "Mongoose-Plus ISO/CAN3", "OBDLink EX" },
                 programmingTargets = RomInspector.KnownProfiles.Where(profile => BenchFlashWorkflow.IsNativeWriterVerified(profile.Calibration))
                     .Select(profile => profile.Calibration).ToArray(),
                 noRomBundled = true,

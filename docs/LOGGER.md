@@ -20,7 +20,8 @@ you switch sections; the shared status strip and Stop action remain visible.
 
 Download **SpeedLink.exe** from [Releases](https://github.com/mrphyslaw/SpeedLink/releases)
 and keep it in a writable folder. Install your adapter manufacturer's driver,
-select the adapter in SpeedLink, and select its COM port for vLinker FS. For
+select the adapter in SpeedLink, and select its COM port for vLinker FS or
+experimental OBDLink EX. For
 Tactrix, choose its installed J2534 driver.
 Mongoose-Plus ISO/CAN3 uses the experimental adapter option and its registered
 J2534 driver. Hardware validation is pending; follow the [testing guide](ADAPTERS.md).

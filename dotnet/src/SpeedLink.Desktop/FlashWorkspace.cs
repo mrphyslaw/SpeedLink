@@ -58,10 +58,6 @@ internal sealed partial class FlashWorkspace : UserControl
     private readonly Func<IBenchFlashTransport>? offlineFactory;
     private readonly (RomInspector Inspector, TuningCodeGuard CodeGuard)? simulation;
     private readonly string evidenceMode;
-    private sealed record VLinkerPort(string Name)
-    {
-        public override string ToString() => $"vLinker FS ({Name})";
-    }
     internal FlashWorkspace(string vault, FlashBackupLibrary library, Func<IBenchFlashTransport>? offlineFactory = null,
         (RomInspector Inspector, TuningCodeGuard CodeGuard)? simulation = null)
     {
@@ -75,7 +71,7 @@ internal sealed partial class FlashWorkspace : UserControl
         top.Children.Add(new TextBlock { Text = "Flash & Recovery", FontSize = 25, FontWeight = FontWeights.SemiBold });
         var gen2Button=new Button {Content="Gen 2 flashing & recovery…",HorizontalAlignment=HorizontalAlignment.Left,Margin=new(0,8,0,4)};
         gen2Button.Click+=(_,_)=>Gen2Requested?.Invoke();top.Children.Add(gen2Button);inputs.Add(gen2Button);
-        top.Children.Add(new TextBlock { Text = "Gen 1 controls below · Tactrix or vLinker FS · Mongoose-Plus ISO/CAN3 experimental", Foreground = UiTheme.Amber, Margin = new(0, 5, 0, 8), TextWrapping = TextWrapping.Wrap });
+        top.Children.Add(new TextBlock { Text = "Gen 1 · Tactrix or vLinker FS · OBDLink EX and Mongoose-Plus ISO/CAN3 experimental", Foreground = UiTheme.Amber, Margin = new(0, 5, 0, 8), TextWrapping = TextWrapping.Wrap });
         top.Children.Add(new TextBlock { Text = "Preserves the first 32 KiB. Erases and rewrites the complete application. Requires a verified original SpeedLink backup. After reset, each readback compares every byte with the intended image.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) });
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 5, 0, 8) }; top.Children.Add(modes);
         modes.Children.Add(writeMode); modes.Children.Add(recoverMode); inputs.AddRange([writeMode, recoverMode]);
@@ -161,7 +157,7 @@ internal sealed partial class FlashWorkspace : UserControl
         row.Children.Add(box); inputs.Add(box); inputs.Add(browse);
         return row;
     }
-    internal void UseBackup(string path, string? port, J2534Driver? selectedDriver)
+    internal void UseBackup(string path, SerialAdapterPort? port, J2534Driver? selectedDriver)
     {
         if (IsWorking) return;
         preferredBackup = path;
@@ -170,7 +166,7 @@ internal sealed partial class FlashWorkspace : UserControl
         {
             J2534Driver j2534 => selectedDriver is not null && j2534.Kind == selectedDriver.Kind &&
                 j2534.LibraryPath.Equals(selectedDriver.LibraryPath, StringComparison.OrdinalIgnoreCase),
-            VLinkerPort serial => port is not null && serial.Name.Equals(port, StringComparison.OrdinalIgnoreCase),
+            SerialAdapterPort serial => serial.Matches(port),
             _ => false
         });
         InvalidatePlan();
@@ -180,10 +176,10 @@ internal sealed partial class FlashWorkspace : UserControl
         prepareSharedAdapter = prepare;
         if (adapterRow is not null) adapterRow.Visibility = Visibility.Collapsed;
     }
-    internal void UseSharedAdapter(string? port, J2534Driver? selectedDriver)
+    internal void UseSharedAdapter(SerialAdapterPort? port, J2534Driver? selectedDriver)
     {
         if (prepareSharedAdapter is null || IsWorking) return;
-        object? choice = selectedDriver ?? (string.IsNullOrWhiteSpace(port) ? null : (object)new VLinkerPort(port));
+        object? choice = (object?)selectedDriver ?? port;
         if (Equals(driver.SelectedItem, choice)) return;
         driver.ItemsSource = choice is null ? Array.Empty<object>() : new[] { choice };
         driver.SelectedItem = choice;
@@ -229,8 +225,8 @@ internal sealed partial class FlashWorkspace : UserControl
             ? J2534Drivers.Discover().Where(d => d.Kind == J2534AdapterKind.Tactrix).Cast<object>()
                 .Concat(J2534Drivers.Discover(J2534AdapterKind.MongoosePlusIsoCan3)
                     .Select(d => d with { Name = d.Name + " · experimental" }))
-                .Concat(SerialConnection.GetPorts().Select(port => new VLinkerPort(port))).ToArray()
-            : [new VLinkerPort("COM99"), new J2534Driver("Synthetic Mongoose-Plus ISO/CAN3", "unused.dll", J2534AdapterKind.MongoosePlusIsoCan3)];
+                .Concat(SerialAdapterPort.Available()).ToArray()
+            : [new SerialAdapterPort("COM99"), new J2534Driver("Synthetic Mongoose-Plus ISO/CAN3", "unused.dll", J2534AdapterKind.MongoosePlusIsoCan3)];
         driver.SelectedItem = previous;
     }
 
@@ -305,7 +301,7 @@ internal sealed partial class FlashWorkspace : UserControl
     private void Refresh()
     {
         bool idle = !IsWorking;
-        bool adapterReady = idle && !connectionUnavailable && driver.SelectedItem is J2534Driver or VLinkerPort;
+        bool adapterReady = idle && !connectionUnavailable && driver.SelectedItem is J2534Driver or SerialAdapterPort;
         foreach (var control in inputs) control.IsEnabled = idle;
         load.IsEnabled = IsRecovery ? idle && selectedJournal is not null : adapterReady && image.Text.Length > 0;
         checkEcu.IsEnabled = IsRecovery && adapterReady;
@@ -321,7 +317,7 @@ internal sealed partial class FlashWorkspace : UserControl
     private Func<IBenchFlashTransport> SelectedTransport() => offlineFactory ?? (driver.SelectedItem switch
     {
         J2534Driver j2534 => () => BenchFlashTransport.Create(j2534),
-        VLinkerPort vlinker => () => new VLinkerBenchFlashTransport(new FtdiSerialConnection(vlinker.Name, 115200)),
+        SerialAdapterPort serial => () => serial.OpenProgramming(),
         _ => throw new InvalidOperationException("Select an adapter.")
     });
 
@@ -508,11 +504,27 @@ internal sealed partial class FlashWorkspace : UserControl
     internal async Task<object> Smoke(string original, string output, BenchFlashUiPeerState peer,
         Func<string, string, Task> verifyReaderHandoff)
     {
+        var choices = driver.ItemsSource;
+        var prepare = prepareSharedAdapter;
+        var ex = new SerialAdapterPort("COM99", SerialAdapterModel.ObdLinkEx);
+        try
+        {
+            prepareSharedAdapter = () => Task.CompletedTask;
+            UseSharedAdapter(ex, null);
+            if (!Equals(driver.SelectedItem, ex))
+                throw new InvalidOperationException("The Gen 1 workspace did not inherit the selected OBDLink EX.");
+        }
+        finally
+        {
+            prepareSharedAdapter = prepare;
+            driver.ItemsSource = choices;
+            driver.SelectedItem = null;
+        }
         string moved = Path.Combine(output, "Moved target.bin");
         File.Copy(original, moved);
         image.Text = moved;
         if (load.IsEnabled || start.IsEnabled) throw new InvalidOperationException("An adapter is required.");
-        driver.SelectedItem = driver.Items.OfType<VLinkerPort>().Single();
+        driver.SelectedItem = driver.Items.OfType<SerialAdapterPort>().Single();
         await LoadPlan();
         if (plan?.BackupPath != original || start.IsEnabled)
             throw new InvalidOperationException("Automatic lookup did not select the original backup or require setup confirmation: " + status.Text);

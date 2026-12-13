@@ -11,7 +11,8 @@ See the [supported ROM list](SUPPORTED_ROMS.md) and [adapter matrix](ADAPTERS.md
 ## Before writing
 
 1. Use a **Tactrix Openport 2.0** with its installed 32-bit J2534 driver or a
-   wired **vLinker FS**. **Mongoose-Plus ISO/CAN3** or **ISO3** is also available
+   wired **vLinker FS**. **OBDLink EX** is available as an experimental USB
+   option with the installed FTDI driver. **Mongoose-Plus ISO/CAN3** or **ISO3** is also available
    as an experimental option with its installed 32-bit J2534 04.04 driver.
    Close other applications using the adapter. Switch the ignition **ON** with
    the engine **OFF** and connect a stable battery support supply. SpeedLink

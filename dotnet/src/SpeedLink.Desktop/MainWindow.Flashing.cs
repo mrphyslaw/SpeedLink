@@ -110,9 +110,7 @@ public partial class MainWindow
     {
         if (handoffBackup is null || !FlashBackupButton.IsEnabled) return;
         Navigate(FlashPage);
-        var passThru = AdapterBox.SelectedIndex > 0;
-        ShowFlashWorkspace().UseBackup(handoffBackup, passThru ? null : PortBox.Text.Trim(),
-            passThru ? DriverBox.SelectedItem as J2534Driver : null);
+        ShowFlashWorkspace().UseBackup(handoffBackup, SharedSerialPort, SharedDriver);
     }
 
     private void OfferBackupForFlash(BackupResult result)

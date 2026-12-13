@@ -1,13 +1,38 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using SpeedLink.Core;
+using SpeedLink.Hardware;
 using SpeedLink.J2534;
 
 namespace SpeedLink.Desktop;
 
+internal sealed record SerialAdapterPort(string Name, SerialAdapterModel Model = SerialAdapterModel.VLinkerFs)
+{
+    public override string ToString() => Model == SerialAdapterModel.ObdLinkEx
+        ? $"OBDLink EX ({Name}) · experimental"
+        : $"vLinker FS ({Name})";
+
+    public bool Matches(SerialAdapterPort? other) =>
+        other is not null && Model == other.Model && Name.Equals(other.Name, StringComparison.OrdinalIgnoreCase);
+
+    public static IEnumerable<SerialAdapterPort> Available() => SerialConnection.GetPorts().SelectMany(port =>
+        new[] { new SerialAdapterPort(port), new SerialAdapterPort(port, SerialAdapterModel.ObdLinkEx) });
+
+    public IBenchFlashTransport OpenProgramming(bool gen2 = false) =>
+        new StnFlashTransport(new FtdiSerialConnection(Name, StnReadTransport.DefaultBaud, Model), Model, gen2LocalTest: gen2);
+}
+
 public partial class MainWindow
 {
     private sealed record AdapterSelection(string Adapter, string? Port, int Baud, string? Driver);
+    private const int ObdLinkExIndex = 3;
+    private bool UsePassThru => AdapterBox.SelectedIndex is 1 or 2;
+    private SerialAdapterModel SelectedSerialModel => AdapterBox.SelectedIndex == ObdLinkExIndex
+        ? SerialAdapterModel.ObdLinkEx : SerialAdapterModel.VLinkerFs;
+    private SerialAdapterPort? SharedSerialPort =>
+        !UsePassThru && PortBox.Text.Trim() is { Length: > 0 } port ? new(port, SelectedSerialModel) : null;
+    private J2534Driver? SharedDriver => UsePassThru ? DriverBox.SelectedItem as J2534Driver : null;
 
     private AdapterSelection? rememberedAdapter;
     private string AdapterSettingsPath => Path.Combine(vault, "adapter-settings.json");
@@ -34,10 +59,10 @@ public partial class MainWindow
             Log("Adapter settings could not be read: " + error.Message);
         }
 
-        int index = rememberedAdapter?.Adapter switch { "Tactrix" => 1, "Mongoose" => 2, _ => 0 };
+        int index = rememberedAdapter?.Adapter switch { "Tactrix" => 1, "Mongoose" => 2, "ObdLinkEx" => ObdLinkExIndex, _ => 0 };
         if (rememberedAdapter?.Baud is int baud && BaudBox.Items.Contains(baud))
             BaudBox.SelectedItem = baud;
-        if (index > 0 && rememberedAdapter?.Driver is { Length: > 0 } driver)
+        if (index is 1 or 2 && rememberedAdapter?.Driver is { Length: > 0 } driver)
             selectedDrivers[index == 1 ? J2534AdapterKind.Tactrix : J2534AdapterKind.MongoosePlusIsoCan3] = driver;
         AdapterBox.SelectedIndex = index;
     }
@@ -48,8 +73,8 @@ public partial class MainWindow
         string port = PortBox.Text.Trim();
         AdapterSelection? selection = AdapterBox.SelectedIndex switch
         {
-            0 when PortBox.Items.Cast<string>().Contains(port, StringComparer.OrdinalIgnoreCase) || transport is not null =>
-                new("vLinker", port, baud, null),
+            0 or ObdLinkExIndex when PortBox.Items.Cast<string>().Contains(port, StringComparer.OrdinalIgnoreCase) || transport is not null =>
+                new(SelectedSerialModel == SerialAdapterModel.ObdLinkEx ? "ObdLinkEx" : "vLinker", port, baud, null),
             1 or 2 when DriverBox.SelectedItem is J2534Driver driver =>
                 new(driver.Experimental ? "Mongoose" : "Tactrix", null, baud, driver.LibraryPath),
             _ => null
@@ -76,8 +101,11 @@ public partial class MainWindow
 
     private string? MissingAdapterSetup()
     {
-        if (AdapterBox.SelectedIndex == 0)
-            return string.IsNullOrWhiteSpace(PortBox.Text) ? "Select the vLinker COM port. Plug in the adapter and refresh devices if it is missing." : null;
+        if (!UsePassThru)
+        {
+            string model = SelectedSerialModel == SerialAdapterModel.ObdLinkEx ? "OBDLink EX" : "vLinker FS";
+            return string.IsNullOrWhiteSpace(PortBox.Text) ? $"Select the {model} COM port. Plug in the adapter and refresh devices if it is missing." : null;
+        }
         if (DriverBox.SelectedItem is J2534Driver driver && driver.Kind == SelectedDriverKind)
             return null;
         string adapter = SelectedDriverKind == J2534AdapterKind.Tactrix ? "Tactrix Openport" : "Mongoose-Plus ISO/CAN3";
