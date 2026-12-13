@@ -46,9 +46,9 @@ jobs:
       - run: ./tools/Test-MenuUi.ps1 -Output TestResults/MenuUi -SkipBuild
       - run: ./tools/Test-NavigationUi.ps1 -Output TestResults/NavigationUi -SkipBuild
       - run: ./tools/Test-MapWindowsUi.ps1 -Output TestResults/MapWindowsUi -SkipBuild
-      - run: ./tools/Test-MapOpeningUi.ps1 -Output TestResults/MapOpeningUi -Parallelism 4 -SkipBuild
+      - run: ./tools/Test-MapOpeningUi.ps1 -Output TestResults/MapOpeningUi -SkipBuild
       - run: ./tools/Test-LayoutUi.ps1 -Output TestResults/LayoutUi -SkipBuild
-      - run: ./tools/Test-AxisUi.ps1 -Output TestResults/AxisUi -Parallelism 4 -SkipBuild
+      - run: ./tools/Test-AxisUi.ps1 -Output TestResults/AxisUi -SkipBuild
       - run: ./tools/Test-LoggerUi.ps1 -Output TestResults/LoggerUi -SkipBuild
       - run: ./tools/Test-LoggerRendering.ps1 -Output TestResults/LoggerRendering -SkipBuild
       - run: ./tools/Test-ReplayUi.ps1 -Output TestResults/ReplayUi -SkipBuild
