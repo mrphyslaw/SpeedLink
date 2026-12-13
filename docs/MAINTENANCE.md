@@ -7,12 +7,16 @@ supported editor ROM, synthetic desktop checks and standalone EXE checks.
 The standalone programming check exercises Gen 1 writing and recovery with a
 synthetic ECU. Physical coverage is tracked separately in [validation](VALIDATION.md).
 
-In **Actions → CSharp checks → the failed run**, download its `checks-…` artifact.
-It retains synthetic test reports and screenshots for 14 days, including files
-from completed steps when a later step fails. It excludes generated ROM images,
+In **Actions → CSharp checks → the failed run**, download the `checks-…` artifacts
+for the failed Windows jobs. Each job uploads its own reports. They retain
+synthetic test reports and screenshots for 14 days, including files from
+completed steps when a later step fails. They exclude generated ROM images,
 recordings and support ZIPs. A failure before report creation may have only the
-Actions log. The Windows check job has a 90-minute limit. Pull requests run
-these checks, and a newer run for that pull request replaces an older one.
+Actions log. Windows checks run as parallel `windows-unit`, `windows-maps`, and
+`windows-ui` jobs on GitHub-hosted runners, each with a 90-minute limit. A
+`windows` job waits for all three and is the required status check. Pull
+requests run these checks, and a newer run for that pull request replaces an
+older one.
 Every push to `main` runs the Release workflow, which calls the same Windows
 checks. A version change keeps that check run through publication. An unchanged
 version can be replaced by a newer push to `main`. A `v*` tag push or **Run
@@ -37,9 +41,9 @@ calling a fix published.
    that version, for example `v0.6.0-alpha.5`, creating the Git tag on the
    merged commit. When the version is unchanged, including a runtime-pin-only
    change, the workflow runs the Windows checks and skips publication.
-4. The Windows job tests the standalone EXE, including crash capture and restart,
-   then packages that exact file. It archives all tracked source from the
-   repository root, verifies the complete path inventory, and independently
+4. The `windows-unit` job tests the standalone EXE, including crash capture and
+   restart, then packages that exact file. It archives all tracked source from
+   the repository root, verifies the complete path inventory, and independently
    checks every archived file against its Git blob hash at that commit.
 5. The publishing job verifies that the commit belongs to `main`, checks the
    version, exact file inventory and hashes, and generates GitHub build provenance.
