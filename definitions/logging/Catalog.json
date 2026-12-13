@@ -126,12 +126,12 @@
       "calibration": "L3CGEE000",
       "vehicle": "Mazdaspeed3 / Mazda3 MPS (Gen2)",
       "profileFile": "L3CGEE000.logger.json",
-      "channels": 20,
-      "queries": 19,
-      "unavailable": 22,
-      "vectors": 77,
+      "channels": 24,
+      "queries": 20,
+      "unavailable": 20,
+      "vectors": 84,
       "romSha256": "9cde1caebbf1335053dfa8229ab682e82d3d6d4ddadb6027a8e01bab9f6c26bc",
-      "definitionSha256": "7c23fd17340c3288c914543e0ce0c3e820be27da9a9550dd3f77e57a999d2ddd",
+      "definitionSha256": "2ba026ff222ef6a960d1aeeee687c9f7a8bba368d6269a9e00d5dfce13d27526",
       "realEcuTested": false
     },
     {
@@ -150,12 +150,12 @@
       "calibration": "L3ECEA000",
       "vehicle": "Mazdaspeed3 / Mazda3 MPS (Gen2)",
       "profileFile": "L3ECEA000.logger.json",
-      "channels": 22,
-      "queries": 21,
-      "unavailable": 20,
-      "vectors": 85,
+      "channels": 26,
+      "queries": 22,
+      "unavailable": 18,
+      "vectors": 92,
       "romSha256": "2975328c09a97376e2bbb4e4fd33b0520cd60a35b80a048b14384f7679b36b04",
-      "definitionSha256": "bc9b2a613223a714bf5b42610a23c49c4c9f37c7702a5ee7b762c44c890164d1",
+      "definitionSha256": "471c2674b996814fc0828381a77f4051494ae841b34bef0d92aa39bf0b176eca",
       "realEcuTested": false
     }
   ]

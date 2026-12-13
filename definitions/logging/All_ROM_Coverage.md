@@ -18,14 +18,14 @@ checked separately in every image. Direct-injection duty on the eleven Gen 1 pro
 | L37JEF000 | 38 | 32 | 2 | 286 |
 | L33XEH000 | 37 | 31 | 3 | 279 |
 | L3P4EM000 | 37 | 31 | 3 | 279 |
-| L3CGEE000 | 20 | 19 | 24 | 77 |
-| L3ECEA000 | 22 | 21 | 22 | 85 |
+| L3CGEE000 | 24 | 20 | 20 | 84 |
+| L3ECEA000 | 26 | 22 | 18 | 92 |
 
 The counts above describe native enhanced identifiers. The runtime combines
 byte-equivalent RPM, absolute-load, spark, MAF and fuel-pressure fields on the
 eleven checked Gen 1 layouts. Selecting all five saves four wire requests per
 scan. L3M6EG000 goes from 30 to 26, and L37JEF000 goes from 32 to 28. Gen 2
-uses 19 separate identifiers for L3CGEE000 and 21 for L3ECEA000. Selection and calculated dependencies determine
+uses 20 separate identifiers for L3CGEE000 and 22 for L3ECEA000. Selection and calculated dependencies determine
 the actual plan. The [alias fixtures](Mode01_Aliases.vectors.json) cover 55
 curated native cases.
 
@@ -33,7 +33,7 @@ The native checks execute bounded original ROM routines with synthetic RAM.
 L37JEF000 adds 224 independent numeric checks and 325 legal Mode 01 alias orders
 and subsets. It uses the MAP calibration from the current matching ECU backup.
 Read-only query and recording workflows passed on one L3M6EG000 bench ECU with
-vLinker FS and Tactrix. The catalog includes 464 ROM/channel combinations.
+vLinker FS and Tactrix. The catalog includes 472 ROM/channel combinations.
 Physical values and running-engine rates remain to be checked, including CX-7
 adapter acceptance. [Bench measurements](../../docs/LOGGER_PERFORMANCE.md)
 
@@ -61,11 +61,10 @@ See `All_ROM_Coverage.csv` for every included/excluded channel and `All_ROM_ECU_
 
 L3CGEE000 uses independently checked Gen 2 identifiers and conversions. It also
 offers calculated load and absolute throttle position beyond the older baseline.
-The 24 unoffered baseline channels have no established active interface in this
+Calculated injector duty uses identifier 036C and the open calibration's injection window. The 20 unoffered baseline channels have no established active interface in this
 release; this is not a claim that all comparable ECU signals are absent. Ambient
 temperature is disabled in the checked lookup. See [Gen 2 limits](../../docs/GEN2.md).
 
-L3ECEA000 adds ambient-air and catalyst temperature to the shared 20-channel
-Gen 2 set. Its own native descriptors, support flags, response buffers, MAP
-calibration and physical encoders passed 519 checks. All 85 offline decoder
-vectors passed. Live ECU acceptance, sensor values and rates remain pending.
+L3ECEA000 adds ambient-air and catalyst temperature to the shared Gen 2 set, plus calculated injection pulse width 036C and calibration-window injector duty. Its own native descriptors, support flags, response buffers, MAP
+calibration and physical encoders passed 519 checks. All 92 offline decoder
+vectors passed. Duty is unavailable unless the loaded ROM supplies the injection window. Live ECU acceptance, sensor values and rates remain pending.
