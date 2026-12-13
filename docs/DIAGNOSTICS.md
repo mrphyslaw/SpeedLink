@@ -56,9 +56,9 @@ cannot run concurrently with diagnostics. Disconnect and reconnect after a ROM
 read to return to normal diagnostic operation.
 
 This page addresses the engine ECU at CAN 7E0/7E8, 500 kbit/s. ABS, airbag and
-other module scans are outside this feature. Gen 1 and Gen 2 OBD services are
-independent of the Gen 1-only flashing restriction; actual supported services
-depend on the ECU and market variant. Mongoose uses the experimental J2534 path.
+other module scans are outside this feature. Supported OBD services depend on
+the ECU and market variant. OBDLink EX uses its experimental USB serial path,
+and Mongoose uses the experimental J2534 path.
 
 ## Protocol references
 

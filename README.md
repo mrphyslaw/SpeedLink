@@ -4,9 +4,9 @@ SpeedLink is an open-source Windows tool for backing up, editing, and logging
 Mazdaspeed and Mazda MPS ECUs. It also reads and clears engine fault codes
 and supports flashing and recovery for compatible Gen 1 and Gen 2 ECUs.
 
-**[Download SpeedLink v0.8.0-alpha.21](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.21/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
+**[Download SpeedLink v0.8.0-alpha.22](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.22/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
 
-[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.21) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.22) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 ## Compatibility
 
@@ -21,7 +21,10 @@ Check your calibration against the [supported ROM list](docs/SUPPORTED_ROMS.md).
 Engine diagnostics can run with a supported adapter before you load a ROM.
 
 **Adapters** · Vgate vLinker FS USB and Tactrix Openport 2.0 are the primary
-wired options. Mongoose-Plus ISO/CAN3 is experimental. Install your adapter
+wired options. **OBDLink EX** has experimental support for engine diagnostics,
+logging, verified backups, and Gen 1 and Gen 2 flashing and recovery. EX
+support has offline coverage and awaits physical testing. Mongoose-Plus
+ISO/CAN3 is also experimental. Install your adapter
 manufacturer's Windows driver and check the [adapter guide](docs/ADAPTERS.md)
 for driver requirements and tested workflows. Supply your own ROM or read it
 from your ECU.

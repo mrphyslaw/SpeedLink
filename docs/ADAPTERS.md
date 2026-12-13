@@ -13,7 +13,31 @@ recovery is untested. L3CGEE000 physical qualification is pending.
 | --- | --- |
 | Vgate vLinker FS USB | Reader and logger available. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing bench-tested. Recovery available with offline coverage and physical recovery pending. |
 | Tactrix Openport 2.0 | Reader and logger available through its installed J2534 driver. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing and controlled recovery bench-tested. |
+| OBDLink EX USB | Experimental engine diagnostics, verified backups, logging, and Gen 1 and Gen 2 flashing and recovery. Offline validation only. |
 | Mongoose-Plus ISO/CAN3 | Experimental reader/logger, engine diagnostics and Gen 1 flashing/recovery. A user reported a successful dump. Physical diagnostics and programming are pending qualification. |
+
+## OBDLink EX USB
+
+1. Install the [OBDLink Windows FTDI driver](https://www.obdlink.com/support/ex/)
+   if Windows does not install it automatically. Close other apps using the adapter.
+2. Open the shared connection settings, choose **OBDLink EX (experimental)**,
+   and select its COM port. Use **115200** for the initial baud rate. SpeedLink
+   temporarily sets the USB serial link to 2 Mbps after identifying the adapter.
+   This is separate from the car's 500 kbit/s CAN link.
+3. Turn the ignition on with the engine stopped and choose **Connect**. Use the
+   existing [backup](DUMP_A_ROM.md), [logging](LOGGER.md), or
+   [flashing and recovery](FLASHING.md) workflow.
+
+SpeedLink recognizes EX firmware families STN2230, STN2231 and STN2232. If a
+connection fails, include the hardware revision, firmware, and last successful
+step in the support report. Offline tests cover the serial protocol and
+app selection. Real EX logging rates, verified reads, and programming
+reliability have yet to be measured in SpeedLink.
+
+OBD Solutions reports intermittent CAN errors on some Rev 2.7.1 units
+depending on the computer's USB port. If communication is unreliable, consult
+the [manufacturer advisory](https://www.obdlink.com/support/ex/obdlink-ex-can-error-7-2-1/)
+before attempting a write.
 
 ## Mongoose-Plus ISO/CAN3
 

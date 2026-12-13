@@ -4,7 +4,8 @@ L3CGEE000 has a Gen 2 editor definition and a stock-ROM logger. L3ECEA000 adds
 295 tuning entries and 156 DTC controls with native checksum correction on save.
 It also has a 22-channel stock-ROM logger with its own native identifiers,
 MAP calibration and code guards. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
-L3CGEE000 through Tactrix and vLinker FS. L3ECEA000 passed the recorded bench
+L3CGEE000 through Tactrix, vLinker FS, and experimental OBDLink EX.
+L3ECEA000 passed the recorded bench
 write/recovery tests; L3CGEE000 physical qualification is pending. Reading uses a
 separate Gen 2 application protocol. Gen 2 logger sensor values and update rates
 remain unverified. See the [bench test scope](GEN2_BENCH_TESTS.md) before programming.
