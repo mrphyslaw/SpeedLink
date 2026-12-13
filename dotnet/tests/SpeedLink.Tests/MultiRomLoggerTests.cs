@@ -14,8 +14,8 @@ public class MultiRomLoggerTests
         { "L38KEH000", 40, 34, 300 }, { "L38KEG000", 40, 34, 300 }, { "L39SED000", 40, 34, 300 },
         { "L39SEE000", 40, 34, 300 }, { "L39SEF000", 40, 34, 300 },
         { "L3M7EF000", 37, 31, 279 }, { "L35HEH000", 38, 32, 286 }, { "L37JEF000", 38, 32, 286 },
-        { "L33XEH000", 37, 31, 279 }, { "L3P4EM000", 37, 31, 279 }, { "L3CGEE000", 20, 19, 77 },
-        { "L3ECEA000", 22, 21, 85 },
+        { "L33XEH000", 37, 31, 279 }, { "L3P4EM000", 37, 31, 279 }, { "L3CGEE000", 24, 20, 84 },
+        { "L3ECEA000", 26, 22, 92 },
         { "L3M6EG000", 35, 30, 249 }
     };
     private static string Data(string id, string kind) => Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", $"{id}.{kind}.json");
@@ -60,9 +60,9 @@ public class MultiRomLoggerTests
         Assert.Equal(expected, LoggerDefinition.Known.SelectMany(p => p.SoftwareIds).Order().ToArray());
         Assert.All(expected, id => Assert.Contains(RomInspector.KnownProfiles, p => p.Calibration == id));
         Assert.Equal(RomInspector.KnownProfiles.Select(p => p.Calibration).Order(), expected);
-        Assert.Equal(3320, Profiles.Sum(row => (int)row[3]));
-        Assert.Equal(464, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
-        Assert.Equal(60, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
+        Assert.Equal(3334, Profiles.Sum(row => (int)row[3]));
+        Assert.Equal(472, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
+        Assert.Equal(56, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
         foreach (var profile in document.RootElement.GetProperty("profiles").EnumerateArray())
         {
             string path = Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", profile.GetProperty("profileFile").GetString()!);
