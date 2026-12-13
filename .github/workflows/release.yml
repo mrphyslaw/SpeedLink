@@ -2,27 +2,70 @@ name: Release
 on:
   push:
     tags: ['v*']
-    branches: ['mrphyslaw/release-v*']
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag matching Directory.Build.props (for example v0.8.0-alpha.22)'
+        description: 'Release tag matching the version in dotnet/Directory.Build.props'
         required: true
         type: string
 permissions:
   contents: read
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect a release version
+        id: version
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { selectReleaseTag } from './.github/scripts/release.mjs';
+
+          const path = 'dotnet/Directory.Build.props';
+          const currentProperties = readFileSync(path, 'utf8');
+          const { GITHUB_REF: ref, GITHUB_EVENT_NAME: event, BEFORE_SHA: before } = process.env;
+          let tag;
+          if (event === 'push' && ref === 'refs/heads/main') {
+            if (!/^[0-9a-f]{40}$/.test(before)) throw Error('Invalid previous main commit');
+            const previousProperties = execFileSync('git', ['show', `${before}:${path}`], { encoding: 'utf8' });
+            tag = selectReleaseTag({ currentProperties, previousProperties });
+          } else if (event === 'workflow_dispatch' || (event === 'push' && ref.startsWith('refs/tags/v'))) {
+            const requestedTag = event === 'workflow_dispatch' ? process.env.REQUESTED_TAG ?? '' : ref.slice('refs/tags/'.length);
+            tag = selectReleaseTag({ currentProperties, requestedTag });
+          } else {
+            throw Error('Unsupported release event');
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
+          console.log(tag ? `Will release ${tag} after Windows checks pass.` : 'Version unchanged. Run Windows checks only.');
+          JS
   checks:
+    needs: plan
     uses: ./.github/workflows/checks-dotnet.yml
     with:
-      release: true
+      release: ${{ needs.plan.outputs.tag != '' }}
   publish:
-    needs: checks
+    needs: [plan, checks]
+    if: needs.plan.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: release-${{ needs.plan.outputs.tag }}
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
     permissions:
       contents: write
       id-token: write
@@ -33,20 +76,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Require a release commit from main
-        env:
-          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
-          tag="$REQUESTED_TAG"
-          if [ -z "$tag" ]; then
-            case "$GITHUB_REF" in
-              refs/tags/v*) tag="${GITHUB_REF#refs/tags/}" ;;
-              refs/heads/mrphyslaw/release-v*) tag="${GITHUB_REF#refs/heads/mrphyslaw/release-}" ;;
-              *) echo 'Unsupported release ref'; exit 1 ;;
-            esac
+          ref="refs/tags/$RELEASE_TAG"
+          if git show-ref --verify --quiet "$ref"; then
+            test "$(git rev-parse "$ref^{commit}")" = "$GITHUB_SHA"
           fi
-          RELEASE_TAG="$tag" node --input-type=module -e 'if(!/^v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(process.env.RELEASE_TAG)) process.exit(1);'
-          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-package

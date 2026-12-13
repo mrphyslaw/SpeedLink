@@ -73,9 +73,13 @@ The daily catch-up also covers releases created using another workflow's
 
 ## Publish a version
 
-Set the version and changelog, merge the tested source into main, then push a
-matching `v*` tag or a `mrphyslaw/release-v*` branch from that main commit.
-The Release workflow also accepts an explicit tag through Run workflow. Every
-route runs the complete checks, requires main ancestry, verifies exact source
-and executable hashes, and publishes the tested package with provenance.
-A release branch name must end in the same version tag recorded in the package.
+Set the version in `dotnet/Directory.Build.props` and add its changelog entry
+in the same PR. When the PR merges into `main`, the Release workflow detects
+the version change and runs the Windows checks on the merged commit. Once they
+pass, GitHub verifies and publishes the tested executable and exact source
+archive with hashes and provenance. Merges that keep the same version run the
+Windows checks only.
+
+To start a release explicitly, use **Run workflow** with the matching version
+tag or push a matching `v*` tag that points to a commit on `main`. These routes
+use the same checks and verify the source commit before publishing.

@@ -4,8 +4,36 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { verifyPackage, publishRelease } from './release.mjs';
+import { selectReleaseTag, verifyPackage, publishRelease } from './release.mjs';
 const sha = 'a'.repeat(40), tag = 'v0.6.0-alpha.3';
+
+const props = (version, runtime = '10.0.15') =>
+  `<Project><PropertyGroup><Version>${version}</Version><RuntimeFrameworkVersion>${runtime}</RuntimeFrameworkVersion></PropertyGroup></Project>`;
+
+test('a version bump on main selects the version of the merged commit', () => {
+  assert.equal(selectReleaseTag({ currentProperties: props('0.8.0-alpha.23'), previousProperties: props('0.8.0-alpha.22') }), 'v0.8.0-alpha.23');
+});
+
+test('an unchanged version skips publication even when other build properties change', () => {
+  const previousProperties = props('0.8.0-alpha.22');
+  for (const currentProperties of [previousProperties, props('0.8.0-alpha.22', '10.0.16')]) {
+    assert.equal(selectReleaseTag({ currentProperties, previousProperties }), '');
+  }
+});
+
+test('manual and tag runs require the exact version from their selected commit', () => {
+  const currentProperties = props('0.8.0-alpha.22');
+  assert.equal(selectReleaseTag({ currentProperties, requestedTag: 'v0.8.0-alpha.22' }), 'v0.8.0-alpha.22');
+  assert.throws(() => selectReleaseTag({ currentProperties, requestedTag: 'v0.8.0-alpha.23' }), /tag does not match/);
+});
+
+test('malformed or ambiguous version fields fail instead of triggering a release', () => {
+  const previousProperties = props('0.8.0-alpha.22');
+  for (const currentProperties of ['<Project/>', props('wrong'), props('0.8.0-alpha.23') + previousProperties]) {
+    assert.throws(() => selectReleaseTag({ currentProperties, previousProperties }), /one valid release version/);
+  }
+});
+
 function fixture() {
   const folder = mkdtempSync(join(tmpdir(), 'SpeedLink-release-'));
   const digest = name => createHash('sha256').update(readFileSync(join(folder, name))).digest('hex');

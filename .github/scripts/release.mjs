@@ -3,9 +3,27 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const validTag = /^v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/;
+
+function tagFromProperties(properties) {
+  const versions = [...properties.matchAll(/<Version>\s*([^<]+?)\s*<\/Version>/g)];
+  const tag = `v${versions[0]?.[1]}`;
+  if (versions.length !== 1 || !validTag.test(tag)) throw Error('Directory.Build.props must contain one valid release version');
+  return tag;
+}
+
+export function selectReleaseTag({ currentProperties, previousProperties, requestedTag }) {
+  const tag = tagFromProperties(currentProperties);
+  if (requestedTag !== undefined) {
+    if (requestedTag !== tag) throw Error('Requested tag does not match Directory.Build.props');
+    return tag;
+  }
+  return tag === tagFromProperties(previousProperties) ? '' : tag;
+}
+
 export function verifyPackage(folder, tag, commit) {
   const manifest = JSON.parse(readFileSync(join(folder, 'release.json'), 'utf8'));
-  if (!/^v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(tag) || !/^[a-f0-9]{40}$/.test(commit)) throw Error('Invalid tag or commit');
+  if (!validTag.test(tag) || !/^[a-f0-9]{40}$/.test(commit)) throw Error('Invalid tag or commit');
   if (manifest.schemaVersion !== 1 || manifest.tag !== tag || `v${manifest.version}` !== tag || manifest.sourceCommit !== commit || manifest.architecture !== 'win-x86' || manifest.ecuProgrammingEnabled !== true || manifest.programmingFamily !== 'Gen1' || JSON.stringify(manifest.programmingFamilies) !== JSON.stringify(['Gen1','Gen2']) || JSON.stringify(manifest.gen2ProgrammingTargets) !== JSON.stringify(['L3ECEA000','L3CGEE000'])) throw Error('Release identity mismatch');
   const expected = ['SpeedLink.exe', `SpeedLink-${tag}-source.zip`];
   if (Object.keys(manifest.files).sort().join() !== [...expected].sort().join()) throw Error('Unexpected package inventory');
