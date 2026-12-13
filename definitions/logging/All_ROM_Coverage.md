@@ -2,24 +2,24 @@
 
 SpeedLink includes thirteen logger profiles, with eleven Gen 1 profiles and two
 Gen 2 profiles. Each logger profile uses its own identifier records, MAP
-calibration locations and code guards. The existing 38-channel baseline was
-checked separately in every image.
+calibration locations and code guards. The existing 40-channel baseline was
+checked separately in every image. Direct-injection duty on the eleven Gen 1 profiles uses the open calibration's injection window.
 
 | ROM | Parameters | Distinct enhanced identifiers | Excluded baseline parameters | Native vectors |
 | --- | ---: | ---: | ---: | ---: |
-| L38KEG000 | 38 | 34 | 0 | 298 |
-| L38KEH000 | 38 | 34 | 0 | 298 |
-| L39SED000 | 38 | 34 | 0 | 298 |
-| L39SEE000 | 38 | 34 | 0 | 298 |
-| L39SEF000 | 38 | 34 | 0 | 298 |
-| L3M6EG000 | 33 | 30 | 5 | 247 |
-| L3M7EF000 | 35 | 31 | 3 | 277 |
-| L35HEH000 | 36 | 32 | 2 | 284 |
-| L37JEF000 | 36 | 32 | 2 | 284 |
-| L33XEH000 | 35 | 31 | 3 | 277 |
-| L3P4EM000 | 35 | 31 | 3 | 277 |
-| L3CGEE000 | 20 | 19 | 22 | 77 |
-| L3ECEA000 | 22 | 21 | 20 | 85 |
+| L38KEG000 | 40 | 34 | 0 | 300 |
+| L38KEH000 | 40 | 34 | 0 | 300 |
+| L39SED000 | 40 | 34 | 0 | 300 |
+| L39SEE000 | 40 | 34 | 0 | 300 |
+| L39SEF000 | 40 | 34 | 0 | 300 |
+| L3M6EG000 | 35 | 30 | 5 | 249 |
+| L3M7EF000 | 37 | 31 | 3 | 279 |
+| L35HEH000 | 38 | 32 | 2 | 286 |
+| L37JEF000 | 38 | 32 | 2 | 286 |
+| L33XEH000 | 37 | 31 | 3 | 279 |
+| L3P4EM000 | 37 | 31 | 3 | 279 |
+| L3CGEE000 | 20 | 19 | 24 | 77 |
+| L3ECEA000 | 22 | 21 | 22 | 85 |
 
 The counts above describe native enhanced identifiers. The runtime combines
 byte-equivalent RPM, absolute-load, spark, MAF and fuel-pressure fields on the
@@ -33,7 +33,7 @@ The native checks execute bounded original ROM routines with synthetic RAM.
 L37JEF000 adds 224 independent numeric checks and 325 legal Mode 01 alias orders
 and subsets. It uses the MAP calibration from the current matching ECU backup.
 Read-only query and recording workflows passed on one L3M6EG000 bench ECU with
-vLinker FS and Tactrix. The catalog includes 442 ROM/channel combinations.
+vLinker FS and Tactrix. The catalog includes 464 ROM/channel combinations.
 Physical values and running-engine rates remain to be checked, including CX-7
 adapter acceptance. [Bench measurements](../../docs/LOGGER_PERFORMANCE.md)
 
@@ -61,7 +61,7 @@ See `All_ROM_Coverage.csv` for every included/excluded channel and `All_ROM_ECU_
 
 L3CGEE000 uses independently checked Gen 2 identifiers and conversions. It also
 offers calculated load and absolute throttle position beyond the older baseline.
-The 22 unoffered baseline channels have no established active interface in this
+The 24 unoffered baseline channels have no established active interface in this
 release; this is not a claim that all comparable ECU signals are absent. Ambient
 temperature is disabled in the checked lookup. See [Gen 2 limits](../../docs/GEN2.md).
 

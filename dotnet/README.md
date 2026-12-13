@@ -32,7 +32,7 @@ and recovery. Select its registered 32-bit J2534 04.04 driver. A user reported a
 successful dump. Logging and programming still need physical qualification.
 See the [adapter testing guide](../docs/ADAPTERS.md).
 
-The **Logger** workspace provides 33–38 parameters for each of the eleven Gen 1
+The **Logger** workspace provides 35–40 parameters for each of the eleven Gen 1
 profiles, 20 for L3CGEE000 Gen 2 and 22 for L3ECEA000 Gen 2. It shows measured host sample rates and
 supports selectable units, up to six synchronized plots and CSV recording.
 Load the ECU's current matching ROM backup for MAP calibration.

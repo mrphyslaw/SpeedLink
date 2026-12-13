@@ -11,7 +11,9 @@ fuel_injection_amount,Fuel injection amount,Fuel,mg,1752,2,0xFFFF5AA2,"Descripto
 injection_pulsewidth,Fuel injection pulse width,Fuel,ms,1410,2,0xFFFF5AF0,"Descriptor, encoder and native payload copy checked",Passed,Not tested,Pending
 fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,Fuel,V,168B,2,0xFFFF5A94,"Descriptor, encoder and native payload copy checked",Passed,Not tested,Pending
 fuel_rail_pressure,Fuel rail pressure,Fuel,kPa,0023,2,0xFFFF54E8,"Descriptor, encoder and native payload copy checked",Passed,Not tested,Pending
-injector_duty_cycle,Injector duty cycle,Fuel,percent,1410 + 000C,2 + 2,,Calculation checked using verified inputs; no separate native PID,Passed,Not tested,Pending
+injection_window_degrees,Injection capacity window,Fuel,deg,calibration + 000C,,,Calculation checked using verified inputs; no separate native PID,Passed,Not tested,Pending
+maximum_injection_pulse,Available injection pulse,Fuel,ms,window + 000C,,,Calculation checked using verified inputs; no separate native PID,Passed,Not tested,Pending
+injector_duty_cycle,Injector duty cycle,Fuel,percent,1410 + window,,,Calculation checked using verified inputs; no separate native PID,Passed,Not tested,Pending
 long_term_fuel_trim,Long term fuel trim,Fuel,percent,0007,1,0xFFFF5501,"Descriptor, encoder and native payload copy checked",Passed,Not tested,Pending
 narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,Fuel,V,0015,2,0xFFFF54E4,"Descriptor, encoder and native payload copy checked",Passed,Not tested,Pending
 short_term_fuel_trim_primary,Short term fuel trim (primary sensor),Fuel,percent,0006,1,0xFFFF5500,"Descriptor, encoder and native payload copy checked",Passed,Not tested,Pending

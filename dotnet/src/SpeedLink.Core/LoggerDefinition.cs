@@ -12,22 +12,66 @@ public sealed record LoggerChannel(string Id, string Name, string Group, string 
     string? Query, IReadOnlyList<string> Inputs, IReadOnlyList<string> DisplayUnits);
 public sealed record UnavailableLoggerChannel(string Id, string Name, string Reason);
 
+public sealed class LoggerCurve
+{
+    public IReadOnlyList<double> Breakpoints { get; }
+    public IReadOnlyList<double> Values { get; }
+
+    public LoggerCurve(IReadOnlyList<double> breakpoints, IReadOnlyList<double> values)
+    {
+        if (breakpoints.Count is < 2 or > 64 || breakpoints.Count != values.Count)
+            throw new InvalidDataException("Logger curve needs matching breakpoints and values.");
+        for (int i = 0; i < breakpoints.Count; i++)
+        {
+            if (!double.IsFinite(breakpoints[i]) || !double.IsFinite(values[i]) || (i > 0 && !(breakpoints[i] > breakpoints[i - 1])))
+                throw new InvalidDataException("Logger curve breakpoints must increase and stay finite.");
+        }
+        Breakpoints = breakpoints.ToArray();
+        Values = values.ToArray();
+    }
+
+    public double At(double position)
+    {
+        if (!double.IsFinite(position)) throw new InvalidDataException("Non-finite logger value.");
+        if (position <= Breakpoints[0]) return Values[0];
+        if (position >= Breakpoints[^1]) return Values[^1];
+        int upper = 1;
+        while (Breakpoints[upper] < position) upper++;
+        double span = Breakpoints[upper] - Breakpoints[upper - 1];
+        double weight = (position - Breakpoints[upper - 1]) / span;
+        return Values[upper - 1] + weight * (Values[upper] - Values[upper - 1]);
+    }
+}
+
 public sealed class LoggerCalibration
 {
     public IReadOnlyDictionary<string, double> Values { get; }
+    public IReadOnlyDictionary<string, LoggerCurve> Curves { get; }
     public string? SourceRomSha256 { get; }
 
-    internal LoggerCalibration(IDictionary<string, double> values, string? sourceRomSha256)
+    internal LoggerCalibration(IDictionary<string, double> values, string? sourceRomSha256, IDictionary<string, LoggerCurve>? curves = null)
     {
         if (!values.TryGetValue("map_gain_kpa_per_v", out double gain) || !double.IsFinite(gain) || gain <= 0 ||
             !values.TryGetValue("map_offset_kpa", out double offset) || !double.IsFinite(offset))
             throw new InvalidDataException("MAP calibration needs a positive finite gain and a finite offset.");
         Values = new ReadOnlyDictionary<string, double>(new Dictionary<string, double>(values, StringComparer.Ordinal));
+        Curves = new ReadOnlyDictionary<string, LoggerCurve>(curves is null
+            ? new Dictionary<string, LoggerCurve>(StringComparer.Ordinal)
+            : new Dictionary<string, LoggerCurve>(curves, StringComparer.Ordinal));
         SourceRomSha256 = sourceRomSha256;
     }
 
     public static LoggerCalibration ExplicitMap(double gainKpaPerVolt, double subtractKpa) => new(
         new Dictionary<string, double> { ["map_gain_kpa_per_v"] = gainKpaPerVolt, ["map_offset_kpa"] = subtractKpa }, null);
+
+    public LoggerCalibration WithCurve(string name, IReadOnlyList<double> breakpoints, IReadOnlyList<double> values)
+    {
+        var curves = new Dictionary<string, LoggerCurve>(Curves, StringComparer.Ordinal)
+        {
+            [name] = new LoggerCurve(breakpoints, values)
+        };
+        return new LoggerCalibration(new Dictionary<string, double>(Values, StringComparer.Ordinal), SourceRomSha256, curves);
+    }
 }
 
 /// <summary>Offline definition reader and decoder. This class performs no adapter or ECU operations.</summary>
@@ -167,15 +211,26 @@ public sealed class LoggerDefinition
             else if (Text(channel, "kind") == "calculated")
             {
                 var calculation = channel.GetProperty("calculation");
-                if (calculation.GetProperty("inputs").GetArrayLength() != 2 ||
-                    !calculation.GetProperty("requireValidFreshInputs").GetBoolean())
-                    throw new InvalidDataException("Invalid calculated logger inputs.");
                 string operation = Text(calculation, "operation");
-                if (operation != "subtract" && (operation != "product_divide" || Number(calculation, "divisor") <= 0))
+                int inputs = calculation.GetProperty("inputs").GetArrayLength();
+                bool paired = operation is "subtract" or "ratio_percent" or "crank_angle_duration" ||
+                    (operation == "product_divide" && Number(calculation, "divisor") > 0);
+                bool wrongWidth = operation == "calibrated_curve" ? inputs != 1 : (!paired || inputs != 2);
+                if (wrongWidth || !calculation.GetProperty("requireValidFreshInputs").GetBoolean())
+                    throw new InvalidDataException("Invalid calculated logger inputs.");
+                if (operation == "calibrated_curve")
+                {
+                    var binding = root.GetProperty("calibration").GetProperty("bindings").GetProperty(Text(calculation, "curve"));
+                    if (Text(binding, "operation") != "uint16_difference")
+                        throw new InvalidDataException("Calculated curve is not a calibration difference.");
+                }
+                else if (operation is not ("subtract" or "product_divide" or "ratio_percent" or "crank_angle_duration"))
                     throw new InvalidDataException("Unsupported logger calculation.");
             }
             else throw new InvalidDataException("Unsupported logger channel kind.");
         }
+        foreach (var binding in root.GetProperty("calibration").GetProperty("bindings").EnumerateObject())
+            if (Text(binding.Value, "operation") == "uint16_difference") ValidateWindowBinding(binding.Value);
         var complete = new HashSet<string>(StringComparer.Ordinal);
         void Visit(string id, HashSet<string> active)
         {
@@ -263,7 +318,7 @@ public sealed class LoggerDefinition
     }
 
     public double Calculate(string channelId, IReadOnlyDictionary<string, LoggerSample> inputs, DateTimeOffset now,
-        TimeSpan maxAge, TimeSpan maxSkew)
+        TimeSpan maxAge, TimeSpan maxSkew, LoggerCalibration? calibration = null)
     {
         if (maxAge <= TimeSpan.Zero || maxSkew < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(maxAge));
         var channel = channels[channelId];
@@ -277,10 +332,29 @@ public sealed class LoggerDefinition
                 throw new TransportException("Calculated logger input is missing, invalid or stale.");
             values.Add(sample);
         }
-        if ((values[0].Timestamp - values[1].Timestamp).Duration() > maxSkew)
+        if (values.Count == 2 && (values[0].Timestamp - values[1].Timestamp).Duration() > maxSkew)
             throw new TransportException("Calculated logger inputs are too far apart in time.");
-        return Finite(Text(calculation, "operation") == "subtract" ? values[0].Value - values[1].Value :
-            values[0].Value * values[1].Value / Number(calculation, "divisor"));
+        string operation = Text(calculation, "operation");
+        if (operation == "subtract") return Finite(values[0].Value - values[1].Value);
+        if (operation == "product_divide") return Finite(values[0].Value * values[1].Value / Number(calculation, "divisor"));
+        if (operation == "ratio_percent")
+        {
+            if (values[0].Value < 0 || values[1].Value <= 0)
+                throw new TransportException("Calculated logger input is missing, invalid or stale.");
+            return Finite(100 * values[0].Value / values[1].Value);
+        }
+        if (operation == "crank_angle_duration")
+        {
+            // Milliseconds for a crank span: degrees * 1000 / (rpm * 6). A full revolution is 360 degrees and 60/rpm seconds.
+            if (values[0].Value <= 0 || values[1].Value <= 0)
+                throw new TransportException("Calculated logger input is missing, invalid or stale.");
+            return Finite(values[0].Value * 1000 / (values[1].Value * 6));
+        }
+        if (calibration is null || !calibration.Curves.TryGetValue(Text(calculation, "curve"), out var curve) || values[0].Value < 0)
+            throw new TransportException("Calculated logger input is missing, invalid or stale.");
+        double window = curve.At(values[0].Value);
+        if (window <= 0) throw new TransportException("Calculated logger input is missing, invalid or stale.");
+        return Finite(window);
     }
 
     public double ConvertDisplay(string channelId, double canonicalValue, string unit, IReadOnlyDictionary<string, double>? parameters = null)
@@ -336,9 +410,15 @@ public sealed class LoggerDefinition
                 throw new InvalidDataException("The ROM logger code differs from this definition.");
         }
         var values = new Dictionary<string, double>(StringComparer.Ordinal);
+        var curves = new Dictionary<string, LoggerCurve>(StringComparer.Ordinal);
         foreach (var binding in root.GetProperty("calibration").GetProperty("bindings").EnumerateObject())
         {
             string operation = Text(binding.Value, "operation");
+            if (operation == "uint16_difference")
+            {
+                curves.Add(binding.Name, ReadWindow(image, binding.Value));
+                continue;
+            }
             var sources = binding.Value.GetProperty("sources");
             if (sources.GetArrayLength() is < 1 or > 8 || (operation != "product" && (operation != "read" || sources.GetArrayLength() != 1)))
                 throw new InvalidDataException("Unsupported logger calibration binding.");
@@ -353,7 +433,57 @@ public sealed class LoggerDefinition
             }
             values.Add(binding.Name, Finite(result));
         }
-        return new LoggerCalibration(values, Convert.ToHexString(SHA256.HashData(image)).ToLowerInvariant());
+        return new LoggerCalibration(values, Convert.ToHexString(SHA256.HashData(image)).ToLowerInvariant(), curves);
+    }
+
+    private void ValidateWindowBinding(JsonElement binding)
+    {
+        double scale = Number(binding, "scale");
+        if (scale <= 0) throw new InvalidDataException("Injection window scale must be positive.");
+        var breakpoints = binding.GetProperty("breakpoints").EnumerateArray().Select(item => item.GetDouble()).ToArray();
+        var start = binding.GetProperty("startPhaseMaximum");
+        var end = binding.GetProperty("capacityEndPhaseMinimum");
+        int count = start.GetProperty("count").GetInt32();
+        if (count != end.GetProperty("count").GetInt32() || count != breakpoints.Length)
+            throw new InvalidDataException("Injection window tables must share one RPM axis.");
+        _ = new LoggerCurve(breakpoints, new double[count]);
+        int startOffset = TableOffset(start, count), endOffset = TableOffset(end, count);
+        if (startOffset < endOffset + count * 2 && endOffset < startOffset + count * 2)
+            throw new InvalidDataException("Injection window tables overlap.");
+        foreach (var fingerprint in root.GetProperty("codeFingerprints").EnumerateArray())
+            foreach (var range in fingerprint.GetProperty("ranges").EnumerateArray())
+            {
+                int rangeStart = Hex(Text(range, "start")), length = range.GetProperty("length").GetInt32();
+                if (startOffset < rangeStart + length && startOffset + count * 2 > rangeStart ||
+                    endOffset < rangeStart + length && endOffset + count * 2 > rangeStart)
+                    throw new InvalidDataException("Injection window tables must stay outside logger code fingerprints.");
+            }
+    }
+
+    private static int TableOffset(JsonElement source, int count)
+    {
+        int offset = Hex(Text(source, "offset"));
+        if (Text(source, "storage") != "uint16" || Text(source, "byteOrder") != "big" || count != source.GetProperty("count").GetInt32() ||
+            offset < 0 || offset > 1_048_576 - count * 2)
+            throw new InvalidDataException("Unsupported injection window storage.");
+        return offset;
+    }
+
+    private static LoggerCurve ReadWindow(ReadOnlySpan<byte> image, JsonElement binding)
+    {
+        double scale = Number(binding, "scale");
+        var breakpoints = binding.GetProperty("breakpoints").EnumerateArray().Select(item => item.GetDouble()).ToArray();
+        int count = breakpoints.Length;
+        int start = TableOffset(binding.GetProperty("startPhaseMaximum"), count);
+        int end = TableOffset(binding.GetProperty("capacityEndPhaseMinimum"), count);
+        var degrees = new double[count];
+        for (int i = 0; i < count; i++)
+        {
+            int earliest = BinaryPrimitives.ReadUInt16BigEndian(image.Slice(start + i * 2, 2));
+            int latest = BinaryPrimitives.ReadUInt16BigEndian(image.Slice(end + i * 2, 2));
+            degrees[i] = (earliest - latest) * scale;
+        }
+        return new LoggerCurve(breakpoints, degrees);
     }
 
     private static string Text(JsonElement node, string name) => node.GetProperty(name).GetString() ?? throw new InvalidDataException("Missing logger text.");

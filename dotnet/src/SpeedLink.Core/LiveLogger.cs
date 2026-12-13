@@ -20,6 +20,7 @@ public sealed class LiveLogger
     private readonly LoggerChannel[] selected, needed;
     private sealed record PollRequest(string Key, byte[] Request, LoggerChannel[][] Groups, int ResponseLength);
     private readonly PollRequest[] directPlan, groupedPlan;
+    private readonly LoggerChannel[] calculated;
     private bool standardBatchesUnavailable;
     private PollRequest[] Plan => standardBatchesUnavailable ? directPlan : groupedPlan;
     private readonly Dictionary<string, string> rejected = new(StringComparer.Ordinal);
@@ -50,6 +51,17 @@ public sealed class LiveLogger
         void Include(string id) { if (!dependencies.Add(id)) return; foreach (string input in all[id].Inputs) Include(input); }
         foreach (string id in ids) Include(id);
         needed = all.Values.Where(c => dependencies.Contains(c.Id)).ToArray();
+        var pending = needed.Where(c => c.Query is null).ToList();
+        var ordered = new List<LoggerChannel>();
+        while (pending.Count > 0)
+        {
+            var ready = pending.Where(channel => channel.Inputs.All(id =>
+                all[id].Query is not null || ordered.Any(done => done.Id == id))).ToArray();
+            if (ready.Length == 0) throw new InvalidDataException("Calculated logger channels are out of dependency order.");
+            ordered.AddRange(ready);
+            pending.RemoveAll(channel => ready.Contains(channel));
+        }
+        calculated = ordered.ToArray();
         // Place each calculated channel's inputs together before unrelated reads.
         var order = new List<string>();
         void Schedule(LoggerChannel channel)
@@ -146,11 +158,11 @@ public sealed class LiveLogger
                 throw;
             }
             // A malformed response or transport error ends the session. Never retry an uncertain exchange.
-            foreach (var channel in needed.Where(c => c.Query is null))
+            foreach (var channel in calculated)
             {
                 try
                 {
-                    double value = definition.Calculate(channel.Id, samples, Now, MaximumSampleAge, MaximumInputSkew);
+                    double value = definition.Calculate(channel.Id, samples, Now, MaximumSampleAge, MaximumInputSkew, calibration);
                     var timestamp = channel.Inputs.Max(id => samples[id].Timestamp);
                     readings[channel.Id] = new(channel.Id, value, timestamp, "OK");
                     samples[channel.Id] = new(value, timestamp);

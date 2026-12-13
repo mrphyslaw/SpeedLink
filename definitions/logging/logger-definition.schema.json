@@ -325,24 +325,26 @@
               "operation": {
                 "enum": [
                   "subtract",
-                  "product_divide"
+                  "product_divide",
+                  "calibrated_curve",
+                  "crank_angle_duration",
+                  "ratio_percent"
                 ]
               },
               "inputs": {
                 "type": "array",
-                "minItems": 2,
+                "minItems": 1,
                 "maxItems": 2,
                 "items": {
                   "type": "string"
                 }
               },
+              "curve": {
+                "type": "string"
+              },
               "divisor": {
                 "type": "number",
                 "exclusiveMinimum": 0
-              },
-              "crankWindowDegrees": {
-                "type": "integer",
-                "minimum": 1
               },
               "requireValidFreshInputs": {
                 "const": true
