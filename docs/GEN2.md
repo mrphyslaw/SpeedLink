@@ -2,7 +2,7 @@
 
 L3CGEE000 has a Gen 2 editor definition and a stock-ROM logger. L3ECEA000 adds
 295 tuning entries and 156 DTC controls with native checksum correction on save.
-It also has a 22-channel stock-ROM logger with its own native identifiers,
+It also has a 26-channel stock-ROM logger with its own native identifiers,
 MAP calibration and code guards. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
 L3CGEE000 through Tactrix, vLinker FS, and experimental OBDLink EX.
 L3ECEA000 passed the recorded bench
@@ -67,23 +67,28 @@ Short and complete identities select only their matching logger:
 
 | ROM | Complete identity | Channels | ECU queries per all-channel scan |
 | --- | --- | ---: | ---: |
-| L3CGEE000 | L3CGEE000L3T6060 | 20 | 19 |
-| L3ECEA000 | L3ECEA000L3T6020 | 22 | 21 |
+| L3CGEE000 | L3CGEE000L3T6060 | 24 | 20 |
+| L3ECEA000 | L3ECEA000L3T6020 | 26 | 22 |
 
 Other build suffixes do not match automatically.
 
-Both profiles offer the following 20 parameters: RPM, speed, timing, coolant and intake
+Both profiles offer RPM, speed, timing, coolant and intake
 temperature, airflow, absolute and relative throttle position, pedal position,
 fuel trims, manifold and barometric pressure, calculated boost, rail pressure,
-measured and requested lambda, absolute and calculated load, and module voltage.
+measured and requested lambda, absolute and calculated load, module voltage,
+calculated injection pulse width, the calibration injection window, the available
+injection pulse, and injector duty. Pulse width is identifier 036C, unsigned
+16-bit times 0.008 ms. Duty is that pulse divided by the crank time from
+Injection Start Phase Maximum to Injection Capacity End Phase Minimum in the
+open backup. The percent stays unavailable unless that backup supplies the window.
 L3ECEA000 additionally offers ambient-air and catalyst temperature. Its
 native lookup enables those identifiers; L3CGEE000 retains its existing
 exclusions. Only independently checked native identifiers are polled. Other
 unestablished baseline channels remain unavailable, including knock retard,
-wastegate duty cycle, injection pulsewidth and actual cam timing.
+wastegate duty cycle and actual cam timing.
 
 L3ECEA000 passed 519 native checks, including identifier lookup, support flags,
-exact callback payloads and 59 physical encoder cases. Its 85 decoder and
+exact callback payloads and 59 physical encoder cases. Its 92 decoder and
 calculated-channel vectors cover every offered channel. The current backup
 binds its own MAP gain and offset; the L3CGEE000 calibration is not substituted.
 Physical query acceptance, sensor accuracy and rates remain pending.

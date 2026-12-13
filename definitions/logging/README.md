@@ -1,12 +1,12 @@
 # Stock-ROM logger definitions
 
 The catalog covers **thirteen ROMs with tuning definitions**. Eleven Gen 1 profiles
-offer 33–38 parameters each, plus Gen 2 L3CGEE000 with 20 and L3ECEA000 with 22. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
+offer 35–40 parameters each, plus Gen 2 L3CGEE000 with 24 and L3ECEA000 with 26. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
 [channel coverage](All_ROM_Coverage.csv), and the
 [live ECU checklist](All_ROM_ECU_Checklist.csv). `Catalog.json` inventories the
 profiles. Every profile has its own requests, MAP bindings, code guards, native
 vectors and evidence. Physical sensor accuracy and running-engine rates remain
-to be checked for the 442 included ROM/channel combinations.
+to be checked for the 472 included ROM/channel combinations.
 
 `LoggerDefinition.Known` exposes the embedded catalog;
 `LoggerDefinition.ForCalibration` selects a unique live calibration ID;
@@ -29,21 +29,21 @@ apply to that profile only.
 
 ## Original Speed6 definition — L38KEH000, v0.1.0
 
-This SpeedLink logger definition covers the 38 parameters listed in the [Speed6 coverage catalog](Coverage.md).
-It includes 36 queried channels using 34 distinct identifiers, plus calculated boost and injector duty. Shared MAP/voltage and clutch/neutral requests can be polled once and decoded into both channels.
+This SpeedLink logger definition covers the 40 parameters listed in the [Speed6 coverage catalog](Coverage.md).
+It includes 36 queried channels using 34 distinct identifiers, plus calculated boost, the injection-capacity window, the available injection pulse, and injector duty. Shared MAP/voltage and clutch/neutral requests can be polled once and decoded into both channels.
 
 ## Files and status
 
 - `L38KEH000.logger.json`: versioned requests, field decoding, units, calibration bindings, code fingerprints, tuner help and verification status.
 - `logger-definition.schema.json`: JSON Schema 2020-12 for the data format. The C# reader also enforces semantic bounds, read-only services and dependency rules.
-- `L38KEH000.vectors.json`: 298 controlled decoder/calculation vectors produced from native instruction tests.
+- `L38KEH000.vectors.json`: 300 controlled decoder/calculation vectors. The queried-channel vectors were produced from native instruction tests. The injection-window vectors use a synthetic curve.
 - `L38KEH000.evidence.json`: validation scope and counts.
 - [Coverage](Coverage.md) / `Coverage.csv`: a row for every channel.
 - `ECU_Test_Checklist.csv`: live checks and evidence fields for every channel.
 
 The reference image is L38KEH000 with SHA-256 `1b9a8b78ef9fe1a346a32865ffa0e5a2bd971d7383c5b39db35392f959349a85`. Its factory provenance and vehicle association are unverified. No ROM image is included.
 
-All 38 channels were reviewed. Native descriptors, selected encoders and payload copies were executed for the queried data; both calculated channels were checked against their inputs. There are 238 independent scalar conversion checks, 16 switch-flag combinations, 4 unsupported-identifier cases, 298 decoder vectors and 108 passing C# tests, including all 52 original parity cases.
+All 40 channels were reviewed. Native descriptors, selected encoders and payload copies were executed for the queried data; the calculated channels were checked against their inputs. There are 238 independent scalar conversion checks, 16 switch-flag combinations, 4 unsupported-identifier cases, 300 decoder vectors and 108 passing C# tests, including all 52 original parity cases.
 
 The instruction tests use synthetic RAM and a bounded SH-2E model. The standard diagnostic bitmap refresh is held out, and unrelated extended capture/status paths are excluded. SR is modeled synchronously. These are not peripheral, scheduler, physical-adapter logger or real-ECU tests.
 
@@ -56,7 +56,7 @@ The instruction tests use synthetic RAM and a bounded SH-2E model. The standard 
 - Cam timing `16CD` is signed 16-bit at 1/16 degree per count. Confirm crank/cam degree basis on an ECU.
 - Secondary trim `163E` is signed Q13 after the native encoder multiplies internal percentage by 0.01. The definition displays `raw *100 /8192` percent and also offers `raw /8192` as correction fraction. Native consumption as `100/(100+trim)-1` establishes the internal percentage basis. The inspected reference metadata labels its fraction formula as Percentage; compare both presentations during ECU validation.
 - Injection amount `1752` uses 1/32.768 mg per count, correcting the inherited 32.728 denominator. The fuel model's mass-per-injection basis still needs vehicle correlation.
-- Pulsewidth `1410` is a calculated logging value using fuel quantity, specific gravity and a calibration coefficient. Its 0.008 ms/count scale is verified. It is not a direct electrical pulse measurement. Calculated injector duty follows the reference 360-degree convention: `pulsewidth_ms * RPM /600`, with no 100-percent clamp.
+- Pulsewidth `1410` is a calculated logging value using fuel quantity, specific gravity and a calibration coefficient. Its 0.008 ms/count scale is verified. It is not a direct electrical pulse measurement. Injector duty is that pulse width as a percentage of the available injection pulse. The available pulse is the crank time, at the current RPM, of the open calibration's injection-capacity window: Injection Start Phase Maximum minus Injection Capacity End Phase Minimum. Pulse width stays its own channel. There is no 100-percent clamp.
 - Clutch is `A211` word bit 0; neutral is bit 10. Other bits are ignored. Both are switch states; physical polarity is pending confirmation.
 - Narrowband voltage `0015` has a two-byte data payload and uses only its first byte for voltage. Catalyst temperature `003C` is an ECU model output.
 - Some encoded values saturate. For example, vehicle speed is limited to 255 km/h and boost-air temperature to 119.375 C by their wire formats. An encoding boundary does not establish the actual physical value. Primary MAP pressure uses high-resolution sensor voltage with the ROM calibration.

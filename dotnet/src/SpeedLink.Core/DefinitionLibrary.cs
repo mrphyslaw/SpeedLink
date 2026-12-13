@@ -211,11 +211,22 @@ internal static class DefinitionPolicy
             definition.Channels.Any(c => string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Name) || string.IsNullOrWhiteSpace(c.Group)))
             throw new InvalidDataException("Logger profile needs named parameters and engine speed.");
         var bindings = imported.RootElement.GetProperty("calibration").GetProperty("bindings");
-        if (!bindings.EnumerateObject().Select(p => p.Name).Order().SequenceEqual(new[] { "map_gain_kpa_per_v", "map_offset_kpa" }))
+        bool expectsWindow = canonical.ChannelIds.Contains("injection_window_degrees");
+        string[] expectedBindings = expectsWindow
+            ? ["injection_window_degrees", "map_gain_kpa_per_v", "map_offset_kpa"]
+            : ["map_gain_kpa_per_v", "map_offset_kpa"];
+        if (!bindings.EnumerateObject().Select(p => p.Name).Order().SequenceEqual(expectedBindings))
             throw new InvalidDataException("Logger MAP calibration bindings are missing or unsupported.");
         foreach (var binding in bindings.EnumerateObject())
         {
-            string operation = binding.Value.GetProperty("operation").GetString()!; var sources = binding.Value.GetProperty("sources");
+            string operation = binding.Value.GetProperty("operation").GetString()!;
+            if (operation == "uint16_difference")
+            {
+                if (binding.Name != "injection_window_degrees")
+                    throw new InvalidDataException("Invalid logger calibration binding.");
+                continue;
+            }
+            var sources = binding.Value.GetProperty("sources");
             if (sources.GetArrayLength() is < 1 or > 8 || operation is not ("read" or "product") || operation == "read" && sources.GetArrayLength() != 1)
                 throw new InvalidDataException("Invalid logger calibration binding.");
             foreach (var source in sources.EnumerateArray())

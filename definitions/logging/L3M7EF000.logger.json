@@ -59,11 +59,51 @@
             "byteOrder": "big"
           }
         ]
+      },
+      "injection_window_degrees": {
+        "operation": "uint16_difference",
+        "scale": 0.02197265625,
+        "breakpoints": [
+          500,
+          601.5625,
+          699.21875,
+          800.78125,
+          1000,
+          1250,
+          1500,
+          1750,
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500,
+          7000
+        ],
+        "startPhaseMaximum": {
+          "offset": "0x02F8BA",
+          "storage": "uint16",
+          "byteOrder": "big",
+          "count": 19
+        },
+        "capacityEndPhaseMinimum": {
+          "offset": "0x02F916",
+          "storage": "uint16",
+          "byteOrder": "big",
+          "count": 19
+        }
       }
     },
     "requiredForChannels": [
       "manifold_absolute_pressure",
-      "boost_pressure"
+      "boost_pressure",
+      "injection_window_degrees",
+      "maximum_injection_pulse",
+      "injector_duty_cycle"
     ]
   },
   "queries": {
@@ -720,11 +760,11 @@
       }
     },
     {
-      "id": "injector_duty_cycle",
-      "name": "Injector duty cycle",
+      "id": "injection_window_degrees",
+      "name": "Injection capacity window",
       "group": "Fuel",
-      "unit": "percent",
-      "help": "Calculated injection time as a percentage of a 360-degree engine revolution.",
+      "unit": "deg",
+      "help": "Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.",
       "nativeSourceRam": [],
       "verification": {
         "romInterface": true,
@@ -735,7 +775,7 @@
         "ecuChecks": [
           "Confirm live values and physical signal meaning",
           "Confirm update rate and behavior during engine operation",
-          "Confirm that the reported pulsewidth and360-degree convention describe the available DI injection window"
+          "Confirm the calibration start-phase maximum and capacity end-phase minimum match this ECU"
         ],
         "nativeEncoderApplicable": false,
         "romInterfaceBasis": "verified_input_dependencies",
@@ -743,13 +783,75 @@
       },
       "kind": "calculated",
       "calculation": {
-        "operation": "product_divide",
+        "operation": "calibrated_curve",
+        "curve": "injection_window_degrees",
         "inputs": [
-          "injection_pulsewidth",
           "engine_rpm"
         ],
-        "divisor": 600,
-        "crankWindowDegrees": 360,
+        "requireValidFreshInputs": true
+      }
+    },
+    {
+      "id": "maximum_injection_pulse",
+      "name": "Available injection pulse",
+      "group": "Fuel",
+      "unit": "ms",
+      "help": "Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.",
+      "nativeSourceRam": [],
+      "verification": {
+        "romInterface": true,
+        "nativeEncoder": false,
+        "definitionVectors": true,
+        "adapterBench": "not_tested_for_logger",
+        "ecu": "pending",
+        "ecuChecks": [
+          "Confirm live values and physical signal meaning",
+          "Confirm update rate and behavior during engine operation",
+          "Confirm the available time matches the calibration window at the logged RPM"
+        ],
+        "nativeEncoderApplicable": false,
+        "romInterfaceBasis": "verified_input_dependencies",
+        "nativeVectors": true
+      },
+      "kind": "calculated",
+      "calculation": {
+        "operation": "crank_angle_duration",
+        "inputs": [
+          "injection_window_degrees",
+          "engine_rpm"
+        ],
+        "requireValidFreshInputs": true
+      }
+    },
+    {
+      "id": "injector_duty_cycle",
+      "name": "Injector duty cycle",
+      "group": "Fuel",
+      "unit": "percent",
+      "help": "Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.",
+      "nativeSourceRam": [],
+      "verification": {
+        "romInterface": true,
+        "nativeEncoder": false,
+        "definitionVectors": true,
+        "adapterBench": "not_tested_for_logger",
+        "ecu": "pending",
+        "ecuChecks": [
+          "Confirm live values and physical signal meaning",
+          "Confirm update rate and behavior during engine operation",
+          "Confirm the percent matches pulse width divided by the available injection pulse"
+        ],
+        "nativeEncoderApplicable": false,
+        "romInterfaceBasis": "verified_input_dependencies",
+        "nativeVectors": true
+      },
+      "kind": "calculated",
+      "calculation": {
+        "operation": "ratio_percent",
+        "inputs": [
+          "injection_pulsewidth",
+          "maximum_injection_pulse"
+        ],
         "requireValidFreshInputs": true
       }
     },
@@ -1829,9 +1931,9 @@
     "loggerAdapterBenchTested": false,
     "realEcuTested": false,
     "nativeQueryChannelsChecked": 33,
-    "calculatedChannelsChecked": 2,
+    "calculatedChannelsChecked": 4,
     "distinctNativeRequests": 31,
-    "nativeVectorsPassed": 277,
+    "nativeVectorsPassed": 279,
     "independentScalarChecks": 217
   },
   "sources": [

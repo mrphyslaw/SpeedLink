@@ -105,7 +105,7 @@ public partial class MainWindow
     private GridLength visiblePlotsWidth = new(1, GridUnitType.Star);
     private bool loggerPlotsHidden;
     private static readonly string[] EssentialChannels = ["engine_rpm", "absolute_load", "boost_pressure", "actual_lambda", "desired_lambda",
-        "fuel_rail_pressure", "desired_fuel_rail_pressure", "injection_pulsewidth", "injector_duty_cycle", "knock_retard", "boost_air_temperature", "relative_throttle_position"];
+        "fuel_rail_pressure", "desired_fuel_rail_pressure", "injection_pulsewidth", "injection_window_degrees", "maximum_injection_pulse", "injector_duty_cycle", "knock_retard", "boost_air_temperature", "relative_throttle_position"];
     private string LoggerFolder => System.IO.Path.Combine(vault, "logs");
 
     private void InitializeLogger()
@@ -494,7 +494,7 @@ public partial class MainWindow
     }
     private void VerifyLoggerSmoke(string[] args)
     {
-        if (loggerRows.Count != 38 || LoggerDefinition.Known.Count == 0 ||
+        if (loggerRows.Count != 40 || LoggerDefinition.Known.Count == 0 ||
             LoggerDefinition.Known.SelectMany(definition => definition.SoftwareIds)
                 .Any(id => !RomInspector.KnownProfiles.Any(profile => profile.Calibration == id)) ||
             LoggerStartButton.IsEnabled || LoggerStopButton.IsEnabled || loggerCalibration is not null)

@@ -1,6 +1,6 @@
 # L38KEH000 logger coverage
 
-38 channels, 34 distinct read identifiers, 36 queried channels and 2 calculated channels.
+40 channels, 34 distinct read identifiers, 36 queried channels and 4 calculated channels.
 
 | Parameter | Identifier(s) | Canonical unit | ROM work | Decoder | ECU |
 |---|---|---|---|---|---|
@@ -14,9 +14,11 @@
 | Desired fuel rail pressure | 1747 | kPa | Native | Passed | Pending |
 | Fuel injection amount | 1752 | mg | Native | Passed | Pending |
 | Fuel injection pulse width | 1410 | ms | Native | Passed | Pending |
+| Injection capacity window | calibration + 000C | deg | Calculated | Passed | Pending |
+| Available injection pulse | window + 000C | ms | Calculated | Passed | Pending |
 | Fuel pressure sensor voltage | 168B | V | Native | Passed | Pending |
 | Fuel rail pressure | 0023 | kPa | Native | Passed | Pending |
-| Injector duty cycle | 1410 + 000C | percent | Calculated | Passed | Pending |
+| Injector duty cycle | 1410 + window | percent | Calculated | Passed | Pending |
 | Long term fuel trim | 0007 | percent | Native | Passed | Pending |
 | Narrow band oxygen sensor voltage | 0015 | V | Native | Passed | Pending |
 | Short term fuel trim (primary sensor) | 0006 | percent | Native | Passed | Pending |

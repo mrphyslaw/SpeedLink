@@ -35,18 +35,18 @@ checksum is not guessed. Read success does not require a passing known-ROM check
 
 ## Stock-ROM logging
 
-All thirteen layouts have logger profiles. L3ECEA000 offers 22 channels across
-21 native read-identifier queries, including calculated boost, ambient-air and
-catalyst temperature. It has independent native ROM checks and its own MAP
+All thirteen layouts have logger profiles. L3ECEA000 offers 26 channels across
+22 native read-identifier queries, including calculated boost, ambient-air and
+catalyst temperature, and calibration-window injector duty. It has independent native ROM checks and its own MAP
 calibration binding; physical query acceptance, sensor values and rates remain
 pending. L38KEG000, L38KEH000 and the three
-L39S variants have 38 parameters. L3M7EF000, L33XEH000 and L3P4EM000 have 35.
-L35HEH000 and the CX-7 L37JEF000 have 36.
+L39S variants have 40 parameters. L3M7EF000, L33XEH000 and L3P4EM000 have 37.
+L35HEH000 and the CX-7 L37JEF000 have 38.
 L37JEF000 uses its own MAP calibration from the current ECU backup. Desired fuel
 rail pressure and ambient air temperature are unavailable for this profile.
-L3M6EG000 offers 33 parameters across 30 enhanced identifiers, with five baseline
+L3M6EG000 offers 35 parameters across 30 enhanced identifiers, with five baseline
 parameters unavailable. Standard batching can reduce all-channel polling to 26 requests per scan.
-L3CGEE000 offers 20 parameters; see [Gen 2 coverage and integrity limits](GEN2.md).
+L3CGEE000 offers 24 parameters, including calibration-window injector duty; see [Gen 2 coverage and integrity limits](GEN2.md).
 Its native sum covers the six MAP coefficients. The editor corrects the sum for
 the guarded layout. Ordinary calibration tables above 0x0C0000 are outside it.
 Each profile has independent ROM evidence and its own MAP calibration bindings.
