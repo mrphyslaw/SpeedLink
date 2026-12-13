@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-alpha.22
+
+- Add **OBDLink EX (experimental)** to the shared adapter picker for diagnostics, logging, verified backups, and Gen 1 and Gen 2 flashing and recovery.
+- Recognize the EX model, hardware revision and firmware through its documented serial commands. Use the installed FTDI driver and reuse SpeedLink's segmented CAN transport, with a temporary 2 Mbps host link.
+- Exercise EX initialization, large transfers, logger completion and programming reply handling offline. Physical reliability, logging speed, flashing and recovery on the EX remain pending.
+- Document setup and the manufacturer's advisory for some EX Rev 2.7.1 units.
+
 ## 0.8.0-alpha.21
 
 - Add the L3ECEA000 stock-ROM logger with 22 channels across 21 native read-only identifiers. Include calculated boost, ambient-air and catalyst temperature.

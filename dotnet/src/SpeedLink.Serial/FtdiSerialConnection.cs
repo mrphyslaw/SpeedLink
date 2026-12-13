@@ -73,7 +73,8 @@ public sealed class FtdiSerialConnection : ISerialConnection
         get => channel.BaudRate; set => channel.BaudRate = value;
     }
 
-    public FtdiSerialConnection(string port, int baud) : this(new NativeFtdiChannel(port, baud)) { }
+    public FtdiSerialConnection(string port, int baud, SerialAdapterModel model = SerialAdapterModel.VLinkerFs)
+        : this(new NativeFtdiChannel(port, baud, model)) { }
 
     internal FtdiSerialConnection(IFtdiChannel channel)
     {
@@ -206,7 +207,7 @@ public sealed class FtdiSerialConnection : ISerialConnection
         private int baud;
         public bool IsOpen => !handle.IsClosed && !handle.IsInvalid;
 
-        public NativeFtdiChannel(string port, int baud)
+        public NativeFtdiChannel(string port, int baud, SerialAdapterModel model)
         {
             if (!OperatingSystem.IsWindows())
                 throw new PlatformNotSupportedException("FTDI access requires Windows.");
@@ -214,7 +215,7 @@ public sealed class FtdiSerialConnection : ISerialConnection
                 throw new ArgumentException("Select a COM port.", nameof(port));
             if (baud <= 0)
                 throw new ArgumentOutOfRangeException(nameof(baud));
-            string serial = FindDevice(port);
+            string serial = FindDevice(port, model);
             Check(Native.FT_OpenEx(serial, 1, out var opened), "Open FTDI adapter");
             handle = new FtdiHandle(opened);
             try
@@ -232,7 +233,7 @@ public sealed class FtdiSerialConnection : ISerialConnection
             catch { handle.Dispose(); throw; }
         }
 
-        private static string FindDevice(string port)
+        private static string FindDevice(string port, SerialAdapterModel model)
         {
             if (!OperatingSystem.IsWindows())
                 throw new PlatformNotSupportedException();
@@ -248,9 +249,14 @@ public sealed class FtdiSerialConnection : ISerialConnection
                 var serial = new StringBuilder(16);
                 var description = new StringBuilder(64);
                 Check(Native.FT_GetDeviceInfoDetail(index, out _, out _, out uint id, out _, serial, description, out _), "Read FTDI device identity");
-                if (id != 0x04036015 || serial.Length == 0)
+                // EX revisions can use different FTDI bridges. Bind only the selected
+                // COM port, then require the exact EX product and firmware over serial.
+                bool supportedBridge = model == SerialAdapterModel.ObdLinkEx
+                    ? (id >> 16) == 0x0403
+                    : id == 0x04036015;
+                if (!supportedBridge || serial.Length == 0)
                     continue;
-                string prefix = "VID_0403+PID_6015+" + serial;
+                string prefix = $"VID_0403+PID_{id & 0xFFFF:X4}+{serial}";
                 foreach (string keyName in bus.GetSubKeyNames().Where(name => name.Equals(prefix, StringComparison.OrdinalIgnoreCase) || name.Equals(prefix + "A", StringComparison.OrdinalIgnoreCase)))
                 {
                     using var settings = bus.OpenSubKey(keyName + @"\0000\Device Parameters");
@@ -260,7 +266,7 @@ public sealed class FtdiSerialConnection : ISerialConnection
             }
             var unique = matches.Distinct(StringComparer.Ordinal).ToArray();
             if (unique.Length != 1)
-                throw new IOException("The selected COM port does not uniquely match an available vLinker FS FTDI interface.");
+                throw new IOException("The selected COM port does not uniquely match an available FTDI interface for this adapter.");
             return unique[0];
         }
 

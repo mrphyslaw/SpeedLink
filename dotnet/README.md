@@ -23,6 +23,10 @@ L37JEF000. The CX-7 backup, write and recovery paths have offline coverage.
 Physical CX-7 testing is pending.
 [Flashing guide](../docs/FLASHING.md)
 
+OBDLink EX is experimental for diagnostics, logging, backup, and Gen 1 and Gen 2
+flashing and recovery. It uses the installed FTDI driver and a COM port. Physical
+EX validation is pending.
+
 Mongoose-Plus ISO/CAN3 is experimental for reading, logging, and Gen 1 flashing
 and recovery. Select its registered 32-bit J2534 04.04 driver. A user reported a
 successful dump. Logging and programming still need physical qualification.

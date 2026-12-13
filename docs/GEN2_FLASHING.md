@@ -1,7 +1,9 @@
 # Gen 2 flashing and recovery
 
 Gen 2 programming is available for **L3ECEA000** and **L3CGEE000** with
-**Tactrix Openport 2.0** or wired **vLinker FS**. L3ECEA000 passed stock writes
+**Tactrix Openport 2.0** or wired **vLinker FS**. **OBDLink EX** is also
+available experimentally, with offline validation and physical testing pending.
+L3ECEA000 passed stock writes
 and early/late interrupted recovery on an isolated bench. L3CGEE000 uses the
 same analyzed resident loader but has not been tested physically. Physical cold
 power-cycle recovery and in-vehicle Gen 2 programming remain untested.
@@ -26,7 +28,7 @@ experimental Mongoose Gen 1 option does not enable Gen 2 programming.
    flashing & recovery…**, or **Tools → Gen 2 flashing and recovery…**.
    An idle shared connection is released before the window opens.
 2. Choose the ROM to write. The window inherits a compatible selected adapter;
-   confirm Tactrix or vLinker FS in its Adapter field.
+   confirm Tactrix, vLinker FS, or experimental OBDLink EX in its Adapter field.
 3. Leave **Original verified backup** empty to find a matching saved original
    by live VIN/chassis identity and calibration, or browse to its `rom.bin`.
    **Find backup or interrupted run folder…** remembers an older SpeedLink data

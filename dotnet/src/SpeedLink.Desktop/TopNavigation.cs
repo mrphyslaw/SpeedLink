@@ -61,8 +61,7 @@ public partial class MainWindow
     private void SharedAdapterChanged()
     {
         if (flashWorkspace is not null && !flashWorkspace.IsWorking)
-            flashWorkspace.UseSharedAdapter(AdapterBox.SelectedIndex == 0 ? PortBox.Text.Trim() : null,
-                AdapterBox.SelectedIndex > 0 ? DriverBox.SelectedItem as J2534Driver : null);
+            flashWorkspace.UseSharedAdapter(SharedSerialPort, SharedDriver);
         RefreshSharedConnection();
     }
     private void RefreshSharedConnection()
@@ -70,8 +69,8 @@ public partial class MainWindow
         if (ConnectionSettingsLabel is null || ConnectionSetupText is null) return;
         bool programming = flashWorkspace?.HardwareInUse == true;
         bool preparing = flashWorkspace?.IsWorking == true;
-        string adapter = AdapterBox.SelectedIndex switch { 0 => "vLinker FS", 1 => "Tactrix", 2 => "Mongoose", _ => "Adapter" };
-        string? endpoint = AdapterBox.SelectedIndex == 0 ? PortBox.Text.Trim() : (DriverBox.SelectedItem as J2534Driver)?.Name;
+        string adapter = AdapterBox.SelectedIndex switch { 0 => "vLinker FS", 1 => "Tactrix", 2 => "Mongoose", ObdLinkExIndex => "OBDLink EX", _ => "Adapter" };
+        string? endpoint = SharedSerialPort?.Name ?? SharedDriver?.Name;
         string label = string.IsNullOrWhiteSpace(endpoint) ? adapter :
             endpoint.StartsWith(adapter, StringComparison.OrdinalIgnoreCase) ? endpoint : $"{adapter} · {endpoint}";
         string state = programming ? "Programming" : transport is null ? "Disconnected" : "Connected";

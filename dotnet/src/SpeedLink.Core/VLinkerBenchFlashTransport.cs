@@ -1,12 +1,16 @@
-// Uses the vLinker FS programming exchange without expanding its reader allowlist.
+// Uses the STN serial programming exchange without expanding its reader allowlist.
 using System.Globalization;
 using System.Text;
 
 namespace SpeedLink.Core;
 
-public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonotonicClock? clock = null, bool gen2LocalTest = false) : IBenchFlashTransport
+public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonotonicClock? clock = null, bool gen2LocalTest = false)
+    : StnFlashTransport(serial, SerialAdapterModel.VLinkerFs, clock, gen2LocalTest);
+
+public class StnFlashTransport(ISerialConnection serial, SerialAdapterModel model, IMonotonicClock? clock = null,
+    bool gen2LocalTest = false) : IBenchFlashTransport
 {
-    private readonly VLinkerReadTransport link = new(serial, clock);
+    private readonly StnReadTransport link = new(serial, model, clock);
     public string Mode => link.Mode;
     public string Adapter => link.Adapter + (gen2LocalTest ? " · Gen 2 programming" : " · Gen 1 programming");
     public int ReadChunkSize => gen2LocalTest ? 1023 : link.ReadChunkSize;
@@ -20,10 +24,10 @@ public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonoto
             string reply = link.Command("ATRV").Trim();
             if (!reply.EndsWith('V') || !decimal.TryParse(reply.AsSpan(0, reply.Length - 1), NumberStyles.AllowDecimalPoint,
                     CultureInfo.InvariantCulture, out decimal volts) || volts is <= 0 or > 30)
-                throw new TransportException("vLinker did not report a valid supply voltage.");
+                throw new TransportException("The serial adapter did not report a valid supply voltage.");
             decimal millivolts = volts * 1000m;
             if (millivolts != decimal.Truncate(millivolts))
-                throw new TransportException("vLinker reported an unexpected supply voltage format.");
+                throw new TransportException("The serial adapter reported an unexpected supply voltage format.");
             return (int)millivolts;
         }
     }
@@ -38,14 +42,14 @@ public sealed class VLinkerBenchFlashTransport(ISerialConnection serial, IMonoto
     public void Dispose() => link.Dispose();
 }
 
-public sealed partial class VLinkerReadTransport
+public partial class StnReadTransport
 {
     internal void InitializeBench()
     {
         Initialize();
         try
         {
-            if (Command("ATR1").Trim() != "OK") throw new TransportException("vLinker did not enable diagnostic responses.");
+            if (Command("ATR1").Trim() != "OK") throw new TransportException("The serial adapter did not enable diagnostic responses.");
         }
         catch { Failed = true; throw; }
     }
@@ -66,7 +70,7 @@ public sealed partial class VLinkerReadTransport
             int adapterTimeoutMs = request[0] == 0xB1 ? 60000 : 10000;
             WriteExact(Encoding.ASCII.GetBytes(FormattableString.Invariant($"STPX L:{request.Length},T:{adapterTimeoutMs}\r")));
             if (!Prompt(3, 4096).Trim().Equals("DATA", StringComparison.OrdinalIgnoreCase))
-                throw new TransportException("vLinker did not request the bench payload.");
+                throw new TransportException("The serial adapter did not request the programming payload.");
             WriteExact(Encoding.ASCII.GetBytes(Convert.ToHexString(request) + "\r"));
             return ReceiveBenchReply(request, TimeSpan.FromMilliseconds(adapterTimeoutMs + 5000));
         }
@@ -98,7 +102,7 @@ public sealed partial class VLinkerReadTransport
             {
                 string hex = DiagnosticProtocol.Compact(line);
                 if (hex.Length is 0 or > 32 || hex.Length % 2 != 0 || !hex.All(Uri.IsHexDigit))
-                    throw new TransportException("vLinker returned a malformed bench reply.");
+                    throw new TransportException("The serial adapter returned a malformed programming reply.");
                 packets.Add(Convert.FromHexString(hex));
             }
             if (packets.Count > 257) throw new TransportException("Too many bench replies. Request was not repeated.");
@@ -107,6 +111,6 @@ public sealed partial class VLinkerReadTransport
             if (prompt < 0) FinishReceiveTail();
             return final;
         }
-        throw new TransportException("vLinker bench reply timed out. Acceptance may be uncertain. Request was not repeated.");
+        throw new TransportException("Serial programming reply timed out. Acceptance may be uncertain. Request was not repeated.");
     }
 }

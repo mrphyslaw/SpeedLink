@@ -18,6 +18,7 @@ complete backup folder and follow the [flashing guide](FLASHING.md).
 You need a Windows PC and either:
 
 - **Vgate vLinker FS USB**, with its manufacturer's Windows driver installed.
+- **OBDLink EX (experimental)**, with the installed Windows FTDI driver.
 - **Tactrix Openport 2.0**, with the Tactrix Windows driver installed.
 - **Mongoose-Plus ISO/CAN3 (experimental)**, with its 32-bit J2534-1 04.04
   manufacturer driver. A user reported a successful dump. See the
@@ -39,6 +40,7 @@ Open **ECU → Read backup**. Select the adapter in the shared top-bar dropdown.
 | Adapter | Select in SpeedLink |
 | --- | --- |
 | vLinker FS | **Vgate vLinker FS**, its COM port, and initial baud **115200** |
+| OBDLink EX | **OBDLink EX (experimental)**, its COM port, and initial baud **115200** |
 | Openport 2.0 | **Tactrix Openport 2.0** and the installed Openport driver; no COM port or baud is needed |
 | Mongoose-Plus ISO/CAN3 | **Mongoose-Plus ISO/CAN3 (experimental)** and its registered 04.04 driver; no COM port or baud is needed |
 
