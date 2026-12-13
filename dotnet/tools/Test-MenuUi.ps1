@@ -1,10 +1,9 @@
-param([string]$Output = 'TestResults/MenuUi')
+param([string]$Output = 'TestResults/MenuUi', [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $runRoot = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runRoot -Force | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Menu harness build failed.' }
-$harness = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+$harness = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Menu harness build failed.'
 $report = Join-Path $runRoot 'report.json'
 $process = Start-Process -FilePath $harness -ArgumentList @('--menus-offline','--output',('"' + $runRoot + '"'),'--report',('"' + $report + '"')) -WindowStyle Hidden -PassThru
 if (-not $process.WaitForExit(30000)) { $process.Kill(); throw 'Menu UI timed out.' }

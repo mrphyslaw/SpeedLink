@@ -1,10 +1,9 @@
-param([string]$Output = 'TestResults/AxisUi', [ValidateRange(1, 4)][int]$Parallelism = 2)
+param([string]$Output = 'TestResults/AxisUi', [ValidateRange(1, 4)][int]$Parallelism = 2, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $runRoot = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runRoot -Force | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Axis harness build failed.' }
-$harness = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+$harness = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Axis harness build failed.'
 $reports = @()
 $definitionRoot = Join-Path $PSScriptRoot '../../definitions/tuning'
 $definitions = @(Get-ChildItem -LiteralPath $definitionRoot -Filter '*.xml' | Sort-Object Name)

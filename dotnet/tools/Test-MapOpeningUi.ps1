@@ -1,11 +1,10 @@
-param([string]$Output = 'TestResults/MapOpeningUi', [ValidateRange(1, 4)][int]$Parallelism = 2, [string]$Executable)
+param([string]$Output = 'TestResults/MapOpeningUi', [ValidateRange(1, 4)][int]$Parallelism = 2, [string]$Executable, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $root = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root -Force | Out-Null
 if (!$Executable) {
-    dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-    if ($LASTEXITCODE -ne 0) { throw 'Map opening harness build failed.' }
-    $Executable = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
+    $Executable = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Map opening harness build failed.'
 }
 $harness = (Resolve-Path -LiteralPath $Executable).Path
 $definitions = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot '../../definitions/tuning') -Filter '*.xml' | Sort-Object Name)

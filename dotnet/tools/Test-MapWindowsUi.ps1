@@ -1,18 +1,22 @@
-param([string]$Output = 'TestResults/MapWindowsUi')
+param([string]$Output = 'TestResults/MapWindowsUi', [ValidateRange(1, 4)][int]$Parallelism = 2, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'UiHarness.ps1')
 $runRoot = Join-Path ([IO.Path]::GetFullPath($Output)) ('run-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runRoot -Force | Out-Null
-dotnet build (Join-Path $PSScriptRoot 'SpeedLink.UiHarness/SpeedLink.UiHarness.csproj') -c Release --no-restore
-if ($LASTEXITCODE -ne 0) { throw 'Map windows harness build failed.' }
-$harness = Join-Path $PSScriptRoot 'SpeedLink.UiHarness/bin/Release/net10.0-windows/win-x86/SpeedLink.UiHarness.exe'
-$reports = @()
-foreach ($calibration in @('L33XEH000','L35HEH000','L37JEF000','L38KEH000','L38KEG000','L39SED000','L39SEE000','L39SEF000','L3M6EG000','L3M7EF000','L3P4EM000','L3CGEE000','L3ECEA000')) {
+$harness = Build-UiHarness -ToolsRoot $PSScriptRoot -SkipBuild:$SkipBuild -Failure 'Map windows harness build failed.'
+$script:reports = @()
+$calibrations = @('L33XEH000','L35HEH000','L37JEF000','L38KEH000','L38KEG000','L39SED000','L39SEE000','L39SEF000','L3M6EG000','L3M7EF000','L3P4EM000','L3CGEE000','L3ECEA000')
+Invoke-UiBatch -Items $calibrations -Parallelism $Parallelism -TimeoutMilliseconds 120000 -Start {
+    param($calibration)
     $folder = Join-Path $runRoot $calibration
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
     $report = Join-Path $folder 'report.json'
     $stderr = Join-Path $folder 'stderr.log'
     $process = Start-Process -FilePath $harness -ArgumentList @('--map-windows-offline','--calibration',$calibration,'--output',('"' + $folder + '"'),'--report',('"' + $report + '"')) -WindowStyle Hidden -RedirectStandardError $stderr -PassThru
-    if (-not $process.WaitForExit(60000)) { $process.Kill(); throw "Map window UI timed out: $calibration" }
+    @{ Process = $process; Calibration = $calibration; Report = $report; Stderr = $stderr; TimeoutMessage = "Map window UI timed out: $calibration" }
+} -Complete {
+    param($job)
+    $process = $job.Process; $calibration = $job.Calibration; $report = $job.Report; $stderr = $job.Stderr
     if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $report)) {
         Write-Output ("Map window harness exit code: " + $process.ExitCode)
         if (Test-Path -LiteralPath $stderr) { Get-Content -LiteralPath $stderr -Tail 80 | Write-Output }
@@ -54,7 +58,7 @@ foreach ($calibration in @('L33XEH000','L35HEH000','L37JEF000','L38KEH000','L38K
     )) {
         if ($result.workflow.cases -notcontains $required) { throw "Missing workspace tab regression: $calibration; $required" }
     }
-    $reports += $result
+    $script:reports += $result
 }
-@{ passed = $true; hardwareAccessed = $false; reports = $reports } | ConvertTo-Json -Depth 14 | Set-Content -LiteralPath (Join-Path $runRoot 'summary.json') -Encoding utf8
+@{ passed = $true; hardwareAccessed = $false; reports = $script:reports } | ConvertTo-Json -Depth 14 | Set-Content -LiteralPath (Join-Path $runRoot 'summary.json') -Encoding utf8
 Write-Output ('Thirteen map window workflows passed: ' + $runRoot)
