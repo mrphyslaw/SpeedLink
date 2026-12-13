@@ -12,8 +12,12 @@ concurrency:
   cancel-in-progress: ${{ !inputs.release && github.ref_type != 'tag' }}
 permissions:
   contents: read
+# Parallel GitHub-hosted Windows jobs. Each runner has its own desktop, so UI
+# processes cannot steal activation from another job. Menu, editor, logger,
+# workbench, reliability, definition-import, and layout checks stay serial
+# inside windows-ui because they need the active window or the clipboard.
 jobs:
-  windows:
+  windows-unit:
     runs-on: windows-latest
     timeout-minutes: 90
     env:
@@ -35,21 +39,6 @@ jobs:
       - run: dotnet test SpeedLink.slnx -c Release --no-restore --logger "trx;LogFileName=CSharp.trx" --results-directory TestResults
       - run: ./tools/Verify-Regression.ps1 -Results TestResults/CSharp.trx
       - run: ./tools/Verify-RomSaveIntegrity.ps1 -Results TestResults/CSharp.trx -Report TestResults/RomSaveIntegrity.json
-      - run: ./tools/Test-SupportUi.ps1 -Output TestResults/SupportUi
-      - run: ./tools/Test-ReadProgressUi.ps1 -Output TestResults/ReadProgressUi
-      - run: ./tools/Test-MenuUi.ps1 -Output TestResults/MenuUi
-      - run: ./tools/Test-NavigationUi.ps1 -Output TestResults/NavigationUi
-      - run: ./tools/Test-MapWindowsUi.ps1 -Output TestResults/MapWindowsUi
-      - run: ./tools/Test-MapOpeningUi.ps1 -Output TestResults/MapOpeningUi
-      - run: ./tools/Test-LayoutUi.ps1 -Output TestResults/LayoutUi
-      - run: ./tools/Test-AxisUi.ps1 -Output TestResults/AxisUi
-      - run: ./tools/Test-LoggerUi.ps1 -Output TestResults/LoggerUi
-      - run: ./tools/Test-LoggerRendering.ps1 -Output TestResults/LoggerRendering
-      - run: ./tools/Test-ReplayUi.ps1 -Output TestResults/ReplayUi
-      - run: ./tools/Test-EditorUi.ps1 -Output TestResults/EditorUi
-      - run: ./tools/Test-WorkbenchUi.ps1 -Output TestResults/WorkbenchUi
-      - run: ./tools/Test-DefinitionImportUi.ps1 -Output TestResults/DefinitionImportUi
-      - run: ./tools/Test-ReliabilityUi.ps1 -Output TestResults/ReliabilityUi
       - run: ./tools/Test-BenchDiagnostics.ps1 -Output TestResults/BenchDiagnostics
       - name: Check developer ECU peer parser
         run: |
@@ -124,10 +113,111 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: checks-${{ github.run_id }}-${{ github.run_attempt }}
+          name: checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
           path: |
             dotnet/TestResults/**/*.trx
             dotnet/TestResults/**/*.json
             dotnet/TestResults/**/*.png
           if-no-files-found: warn
           retention-days: 14
+
+  windows-maps:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: dotnet/global.json
+      - run: dotnet restore SpeedLink.slnx --locked-mode
+      - name: Build UI harness
+        run: |
+          dotnet build tools/SpeedLink.UiHarness/SpeedLink.UiHarness.csproj -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw 'UI harness build failed.' }
+      - run: ./tools/Test-AxisUi.ps1 -Output TestResults/AxisUi
+      - run: ./tools/Test-MapOpeningUi.ps1 -Output TestResults/MapOpeningUi
+      - name: Retain synthetic test reports and screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          path: |
+            dotnet/TestResults/**/*.trx
+            dotnet/TestResults/**/*.json
+            dotnet/TestResults/**/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows-ui:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: dotnet/global.json
+      - run: dotnet restore SpeedLink.slnx --locked-mode
+      - name: Build UI harness
+        run: |
+          dotnet build tools/SpeedLink.UiHarness/SpeedLink.UiHarness.csproj -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw 'UI harness build failed.' }
+      - run: ./tools/Test-SupportUi.ps1 -Output TestResults/SupportUi
+      - run: ./tools/Test-ReadProgressUi.ps1 -Output TestResults/ReadProgressUi
+      - run: ./tools/Test-MenuUi.ps1 -Output TestResults/MenuUi
+      - run: ./tools/Test-NavigationUi.ps1 -Output TestResults/NavigationUi
+      - run: ./tools/Test-MapWindowsUi.ps1 -Output TestResults/MapWindowsUi
+      - run: ./tools/Test-LayoutUi.ps1 -Output TestResults/LayoutUi
+      - run: ./tools/Test-LoggerUi.ps1 -Output TestResults/LoggerUi
+      - run: ./tools/Test-LoggerRendering.ps1 -Output TestResults/LoggerRendering
+      - run: ./tools/Test-ReplayUi.ps1 -Output TestResults/ReplayUi
+      - run: ./tools/Test-EditorUi.ps1 -Output TestResults/EditorUi
+      - run: ./tools/Test-WorkbenchUi.ps1 -Output TestResults/WorkbenchUi
+      - run: ./tools/Test-DefinitionImportUi.ps1 -Output TestResults/DefinitionImportUi
+      - run: ./tools/Test-ReliabilityUi.ps1 -Output TestResults/ReliabilityUi
+      - name: Retain synthetic test reports and screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          path: |
+            dotnet/TestResults/**/*.trx
+            dotnet/TestResults/**/*.json
+            dotnet/TestResults/**/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    if: ${{ always() && !cancelled() }}
+    needs:
+      - windows-unit
+      - windows-maps
+      - windows-ui
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every Windows job
+        run: |
+          echo "windows-unit=${{ needs.windows-unit.result }}"
+          echo "windows-maps=${{ needs.windows-maps.result }}"
+          echo "windows-ui=${{ needs.windows-ui.result }}"
+          test "${{ needs.windows-unit.result }}" = success
+          test "${{ needs.windows-maps.result }}" = success
+          test "${{ needs.windows-ui.result }}" = success
