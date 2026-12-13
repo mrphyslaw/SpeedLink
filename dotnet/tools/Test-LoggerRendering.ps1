@@ -11,5 +11,5 @@ $process = Start-Process -FilePath $executable -ArgumentList $arguments -WindowS
 if (!$process.WaitForExit(60000)) { $process.Kill(); throw 'Offline logger rendering timed out.' }
 if ($process.ExitCode -ne 0) { if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw }; throw 'Offline logger rendering failed.' }
 $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
-if (!$result.passed -or $result.hardwareAccessed -or !$result.stableChartViews -or !$result.unchangedBindingsQuiet -or !$result.gapsAndFlatValuesVerified -or !$result.selectionChangesBounded -or $result.charts -ne 6 -or $result.channels -ne 33) { throw 'Unexpected logger rendering result.' }
+if (!$result.passed -or $result.hardwareAccessed -or !$result.stableChartViews -or !$result.unchangedBindingsQuiet -or !$result.gapsAndFlatValuesVerified -or !$result.selectionChangesBounded -or $result.charts -ne 6 -or $result.channels -ne 35) { throw 'Unexpected logger rendering result.' }
 Write-Output "Offline logger rendering passed: $report"
