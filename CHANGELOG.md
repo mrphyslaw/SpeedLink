@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0-alpha.24
+
+- Bundle .NET 10.0.16 and pin SDK 10.0.405. Refresh dependency locks with that coupled SDK and runtime.
+
 ## 0.8.0-alpha.23
 
 - Calculate injector duty from the open calibration. The percent is pulse width divided by the crank time, at the current RPM, from Injection Start Phase Maximum to Injection Capacity End Phase Minimum.
