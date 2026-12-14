@@ -1,5 +1,15 @@
 # C# validation
 
+## .NET runtime 10.0.16 — 0.8.0-alpha.24
+
+- SDK 10.0.405 and bundled runtime 10.0.16 are pinned together. Dependency locks
+  are refreshed with that SDK; locked restore stays enabled.
+- The standalone startup report must show the pinned runtime in a 32-bit process.
+  About also displays the actual running runtime.
+- This is a self-contained runtime rebuild. Installing a system runtime does not
+  patch an older SpeedLink EXE. Keep the existing data folder when replacing it.
+- No new physical adapter or ECU result is claimed.
+
 ## Tuning help — 0.8.0-alpha.3
 
 - The ten synthetic editor workflows check that Map info retains the selected
