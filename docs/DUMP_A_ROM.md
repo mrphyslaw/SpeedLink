@@ -43,9 +43,9 @@ Open **ECU → Read backup**. Select the adapter in the shared top-bar dropdown.
 | --- | --- |
 | vLinker FS | **Vgate vLinker FS**, its COM port, and initial baud **115200** |
 | OBDLink EX | **OBDLink EX (experimental)**, its COM port, and initial baud **115200** |
-| Openport 2.0 | **Tactrix Openport 2.0** and the installed Openport driver; no COM port or baud is needed |
-| Mongoose-Plus ISO/CAN3 | **Mongoose-Plus ISO/CAN3 (experimental)** and its registered 04.04 driver; no COM port or baud is needed |
-| Installed J2534 device | **J2534** and the device from the installed PassThru list; no COM port or baud is needed |
+| Openport 2.0 | **J2534** and the installed Openport interface; no COM port or baud is needed |
+| Mongoose-Plus ISO/CAN3 | **J2534** and the registered Mongoose-Plus ISO/CAN3 interface; no COM port or baud is needed |
+| Other installed J2534 device | **J2534** and that device; no COM port or baud is needed |
 
 Select **Connect** in the shared top bar. Note the calibration ID and SpeedLink version.
 If identification fails, stop here and use the support form's **Need help**

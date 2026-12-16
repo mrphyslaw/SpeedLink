@@ -2,7 +2,7 @@
 
 Open **ECU → Diagnostics**, or use **Ctrl+8** (assignable under
 **Tools → Keyboard shortcuts**). The shared adapter dropdown at the top contains
-the COM port/baud, a registered Tactrix or Mongoose driver, or an installed J2534 PassThru device, and **Refresh devices**. Choose
+the COM port/baud or an installed J2534 PassThru device, including Openport and Mongoose, and **Refresh devices**. Choose
 **Connect & read codes** to connect, identify and scan without leaving Diagnostics.
 **Connect / Disconnect** stays available in the top bar in every section.
 No ROM file or backup is required for standard OBD diagnostics.

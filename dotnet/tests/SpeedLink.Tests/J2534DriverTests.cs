@@ -57,8 +57,9 @@ public class J2534DriverTests
             return path;
         });
 
-        Assert.Equal(["Openport 2.0 · Tactrix", "CarDAQ-Plus · Drew Technologies"], found.Select(item => item.Name).ToArray());
-        Assert.All(found, item => Assert.Equal(J2534AdapterKind.Installed, item.Kind));
+        Assert.Equal(["Openport 2.0", "CarDAQ-Plus · Drew Technologies"], found.Select(item => item.Name).ToArray());
+        Assert.Equal(J2534AdapterKind.Tactrix, found[0].Kind);
+        Assert.Equal(J2534AdapterKind.Installed, found[1].Kind);
         Assert.Equal(@"C:\Vendor\op20pt32.dll", found[0].LibraryPath);
         Assert.Equal(@"C:\Vendor\cardaq32.dll", found[1].LibraryPath);
         Assert.DoesNotContain(found, item => item.Name.Contains("64-bit", StringComparison.Ordinal));
@@ -74,7 +75,7 @@ public class J2534DriverTests
     }
 
     [Fact]
-    public void named_adapter_filters_stay_separate_from_the_installed_list()
+    public void openport_and_mongoose_are_chosen_from_the_installed_j2534_list()
     {
         var registrations = new[]
         {
@@ -84,9 +85,18 @@ public class J2534DriverTests
         };
         string? Identity(PassThruRegistration entry) => entry.FunctionLibrary;
 
-        Assert.Equal("Openport 2.0", Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.Tactrix, registrations, Identity)).Name);
-        Assert.Equal("Mongoose-Plus ISO/CAN3", Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.MongoosePlusIsoCan3, registrations, Identity)).Name);
-        Assert.Equal(3, J2534Drivers.DiscoverFrom(J2534AdapterKind.Installed, registrations, Identity).Count);
+        var installed = J2534Drivers.DiscoverFrom(J2534AdapterKind.Installed, registrations, Identity);
+        var openport = Assert.Single(installed, item => item.LibraryPath.EndsWith("op20pt32.dll", StringComparison.OrdinalIgnoreCase));
+        var mongoose = Assert.Single(installed, item => item.LibraryPath.EndsWith("mongoose.dll", StringComparison.OrdinalIgnoreCase));
+        var other = Assert.Single(installed, item => item.LibraryPath.EndsWith("cardaq32.dll", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(J2534AdapterKind.Tactrix, openport.Kind);
+        Assert.False(openport.Experimental);
+        Assert.Equal(J2534AdapterKind.MongoosePlusIsoCan3, mongoose.Kind);
+        Assert.True(mongoose.Experimental);
+        Assert.Equal("Mongoose-Plus ISO/CAN3 (experimental)", mongoose.AdapterName);
+        Assert.Equal(J2534AdapterKind.Installed, other.Kind);
+        Assert.Equal(J2534AdapterKind.Tactrix, Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.Tactrix, registrations, Identity)).Kind);
+        Assert.Equal(J2534AdapterKind.MongoosePlusIsoCan3, Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.MongoosePlusIsoCan3, registrations, Identity)).Kind);
     }
 
     [Fact]

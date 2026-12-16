@@ -28,16 +28,15 @@ public static class J2534Drivers
     public const string NoneInstalledMessage =
         "No J2534 PassThru devices are installed. Install the manufacturer's driver and refresh devices. The other adapters remain available.";
 
-    /// <summary>Registered 04.04 entries for the selected adapter. Installed lists every PassThru interface a win-x86 process can load. No arbitrary DLL browsing.</summary>
+    /// <summary>
+    /// Registered 04.04 PassThru interfaces a win-x86 process can load.
+    /// Installed returns every interface. Openport and Mongoose-Plus ISO/CAN3 are classified inside that list. No arbitrary DLL browsing.
+    /// </summary>
     public static IReadOnlyList<J2534Driver> Discover(J2534AdapterKind kind = J2534AdapterKind.Tactrix)
     {
         if (!OperatingSystem.IsWindows())
             return [];
-        var views = kind == J2534AdapterKind.Installed
-            ? new[] { PassThruRegistryView.Registry32, PassThruRegistryView.Registry64 }
-            : new[] { PassThruRegistryView.Registry32 };
-        Func<PassThruRegistration, string?> resolve = kind == J2534AdapterKind.Installed ? ResolveForWinX86 : ResolveRegistered;
-        return DiscoverFrom(kind, ReadRegistrations(views), resolve);
+        return DiscoverFrom(kind, ReadRegistrations([PassThruRegistryView.Registry32, PassThruRegistryView.Registry64]), ResolveForWinX86);
     }
 
     /// <summary>
@@ -54,13 +53,16 @@ public static class J2534Drivers
         {
             string name = string.IsNullOrWhiteSpace(entry.Name) ? entry.KeyName : entry.Name.Trim();
             string vendor = entry.Vendor?.Trim() ?? "";
-            if (!AcceptsRegistration(kind, name, vendor, entry.Iso15765))
+            if (string.IsNullOrWhiteSpace(name))
+                continue;
+            var classified = Classify(name, vendor, entry.Iso15765);
+            if (kind != J2534AdapterKind.Installed && classified != kind)
                 continue;
             string? path = resolveLoadableLibrary(entry);
             if (string.IsNullOrWhiteSpace(path) || result.Any(item => item.LibraryPath.Equals(path, StringComparison.OrdinalIgnoreCase)))
                 continue;
-            string display = kind == J2534AdapterKind.Installed ? DeviceLabel(name, vendor) : name;
-            result.Add(new(display, path, kind));
+            string display = classified == J2534AdapterKind.Installed ? DeviceLabel(name, vendor) : name;
+            result.Add(new(display, path, classified));
         }
         return result;
     }
@@ -76,6 +78,15 @@ public static class J2534Drivers
         string normalized = string.Concat(name.Replace("+", "Plus", StringComparison.Ordinal).Where(char.IsLetterOrDigit)).ToUpperInvariant();
         return normalized.Contains("MONGOOSEPLUS", StringComparison.Ordinal) &&
             (normalized.Contains("ISOCAN3", StringComparison.Ordinal) || normalized.Contains("ISO3", StringComparison.Ordinal));
+    }
+
+    private static J2534AdapterKind Classify(string name, string vendor, bool iso15765)
+    {
+        if (AcceptsRegistration(J2534AdapterKind.Tactrix, name, vendor, iso15765))
+            return J2534AdapterKind.Tactrix;
+        if (AcceptsRegistration(J2534AdapterKind.MongoosePlusIsoCan3, name, vendor, iso15765))
+            return J2534AdapterKind.MongoosePlusIsoCan3;
+        return J2534AdapterKind.Installed;
     }
 
     /// <summary>Library path an x86 process would load for this registration, or null when the DLL is missing or not 32-bit.</summary>
@@ -147,13 +158,6 @@ public static class J2534Drivers
     [SupportedOSPlatform("windows")]
     private static RegistryView ToRegistryView(PassThruRegistryView view) =>
         view == PassThruRegistryView.Registry32 ? RegistryView.Registry32 : RegistryView.Registry64;
-
-    private static string? ResolveRegistered(PassThruRegistration registration)
-    {
-        if (!TryCandidateLibraryPath(registration.FunctionLibrary, PassThruRegistryView.Registry32, out string path))
-            return null;
-        return File.Exists(path) ? path : null;
-    }
 
     private static string DeviceLabel(string name, string vendor) =>
         string.IsNullOrWhiteSpace(vendor) || name.Contains(vendor, StringComparison.OrdinalIgnoreCase) ? name : $"{name} · {vendor}";
