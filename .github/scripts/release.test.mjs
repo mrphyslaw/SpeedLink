@@ -7,29 +7,29 @@ import { createHash } from 'node:crypto';
 import { selectReleaseTag, verifyPackage, publishRelease } from './release.mjs';
 const sha = 'a'.repeat(40), tag = 'v0.6.0-alpha.3';
 
-const props = (version, runtime = '10.0.15') =>
+const props = (version, runtime = '10.0.16') =>
   `<Project><PropertyGroup><Version>${version}</Version><RuntimeFrameworkVersion>${runtime}</RuntimeFrameworkVersion></PropertyGroup></Project>`;
 
 test('a version bump on main selects the version of the merged commit', () => {
-  assert.equal(selectReleaseTag({ currentProperties: props('0.8.0-alpha.23'), previousProperties: props('0.8.0-alpha.22') }), 'v0.8.0-alpha.23');
+  assert.equal(selectReleaseTag({ currentProperties: props('0.8.0-alpha.24'), previousProperties: props('0.8.0-alpha.23') }), 'v0.8.0-alpha.24');
 });
 
 test('an unchanged version skips publication even when other build properties change', () => {
-  const previousProperties = props('0.8.0-alpha.22');
-  for (const currentProperties of [previousProperties, props('0.8.0-alpha.22', '10.0.16')]) {
+  const previousProperties = props('0.8.0-alpha.23');
+  for (const currentProperties of [previousProperties, props('0.8.0-alpha.23', '10.0.17')]) {
     assert.equal(selectReleaseTag({ currentProperties, previousProperties }), '');
   }
 });
 
 test('manual and tag runs require the exact version from their selected commit', () => {
-  const currentProperties = props('0.8.0-alpha.22');
-  assert.equal(selectReleaseTag({ currentProperties, requestedTag: 'v0.8.0-alpha.22' }), 'v0.8.0-alpha.22');
-  assert.throws(() => selectReleaseTag({ currentProperties, requestedTag: 'v0.8.0-alpha.23' }), /tag does not match/);
+  const currentProperties = props('0.8.0-alpha.23');
+  assert.equal(selectReleaseTag({ currentProperties, requestedTag: 'v0.8.0-alpha.23' }), 'v0.8.0-alpha.23');
+  assert.throws(() => selectReleaseTag({ currentProperties, requestedTag: 'v0.8.0-alpha.24' }), /tag does not match/);
 });
 
 test('malformed or ambiguous version fields fail instead of triggering a release', () => {
-  const previousProperties = props('0.8.0-alpha.22');
-  for (const currentProperties of ['<Project/>', props('wrong'), props('0.8.0-alpha.23') + previousProperties]) {
+  const previousProperties = props('0.8.0-alpha.23');
+  for (const currentProperties of ['<Project/>', props('wrong'), props('0.8.0-alpha.24') + previousProperties]) {
     assert.throws(() => selectReleaseTag({ currentProperties, previousProperties }), /one valid release version/);
   }
 });
