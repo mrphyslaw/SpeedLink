@@ -68,8 +68,8 @@ Use **Help → Editor guide** for the complete included guide, or see the
    applications so they release the adapter.
 2. Connect the adapter to the PC and vehicle. Turn the ignition on with the
    engine stopped, then open **ECU → Read backup**.
-3. Select **Vgate vLinker FS** and its COM port, or **Tactrix Openport 2.0**
-   and its installed J2534 driver. See the adapter notes below.
+3. Select **Vgate vLinker FS** and its COM port, or the installed Openport
+   device in the same adapter list. See the adapter notes below.
 4. Choose **Connect** in the top bar. Known ROMs select their read protocol automatically.
    The Mazda CX-7 L37JEF000 uses the Gen 1 read protocol.
    For an unknown Gen 2 calibration, select **Gen 2 read protocol (experimental)**
@@ -145,22 +145,22 @@ local paths; review reports before sharing them.
 
 ## Adapter notes
 
-- **vLinker FS:** use initial baud **115200**. The adapter temporarily uses
-  2,000,000 baud during reads and normally returns to 115200 on disconnect.
-  After a transport error, click **Connect** in the shared top bar again. SpeedLink
-  automatically checks whether the adapter stayed at its transfer rate. If the
-  adapter still does not answer, check USB, OBD power and the selected COM port.
+- **vLinker FS:** select its COM port. SpeedLink connects at **115200** baud, the
+  rate used in testing. The adapter temporarily uses 2,000,000 baud during reads
+  and normally returns to 115200 on disconnect. After a transport error, click
+  **Connect** in the shared top bar again. SpeedLink checks whether the adapter
+  stayed at its transfer rate. If the adapter still does not answer, check USB,
+  OBD power and the selected COM port.
   The app uses the installed FTDI driver with 1 ms latency and restores the prior
   latency setting when closing the connection.
-- **Tactrix:** select the installed J2534 driver. No COM port or baud selection
-  is needed. Registered Openport-compatible entries remain available.
 - **OBDLink EX (experimental):** select its COM port and start at **115200**.
   SpeedLink uses the installed FTDI driver and a temporary 2 Mbps serial link.
   See the [adapter guide](ADAPTERS.md) for setup and hardware validation status.
-- **Mongoose-Plus ISO/CAN3 (experimental):** choose its experimental adapter
-  option and registered 32-bit 04.04 driver. A user reported a successful dump.
-  Logging and Gen 1 flashing and recovery are also available for experimental
-  testing. See the [adapter guide](ADAPTERS.md) for qualification status.
+- **J2534 devices:** each installed PassThru interface is its own choice in the
+  same adapter list. Openport 2.0 and Mongoose-Plus ISO/CAN3 (experimental)
+  appear there when their drivers are registered. SpeedLink loads the selected
+  vendor DLL from its registered path. No J2534 driver is included. If none are
+  installed, the list says so. vLinker FS and OBDLink EX remain available.
 
 ## Find help and definition updates
 

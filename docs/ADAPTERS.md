@@ -12,9 +12,10 @@ recovery is untested. L3CGEE000 physical qualification is pending.
 | Adapter | SpeedLink status |
 | --- | --- |
 | Vgate vLinker FS USB | Reader and logger available. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing bench-tested. Recovery available with offline coverage and physical recovery pending. |
-| Tactrix Openport 2.0 | Reader and logger available through its installed J2534 driver. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing and controlled recovery bench-tested. |
+| Tactrix Openport 2.0 | Reader and logger available through its installed J2534 interface. Select it under **J2534**. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing and controlled recovery bench-tested. |
 | OBDLink EX USB | Experimental engine diagnostics, verified backups, logging, and Gen 1 and Gen 2 flashing and recovery. Offline validation only. |
-| Mongoose-Plus ISO/CAN3 | Experimental reader/logger, engine diagnostics and Gen 1 flashing/recovery. A user reported a successful dump. Physical diagnostics and programming are pending qualification. |
+| Mongoose-Plus ISO/CAN3 | Experimental reader/logger, engine diagnostics and Gen 1 flashing/recovery. Select it under **J2534**. A user reported a successful dump. Physical diagnostics and programming are pending qualification. |
+| J2534 PassThru | Installed PassThru interfaces, including Openport and Mongoose-Plus ISO/CAN3 when their drivers are registered. SpeedLink does not include a driver. Diagnostics, logging, backups, and ECU programming use the same J2534 commands. |
 
 ## OBDLink EX USB
 
@@ -41,14 +42,14 @@ before attempting a write.
 
 ## Mongoose-Plus ISO/CAN3
 
-The experimental option uses the J2534 reader/logger transport. Gen 1
+**Mongoose-Plus ISO/CAN3 (experimental)** uses the J2534 reader/logger transport. Gen 1
 flashing and recovery use the dedicated J2534 programming path.
 
 1. Install the manufacturer's Mongoose-Plus ISO/CAN3 Windows driver, including
    its 32-bit J2534-1 04.04 component. Close other diagnostic applications.
-2. In the shared adapter dropdown, select **Mongoose-Plus ISO/CAN3 (experimental)**, then
-   **Refresh devices** and choose the registered Mongoose driver. No COM port
-   or serial baud selection is needed.
+2. In the shared adapter list, choose the registered Mongoose-Plus ISO/CAN3
+   device. Choose **Refresh devices** if it is missing. No COM port or serial
+   baud selection is needed.
 3. With ignition on and the engine stopped, select **Connect** in the shared top bar.
    Record the displayed adapter, firmware, driver/API versions and calibration.
 4. If identification succeeds, follow the [ROM-dump workflow](DUMP_A_ROM.md)
@@ -61,9 +62,8 @@ flashing and recovery use the dedicated J2534 programming path.
    top bar. Select the registered experimental Mongoose entry and follow the
    [flashing guide](FLASHING.md).
 
-The picker accepts registered Mongoose-Plus ISO/CAN3 / ISO3 entries that advertise
-ISO15765. This adapter has its own list; Openport/Tactrix entries remain on their
-existing path. Connection records retain the actual driver name, experimental
+The J2534 list accepts registered Mongoose-Plus ISO/CAN3 / ISO3 entries that advertise
+ISO15765, and Openport entries registered by name or vendor. Connection records retain the actual driver name, experimental
 status, firmware, DLL version and API version. SpeedLink loads registered
 manufacturer libraries, never a DLL supplied with a ROM file.
 
@@ -110,6 +110,29 @@ registration.
 
 Manufacturer references: [driver downloads](https://opusivs-au.com/support/downloads/)
 and [J2534 driver discovery](https://opusivs-au.com/support/oem-customer-support/how-to-program-with-opus-ivss-passthru-sae-j2534-dll/discovery-of-the-dll/).
+
+## J2534 PassThru
+
+Choose **J2534** to use a PassThru interface whose manufacturer driver is already
+installed. SpeedLink does not include a J2534 driver, DLL, or installer, and it
+does not copy a vendor DLL.
+
+1. Install the manufacturer's Windows driver and close other diagnostic applications.
+2. Open the shared adapter list. Each installed PassThru device is its own choice,
+   beside vLinker FS and OBDLink EX.
+3. Choose **Refresh devices** after installing a driver. SpeedLink reads `PassThruSupport.04.04` in the
+   32-bit and 64-bit registry views and lists the interfaces a 32-bit SpeedLink
+   process can load.
+4. Select the device. SpeedLink loads that vendor's DLL from the `FunctionLibrary`
+   path the vendor registered. There is no second device dropdown.
+5. If nothing is listed, no compatible J2534 interface is installed. The message
+   says so. vLinker FS and OBDLink EX stay available. Install a driver and refresh.
+
+Openport 2.0 and Mongoose-Plus ISO/CAN3 do not have separate adapter entries.
+Choose them from this installed list. Any selected interface uses the same
+J2534 commands for diagnostics, logging, backups, and ECU programming.
+vLinker FS and experimental OBDLink EX stay on their serial paths. Mongoose
+remains experimental.
 
 ## Reporting a problem
 

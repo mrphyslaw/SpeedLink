@@ -21,10 +21,9 @@ you switch sections; the shared status strip and Stop action remain visible.
 Download **SpeedLink.exe** from [Releases](https://github.com/mrphyslaw/SpeedLink/releases)
 and keep it in a writable folder. Install your adapter manufacturer's driver,
 select the adapter in SpeedLink, and select its COM port for vLinker FS or
-experimental OBDLink EX. For
-Tactrix, choose its installed J2534 driver.
-Mongoose-Plus ISO/CAN3 uses the experimental adapter option and its registered
-J2534 driver. Hardware validation is pending; follow the [testing guide](ADAPTERS.md).
+experimental OBDLink EX. For Openport or Mongoose-Plus ISO/CAN3, choose
+**J2534** and that installed interface. Mongoose hardware validation is pending.
+See the [testing guide](ADAPTERS.md).
 
 Have a full backup of the ROM currently installed in the ECU ready. If you need
 to make one, use **Read & verify backup** with the engine stopped, then choose

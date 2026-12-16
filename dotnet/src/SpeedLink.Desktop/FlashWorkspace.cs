@@ -218,13 +218,15 @@ internal sealed partial class FlashWorkspace : UserControl
         probeStatus.Text = "Select an adapter to check for the Gen 1 recovery bootloader.";
     }
 
+    private static bool CanProgram(object? item) => item is SerialAdapterPort or J2534Driver;
+
     private void RefreshAdapters()
     {
         object? previous = driver.SelectedItem;
         driver.ItemsSource = offlineFactory is null
-            ? J2534Drivers.Discover().Where(d => d.Kind == J2534AdapterKind.Tactrix).Cast<object>()
-                .Concat(J2534Drivers.Discover(J2534AdapterKind.MongoosePlusIsoCan3)
-                    .Select(d => d with { Name = d.Name + " · experimental" }))
+            ? J2534Drivers.Discover(J2534AdapterKind.Installed)
+                .Select(d => d.Experimental ? d with { Name = d.Name + " · experimental" } : d)
+                .Cast<object>()
                 .Concat(SerialAdapterPort.Available()).ToArray()
             : [new SerialAdapterPort("COM99"), new J2534Driver("Synthetic Mongoose-Plus ISO/CAN3", "unused.dll", J2534AdapterKind.MongoosePlusIsoCan3)];
         driver.SelectedItem = previous;
@@ -301,7 +303,7 @@ internal sealed partial class FlashWorkspace : UserControl
     private void Refresh()
     {
         bool idle = !IsWorking;
-        bool adapterReady = idle && !connectionUnavailable && driver.SelectedItem is J2534Driver or SerialAdapterPort;
+        bool adapterReady = idle && !connectionUnavailable && CanProgram(driver.SelectedItem);
         foreach (var control in inputs) control.IsEnabled = idle;
         load.IsEnabled = IsRecovery ? idle && selectedJournal is not null : adapterReady && image.Text.Length > 0;
         checkEcu.IsEnabled = IsRecovery && adapterReady;

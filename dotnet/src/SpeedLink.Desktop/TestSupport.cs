@@ -35,7 +35,7 @@ public partial class MainWindow
 {
     internal async Task<Dictionary<string, object?>> ExerciseLoggerHardware(string port, string rom, string screenshot, bool tactrix, bool realEcu = false, int performanceSeconds = 0, int soakSeconds = 0)
     {
-        Show(); UpdateLayout(); AdapterBox.SelectedIndex = tactrix ? 1 : 0; PortBox.Text = port; BaudBox.SelectedItem = 115200;
+        Show(); UpdateLayout(); SelectHardwareAdapter(tactrix); PortBox.Text = port; BaudBox.SelectedItem = 115200;
         await ClickAndWait(ConnectButton);
         if (transport is null || identity is null) throw new InvalidOperationException("Bench UI identification failed: " + StatusText.Text);
         var serial = connection; var passThru = (transport is DiagnosticTransport captured ? captured.Inner : transport) as SpeedLink.J2534.J2534ReadTransport;
@@ -297,6 +297,18 @@ public partial class MainWindow
         };
         Close(); return report;
     }
+    private void SelectHardwareAdapter(bool tactrix)
+    {
+        if (!tactrix)
+        {
+            AdapterBox.SelectedIndex = 0;
+            return;
+        }
+        var openport = AdapterBox.Items.OfType<SpeedLink.J2534.J2534Driver>().FirstOrDefault(d => d.Kind == SpeedLink.J2534.J2534AdapterKind.Tactrix);
+        if (openport is null)
+            throw new InvalidOperationException("No installed Openport J2534 interface is registered.");
+        AdapterBox.SelectedItem = openport;
+    }
     private async Task ClickAndWait(Button button)
     {
         if (!button.IsEnabled)
@@ -308,7 +320,7 @@ public partial class MainWindow
     {
         Show();
         UpdateLayout();
-        AdapterBox.SelectedIndex = tactrix ? 1 : 0;
+        SelectHardwareAdapter(tactrix);
         PortBox.Text = port;
         BaudBox.SelectedItem = initialBaud;
         await ClickAndWait(ConnectButton);
