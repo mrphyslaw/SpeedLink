@@ -38,8 +38,9 @@ entries. Discovery reads `PassThruSupport.04.04` in the 32-bit and 64-bit
 registry views and keeps the DLLs a win-x86 process can load. The selected
 vendor DLL is loaded from its registered path. No J2534 driver, DLL, or
 installer is included. If none are installed, the picker says so. vLinker FS
-and OBDLink EX remain on their serial paths. Programming stays available for
-Openport, Mongoose, vLinker FS, and OBDLink EX.
+and OBDLink EX remain on their serial paths. ECU programming uses the same
+J2534 commands for every selected PassThru interface, including Openport and
+Mongoose.
 
 The **Logger** workspace provides 35–40 parameters for each of the eleven Gen 1
 profiles, 24 for L3CGEE000 Gen 2 and 26 for L3ECEA000 Gen 2. It shows measured host sample rates and

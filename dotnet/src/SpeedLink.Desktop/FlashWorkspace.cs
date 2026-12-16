@@ -208,10 +208,7 @@ internal sealed partial class FlashWorkspace : UserControl
         plan = null; recovery = null; summary.Text = ""; ready.IsChecked = false;
         backupText.Text = preferredBackup is null ? "SpeedLink will find the verified original backup." :
             "Selected original backup · " + preferredBackup;
-        status.Text = IsRecovery ? "Choose a saved interrupted run and check ECU state."
-            : driver.SelectedItem is J2534Driver { Kind: J2534AdapterKind.Installed }
-                ? "Installed J2534 devices are for diagnostics, logging, and backups. Programming uses Tactrix, vLinker FS, OBDLink EX, or Mongoose-Plus ISO/CAN3."
-                : "Select the ROM to write and an adapter.";
+        status.Text = IsRecovery ? "Choose a saved interrupted run and check ECU state." : "Select the ROM to write and an adapter.";
         Refresh();
     }
 
@@ -221,20 +218,15 @@ internal sealed partial class FlashWorkspace : UserControl
         probeStatus.Text = "Select an adapter to check for the Gen 1 recovery bootloader.";
     }
 
-    private static bool CanProgram(object? item) => item switch
-    {
-        SerialAdapterPort => true,
-        J2534Driver { Kind: J2534AdapterKind.Tactrix or J2534AdapterKind.MongoosePlusIsoCan3 } => true,
-        _ => false
-    };
+    private static bool CanProgram(object? item) => item is SerialAdapterPort or J2534Driver;
 
     private void RefreshAdapters()
     {
         object? previous = driver.SelectedItem;
         driver.ItemsSource = offlineFactory is null
-            ? J2534Drivers.Discover().Where(d => d.Kind == J2534AdapterKind.Tactrix).Cast<object>()
-                .Concat(J2534Drivers.Discover(J2534AdapterKind.MongoosePlusIsoCan3)
-                    .Select(d => d with { Name = d.Name + " · experimental" }))
+            ? J2534Drivers.Discover(J2534AdapterKind.Installed)
+                .Select(d => d.Experimental ? d with { Name = d.Name + " · experimental" } : d)
+                .Cast<object>()
                 .Concat(SerialAdapterPort.Available()).ToArray()
             : [new SerialAdapterPort("COM99"), new J2534Driver("Synthetic Mongoose-Plus ISO/CAN3", "unused.dll", J2534AdapterKind.MongoosePlusIsoCan3)];
         driver.SelectedItem = previous;

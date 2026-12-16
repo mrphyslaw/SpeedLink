@@ -15,7 +15,7 @@ recovery is untested. L3CGEE000 physical qualification is pending.
 | Tactrix Openport 2.0 | Reader and logger available through its installed J2534 interface. Select it under **J2534**. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing and controlled recovery bench-tested. |
 | OBDLink EX USB | Experimental engine diagnostics, verified backups, logging, and Gen 1 and Gen 2 flashing and recovery. Offline validation only. |
 | Mongoose-Plus ISO/CAN3 | Experimental reader/logger, engine diagnostics and Gen 1 flashing/recovery. Select it under **J2534**. A user reported a successful dump. Physical diagnostics and programming are pending qualification. |
-| J2534 PassThru | Installed PassThru interfaces, including Openport and Mongoose-Plus ISO/CAN3 when their drivers are registered. SpeedLink does not include a driver. Other interfaces are for diagnostics, logging, and backups. |
+| J2534 PassThru | Installed PassThru interfaces, including Openport and Mongoose-Plus ISO/CAN3 when their drivers are registered. SpeedLink does not include a driver. Diagnostics, logging, backups, and ECU programming use the same J2534 commands. |
 
 ## OBDLink EX USB
 
@@ -128,9 +128,10 @@ does not copy a vendor DLL.
    says so. vLinker FS and OBDLink EX stay available. Install a driver and refresh.
 
 Openport 2.0 and Mongoose-Plus ISO/CAN3 do not have separate adapter entries.
-Choose them from this installed list. Programming stays available for those two
-interfaces, vLinker FS, and experimental OBDLink EX. Another installed interface
-is for diagnostics, logging, and backups.
+Choose them from this installed list. Any selected interface uses the same
+J2534 commands for diagnostics, logging, backups, and ECU programming.
+vLinker FS and experimental OBDLink EX stay on their serial paths. Mongoose
+remains experimental.
 
 ## Reporting a problem
 

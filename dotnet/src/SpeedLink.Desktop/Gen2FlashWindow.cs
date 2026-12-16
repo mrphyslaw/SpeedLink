@@ -45,7 +45,7 @@ internal sealed class Gen2FlashWindow : Window
         var panel = new StackPanel { Margin = new(20) };
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         panel.Children.Add(new TextBlock { Text = "Gen 2 flashing and recovery", FontSize = 25, FontWeight = FontWeights.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Gen 2 · L3ECEA000 / L3CGEE000 · Tactrix, vLinker FS, or experimental OBDLink EX", Foreground = UiTheme.Amber, Margin = new(0, 6, 0, 10), TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "Gen 2 · L3ECEA000 / L3CGEE000 · installed J2534 interface, vLinker FS, or experimental OBDLink EX", Foreground = UiTheme.Amber, Margin = new(0, 6, 0, 10), TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new TextBlock { Text = "Writes all ten application regions while retaining both boot regions. Completion requires two full readbacks matching the intended image.", TextWrapping = TextWrapping.Wrap });
         imageRow=Row(panel, "ROM to write", image); Row(panel, "Original verified backup", backup);
         var findFolder=new Button { Content="Find backup or interrupted run folder…",HorizontalAlignment=HorizontalAlignment.Left };
@@ -68,8 +68,8 @@ internal sealed class Gen2FlashWindow : Window
         interruptedRuns.SelectionChanged+=(_,_)=>Invalidate();
         var adapters = new DockPanel { Margin = new(0, 8, 0, 8) };
         adapters.Children.Add(new TextBlock { Text = "Adapter", Width = 180, VerticalAlignment = VerticalAlignment.Center });
-        var choices=J2534Drivers.Discover().Where(d=>Path.GetFileName(d.LibraryPath).Equals("op20pt32.dll",StringComparison.OrdinalIgnoreCase))
-            .Select(d=>new AdapterChoice(d.Name,()=>BenchFlashTransport.Create(d,gen2LocalTest:true),DriverPath:d.LibraryPath))
+        var choices=J2534Drivers.Discover(J2534AdapterKind.Installed)
+            .Select(d=>new AdapterChoice(d.Experimental ? d.Name + " · experimental" : d.Name,()=>BenchFlashTransport.Create(d,gen2LocalTest:true),DriverPath:d.LibraryPath))
             .Concat(SerialAdapterPort.Available().Select(SerialChoice)).ToArray();
         adapter.ItemsSource = choices;
         adapter.SelectedIndex = adapter.Items.Count > 0 ? 0 : -1;

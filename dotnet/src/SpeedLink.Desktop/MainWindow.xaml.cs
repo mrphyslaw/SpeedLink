@@ -307,7 +307,7 @@ public partial class MainWindow : Window
         var drivers = J2534Drivers.Discover(J2534AdapterKind.Installed);
         DriverBox.ItemsSource = drivers;
         DriverBox.SelectedItem = selectedDriver is null
-            ? drivers.FirstOrDefault(item => Path.GetFileName(item.LibraryPath).Equals("op20pt32.dll", StringComparison.OrdinalIgnoreCase)) ?? drivers.FirstOrDefault()
+            ? drivers.FirstOrDefault()
             : drivers.FirstOrDefault(item => item.LibraryPath.Equals(selectedDriver, StringComparison.OrdinalIgnoreCase));
     }
     private void Adapter_Changed(object sender, SelectionChangedEventArgs e)

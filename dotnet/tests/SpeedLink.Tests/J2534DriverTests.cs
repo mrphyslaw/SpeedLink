@@ -141,11 +141,12 @@ public class J2534DriverTests
     }
 
     [Fact]
-    public void installed_j2534_device_is_not_opened_for_programming()
+    public void any_installed_j2534_interface_uses_the_programming_transport_when_registered()
     {
-        var driver = new J2534Driver("CarDAQ-Plus", @"C:\Vendor\registered.dll", J2534AdapterKind.Installed);
+        var driver = new J2534Driver("CarDAQ-Plus", Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".dll"), J2534AdapterKind.Installed);
         var error = Assert.Throws<TransportException>(() => BenchFlashTransport.Create(driver));
-        Assert.Contains("Tactrix", error.Message, StringComparison.Ordinal);
+        Assert.Contains("no longer registered", error.Message);
+        Assert.DoesNotContain("Tactrix", error.Message, StringComparison.Ordinal);
     }
 
     private static byte[] MinimalPe(ushort machine)
