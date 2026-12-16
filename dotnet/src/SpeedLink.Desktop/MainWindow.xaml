@@ -35,7 +35,7 @@
   <Border Grid.Row="1" x:Name="TopNavigationBar" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource PanelBrush}" Padding="8,5">
    <DockPanel LastChildFill="False">
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-     <ToggleButton x:Name="ConnectionSettingsButton" Style="{DynamicResource ToggleButton}" MinWidth="190" MaxWidth="280" Padding="10,5" Margin="4,0" ToolTip="Select the shared adapter, COM port, baud or J2534 driver." AutomationProperties.Name="Shared adapter connection settings">
+     <ToggleButton x:Name="ConnectionSettingsButton" Style="{DynamicResource ToggleButton}" MinWidth="190" MaxWidth="280" Padding="10,5" Margin="4,0" ToolTip="Select the shared adapter and COM port." AutomationProperties.Name="Shared adapter connection settings">
       <TextBlock x:Name="ConnectionSettingsLabel" Text="Adapter · disconnected ▾" TextTrimming="CharacterEllipsis"/>
      </ToggleButton>
      <Button x:Name="ConnectButton" Content="Connect" Click="Connect_Click" Style="{DynamicResource PrimaryButton}" MinWidth="82" Margin="3,0"/>
@@ -56,7 +56,7 @@
      <ComboBox x:Name="AdapterBox" Margin="0,0,0,10" VerticalContentAlignment="Center" SelectionChanged="Adapter_Changed"/>
      <StackPanel x:Name="SerialPanel">
       <DockPanel Margin="0,0,0,7"><TextBlock Text="COM port" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="PortBox" IsEditable="True" VerticalContentAlignment="Center"/></DockPanel>
-      <DockPanel Margin="0,0,0,7"><TextBlock Text="Baud" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="BaudBox" VerticalContentAlignment="Center"/></DockPanel>
+      <DockPanel x:Name="BaudPanel" Margin="0,0,0,7"><TextBlock Text="Baud" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="BaudBox" VerticalContentAlignment="Center"/></DockPanel>
      </StackPanel>
      <StackPanel x:Name="TactrixPanel" Visibility="Collapsed"><TextBlock x:Name="DriverCaption" Text="J2534 driver" Margin="0,0,0,4"/><ComboBox x:Name="DriverBox" Margin="0,0,0,7" VerticalContentAlignment="Center" Visibility="Collapsed"/></StackPanel>
      <TextBlock x:Name="AdapterNote" Visibility="Collapsed" Text="Mongoose support is experimental. This adapter supports experimental reading, logging and Gen 1 programming. Physical programming qualification is pending." TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" Margin="0,0,0,8"/>

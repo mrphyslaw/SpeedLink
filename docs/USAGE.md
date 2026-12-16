@@ -145,11 +145,12 @@ local paths; review reports before sharing them.
 
 ## Adapter notes
 
-- **vLinker FS:** use initial baud **115200**. The adapter temporarily uses
-  2,000,000 baud during reads and normally returns to 115200 on disconnect.
-  After a transport error, click **Connect** in the shared top bar again. SpeedLink
-  automatically checks whether the adapter stayed at its transfer rate. If the
-  adapter still does not answer, check USB, OBD power and the selected COM port.
+- **vLinker FS:** select its COM port. SpeedLink connects at **115200** baud, the
+  rate used in testing. The adapter temporarily uses 2,000,000 baud during reads
+  and normally returns to 115200 on disconnect. After a transport error, click
+  **Connect** in the shared top bar again. SpeedLink checks whether the adapter
+  stayed at its transfer rate. If the adapter still does not answer, check USB,
+  OBD power and the selected COM port.
   The app uses the installed FTDI driver with 1 ms latency and restores the prior
   latency setting when closing the connection.
 - **OBDLink EX (experimental):** select its COM port and start at **115200**.

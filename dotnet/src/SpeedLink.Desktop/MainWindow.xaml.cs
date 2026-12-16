@@ -153,7 +153,9 @@ public partial class MainWindow : Window
         bool passThruAdapter = UsePassThru;
         var serialModel = SelectedSerialModel;
         var name = PortBox.Text.Trim();
-        int baud = BaudBox.SelectedItem is int selectedBaud ? selectedBaud : 115200;
+        int baud = serialModel == SerialAdapterModel.VLinkerFs
+            ? StnReadTransport.DefaultBaud
+            : BaudBox.SelectedItem is int selectedBaud ? selectedBaud : StnReadTransport.DefaultBaud;
         var driver = SharedDriver;
         if (MissingAdapterSetup() is string setup)
         {
@@ -240,7 +242,8 @@ public partial class MainWindow : Window
             var device = link is DiagnosticTransport traced ? traced.Inner : link;
             if (device is StnReadTransport elm)
             {
-                BaudBox.SelectedItem = elm.Baud;
+                if (SelectedSerialModel == SerialAdapterModel.ObdLinkEx)
+                    BaudBox.SelectedItem = elm.Baud;
                 if (elm.CloseWarning is not null)
                     Log("Adapter baud restore: " + elm.CloseWarning);
             }
@@ -303,6 +306,8 @@ public partial class MainWindow : Window
             return;
         bool passThruAdapter = UsePassThru;
         SerialPanel.Visibility = passThruAdapter ? Visibility.Collapsed : Visibility.Visible;
+        if (BaudPanel is not null)
+            BaudPanel.Visibility = !passThruAdapter && SelectedSerialModel == SerialAdapterModel.ObdLinkEx ? Visibility.Visible : Visibility.Collapsed;
         TactrixPanel.Visibility = Visibility.Collapsed;
         RefreshAdapterNote();
     }
@@ -487,7 +492,8 @@ public partial class MainWindow : Window
         if (AdapterBox.SelectedIndex != 0 || typeof(ReadWorkflow).Assembly.GetType("SpeedLink.Core.Simulator") is not null ||
             AdapterBox.Items[0] is not SerialAdapterChoice { Model: SerialAdapterModel.VLinkerFs } ||
             AdapterBox.Items[1] is not SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } ||
-            AdapterBox.Items.Cast<object>().Any(item => item.ToString() == "J2534") || TactrixPanel.Visibility != Visibility.Collapsed)
+            AdapterBox.Items.Cast<object>().Any(item => item.ToString() == "J2534") || TactrixPanel.Visibility != Visibility.Collapsed ||
+            BaudPanel.Visibility != Visibility.Collapsed)
             throw new InvalidOperationException("Unexpected connection modes.");
         var passThru = AdapterBox.Items.OfType<J2534Driver>().ToArray();
         if (passThru.Any(d => d.Kind == J2534AdapterKind.Tactrix && d.Experimental) ||
@@ -528,7 +534,7 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("J2534 selection left vLinker FS unavailable.");
         AdapterBox.SelectedItem = AdapterBox.Items.OfType<SerialAdapterChoice>().Single(choice => choice.Model == SerialAdapterModel.ObdLinkEx);
         UpdateLayout();
-        if (SerialPanel.Visibility != Visibility.Visible || TactrixPanel.Visibility != Visibility.Collapsed ||
+        if (SerialPanel.Visibility != Visibility.Visible || BaudPanel.Visibility != Visibility.Visible || TactrixPanel.Visibility != Visibility.Collapsed ||
             AdapterNote.Visibility != Visibility.Visible || SelectedSerialModel != SerialAdapterModel.ObdLinkEx || SharedDriver is not null || UsePassThru || ReadButton.IsEnabled)
             throw new InvalidOperationException("Unexpected experimental OBDLink EX selection state.");
         AdapterBox.SelectedIndex = 0;

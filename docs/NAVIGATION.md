@@ -1,9 +1,9 @@
 # Navigation and shared connection
 
 SpeedLink has four sections across the top. The adapter dropdown and
-**Connect / Disconnect** stay available in all four. Choose the COM port and baud
-for vLinker FS or OBDLink EX, or choose an installed J2534 PassThru device
-(including Openport and experimental Mongoose) in the same list. The top bar shows the selected port or driver. SpeedLink
+**Connect / Disconnect** stay available in all four. Choose the COM port for vLinker FS, the COM port and baud for OBDLink EX,
+or an installed J2534 PassThru device (including Openport and experimental
+Mongoose) in the same list. vLinker FS connects at 115200 baud. The top bar shows the selected port or driver. SpeedLink
 remembers the last valid selection and checks that it is available when you
 open the app. Use **Set up adapter** when a selection is missing and **Refresh
 devices** after reconnecting USB or installing a driver.
