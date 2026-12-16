@@ -47,9 +47,9 @@ flashing and recovery use the dedicated J2534 programming path.
 
 1. Install the manufacturer's Mongoose-Plus ISO/CAN3 Windows driver, including
    its 32-bit J2534-1 04.04 component. Close other diagnostic applications.
-2. In the shared adapter dropdown, select **J2534**, then **Refresh devices**
-   and choose the registered Mongoose-Plus ISO/CAN3 interface. No COM port
-   or serial baud selection is needed.
+2. In the shared adapter list, choose the registered Mongoose-Plus ISO/CAN3
+   device. Choose **Refresh devices** if it is missing. No COM port or serial
+   baud selection is needed.
 3. With ignition on and the engine stopped, select **Connect** in the shared top bar.
    Record the displayed adapter, firmware, driver/API versions and calibration.
 4. If identification succeeds, follow the [ROM-dump workflow](DUMP_A_ROM.md)
@@ -118,12 +118,13 @@ installed. SpeedLink does not include a J2534 driver, DLL, or installer, and it
 does not copy a vendor DLL.
 
 1. Install the manufacturer's Windows driver and close other diagnostic applications.
-2. Open the shared connection settings and choose **J2534**.
-3. Choose **Refresh devices**. SpeedLink reads `PassThruSupport.04.04` in the
+2. Open the shared adapter list. Each installed PassThru device is its own choice,
+   beside vLinker FS and OBDLink EX.
+3. Choose **Refresh devices** after installing a driver. SpeedLink reads `PassThruSupport.04.04` in the
    32-bit and 64-bit registry views and lists the interfaces a 32-bit SpeedLink
    process can load.
 4. Select the device. SpeedLink loads that vendor's DLL from the `FunctionLibrary`
-   path the vendor registered.
+   path the vendor registered. There is no second device dropdown.
 5. If nothing is listed, no compatible J2534 interface is installed. The message
    says so. vLinker FS and OBDLink EX stay available. Install a driver and refresh.
 

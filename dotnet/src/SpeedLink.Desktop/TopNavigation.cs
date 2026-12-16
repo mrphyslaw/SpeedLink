@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using SpeedLink.Core;
 using SpeedLink.J2534;
 
 namespace SpeedLink.Desktop;
@@ -55,7 +56,7 @@ public partial class MainWindow
         ((Panel)EditorPane.SaveButton.Parent).Children.Insert(0, info);
         PortBox.AddHandler(TextBoxBase.TextChangedEvent, new RoutedEventHandler((_, _) => SharedAdapterChanged()));
         PortBox.SelectionChanged += (_, _) => SharedAdapterChanged();
-        DriverBox.SelectionChanged += (_, _) => { if (UsePassThru) RefreshAdapterNote(); SharedAdapterChanged(); };
+        DriverBox.SelectionChanged += (_, _) => SharedAdapterChanged();
         AdapterBox.SelectionChanged += (_, _) => SharedAdapterChanged();
     }
     private void SharedAdapterChanged()
@@ -69,10 +70,15 @@ public partial class MainWindow
         if (ConnectionSettingsLabel is null || ConnectionSetupText is null) return;
         bool programming = flashWorkspace?.HardwareInUse == true;
         bool preparing = flashWorkspace?.IsWorking == true;
-        string adapter = AdapterBox.SelectedIndex switch { 0 => "vLinker FS", ObdLinkExIndex => "OBDLink EX", J2534Index => "J2534", _ => "Adapter" };
-        string? endpoint = SharedSerialPort?.Name ?? SharedDriver?.Name;
-        string label = string.IsNullOrWhiteSpace(endpoint) ? adapter :
-            endpoint.StartsWith(adapter, StringComparison.OrdinalIgnoreCase) ? endpoint : $"{adapter} · {endpoint}";
+        string label = AdapterBox.SelectedItem switch
+        {
+            J2534Driver driver => driver.Name,
+            SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } when SharedSerialPort is { } ex => $"OBDLink EX · {ex.Name}",
+            SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } => "OBDLink EX",
+            SerialAdapterChoice when SharedSerialPort is { } port => $"vLinker FS · {port.Name}",
+            SerialAdapterChoice => "vLinker FS",
+            _ => "Adapter"
+        };
         string state = programming ? "Programming" : transport is null ? "Disconnected" : "Connected";
         ConnectionSettingsLabel.Text = $"{label} · {state} ▾";
         ConnectionSettingsButton.ToolTip = $"{label} · {state}" + (identity is null ? "" : $"\n{identity.Calibration}");

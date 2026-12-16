@@ -68,8 +68,8 @@ Use **Help → Editor guide** for the complete included guide, or see the
    applications so they release the adapter.
 2. Connect the adapter to the PC and vehicle. Turn the ignition on with the
    engine stopped, then open **ECU → Read backup**.
-3. Select **Vgate vLinker FS** and its COM port, or **J2534** and the installed
-   Openport interface. See the adapter notes below.
+3. Select **Vgate vLinker FS** and its COM port, or the installed Openport
+   device in the same adapter list. See the adapter notes below.
 4. Choose **Connect** in the top bar. Known ROMs select their read protocol automatically.
    The Mazda CX-7 L37JEF000 uses the Gen 1 read protocol.
    For an unknown Gen 2 calibration, select **Gen 2 read protocol (experimental)**
@@ -155,11 +155,11 @@ local paths; review reports before sharing them.
 - **OBDLink EX (experimental):** select its COM port and start at **115200**.
   SpeedLink uses the installed FTDI driver and a temporary 2 Mbps serial link.
   See the [adapter guide](ADAPTERS.md) for setup and hardware validation status.
-- **J2534:** choose **J2534**, then the installed PassThru device. Openport 2.0
-  and Mongoose-Plus ISO/CAN3 (experimental) are selected here when their drivers
-  are registered. SpeedLink loads the selected vendor DLL from its registered
-  path. No J2534 driver is included. If none are installed, the list says so.
-  vLinker FS and OBDLink EX remain available.
+- **J2534 devices:** each installed PassThru interface is its own choice in the
+  same adapter list. Openport 2.0 and Mongoose-Plus ISO/CAN3 (experimental)
+  appear there when their drivers are registered. SpeedLink loads the selected
+  vendor DLL from its registered path. No J2534 driver is included. If none are
+  installed, the list says so. vLinker FS and OBDLink EX remain available.
 
 ## Find help and definition updates
 

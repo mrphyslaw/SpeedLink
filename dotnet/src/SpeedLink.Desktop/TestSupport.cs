@@ -304,11 +304,10 @@ public partial class MainWindow
             AdapterBox.SelectedIndex = 0;
             return;
         }
-        AdapterBox.SelectedIndex = J2534Index;
-        var openport = DriverBox.Items.OfType<SpeedLink.J2534.J2534Driver>().FirstOrDefault(d => d.Kind == SpeedLink.J2534.J2534AdapterKind.Tactrix);
+        var openport = AdapterBox.Items.OfType<SpeedLink.J2534.J2534Driver>().FirstOrDefault(d => d.Kind == SpeedLink.J2534.J2534AdapterKind.Tactrix);
         if (openport is null)
             throw new InvalidOperationException("No installed Openport J2534 interface is registered.");
-        DriverBox.SelectedItem = openport;
+        AdapterBox.SelectedItem = openport;
     }
     private async Task ClickAndWait(Button button)
     {
