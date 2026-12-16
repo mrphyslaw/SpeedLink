@@ -23,6 +23,8 @@ You need a Windows PC and either:
 - **Mongoose-Plus ISO/CAN3 (experimental)**, with its 32-bit J2534-1 04.04
   manufacturer driver. A user reported a successful dump. See the
   [adapter testing instructions](ADAPTERS.md) for qualification status.
+- **J2534**, any PassThru interface already installed on the PC. SpeedLink does
+  not include a driver. It loads the vendor DLL from the registered path.
 
 Download **SpeedLink.exe** from Releases into a writable folder. You do not
 need an installer, a separate .NET installation, or a ROM definition.
@@ -43,6 +45,7 @@ Open **ECU → Read backup**. Select the adapter in the shared top-bar dropdown.
 | OBDLink EX | **OBDLink EX (experimental)**, its COM port, and initial baud **115200** |
 | Openport 2.0 | **Tactrix Openport 2.0** and the installed Openport driver; no COM port or baud is needed |
 | Mongoose-Plus ISO/CAN3 | **Mongoose-Plus ISO/CAN3 (experimental)** and its registered 04.04 driver; no COM port or baud is needed |
+| Installed J2534 device | **J2534** and the device from the installed PassThru list; no COM port or baud is needed |
 
 Select **Connect** in the shared top bar. Note the calibration ID and SpeedLink version.
 If identification fails, stop here and use the support form's **Need help**

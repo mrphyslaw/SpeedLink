@@ -208,7 +208,10 @@ internal sealed partial class FlashWorkspace : UserControl
         plan = null; recovery = null; summary.Text = ""; ready.IsChecked = false;
         backupText.Text = preferredBackup is null ? "SpeedLink will find the verified original backup." :
             "Selected original backup · " + preferredBackup;
-        status.Text = IsRecovery ? "Choose a saved interrupted run and check ECU state." : "Select the ROM to write and an adapter.";
+        status.Text = IsRecovery ? "Choose a saved interrupted run and check ECU state."
+            : driver.SelectedItem is J2534Driver { Kind: J2534AdapterKind.Installed }
+                ? "Installed J2534 devices are for diagnostics, logging, and backups. Programming uses Tactrix, vLinker FS, OBDLink EX, or Mongoose-Plus ISO/CAN3."
+                : "Select the ROM to write and an adapter.";
         Refresh();
     }
 
@@ -217,6 +220,13 @@ internal sealed partial class FlashWorkspace : UserControl
         recoveryConfirmed = false;
         probeStatus.Text = "Select an adapter to check for the Gen 1 recovery bootloader.";
     }
+
+    private static bool CanProgram(object? item) => item switch
+    {
+        SerialAdapterPort => true,
+        J2534Driver { Kind: J2534AdapterKind.Tactrix or J2534AdapterKind.MongoosePlusIsoCan3 } => true,
+        _ => false
+    };
 
     private void RefreshAdapters()
     {
@@ -301,7 +311,7 @@ internal sealed partial class FlashWorkspace : UserControl
     private void Refresh()
     {
         bool idle = !IsWorking;
-        bool adapterReady = idle && !connectionUnavailable && driver.SelectedItem is J2534Driver or SerialAdapterPort;
+        bool adapterReady = idle && !connectionUnavailable && CanProgram(driver.SelectedItem);
         foreach (var control in inputs) control.IsEnabled = idle;
         load.IsEnabled = IsRecovery ? idle && selectedJournal is not null : adapterReady && image.Text.Length > 0;
         checkEcu.IsEnabled = IsRecovery && adapterReady;

@@ -15,6 +15,7 @@ recovery is untested. L3CGEE000 physical qualification is pending.
 | Tactrix Openport 2.0 | Reader and logger available through its installed J2534 driver. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing and controlled recovery bench-tested. |
 | OBDLink EX USB | Experimental engine diagnostics, verified backups, logging, and Gen 1 and Gen 2 flashing and recovery. Offline validation only. |
 | Mongoose-Plus ISO/CAN3 | Experimental reader/logger, engine diagnostics and Gen 1 flashing/recovery. A user reported a successful dump. Physical diagnostics and programming are pending qualification. |
+| J2534 PassThru | Diagnostics, logging, and verified backups through a PassThru interface already installed on the PC. SpeedLink does not include a driver. Programming stays on the adapters qualified for it. |
 
 ## OBDLink EX USB
 
@@ -110,6 +111,28 @@ registration.
 
 Manufacturer references: [driver downloads](https://opusivs-au.com/support/downloads/)
 and [J2534 driver discovery](https://opusivs-au.com/support/oem-customer-support/how-to-program-with-opus-ivss-passthru-sae-j2534-dll/discovery-of-the-dll/).
+
+## J2534 PassThru
+
+Choose **J2534** to use a PassThru interface whose manufacturer driver is already
+installed. SpeedLink does not include a J2534 driver, DLL, or installer, and it
+does not copy a vendor DLL.
+
+1. Install the manufacturer's Windows driver and close other diagnostic applications.
+2. Open the shared connection settings and choose **J2534**.
+3. Choose **Refresh devices**. SpeedLink reads `PassThruSupport.04.04` in the
+   32-bit and 64-bit registry views and lists the interfaces a 32-bit SpeedLink
+   process can load.
+4. Select the device. SpeedLink loads that vendor's DLL from the `FunctionLibrary`
+   path the vendor registered.
+5. If nothing is listed, no compatible J2534 interface is installed. The message
+   says so. vLinker FS, OBDLink EX, Tactrix, and Mongoose stay available. Install
+   a driver and refresh.
+
+Tactrix and Mongoose keep their own adapter entries. The J2534 entry is the
+list of installed PassThru interfaces, including those vendors when their
+32-bit driver is registered. Programming is unchanged and stays on Tactrix,
+vLinker FS, experimental OBDLink EX, and experimental Mongoose-Plus ISO/CAN3.
 
 ## Reporting a problem
 

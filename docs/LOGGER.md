@@ -24,7 +24,9 @@ select the adapter in SpeedLink, and select its COM port for vLinker FS or
 experimental OBDLink EX. For
 Tactrix, choose its installed J2534 driver.
 Mongoose-Plus ISO/CAN3 uses the experimental adapter option and its registered
-J2534 driver. Hardware validation is pending; follow the [testing guide](ADAPTERS.md).
+J2534 driver. Hardware validation for that adapter is pending.
+**J2534** lists PassThru devices already installed on the PC and loads the
+selected vendor DLL from its registered path. See the [testing guide](ADAPTERS.md).
 
 Have a full backup of the ROM currently installed in the ECU ready. If you need
 to make one, use **Read & verify backup** with the engine stopped, then choose

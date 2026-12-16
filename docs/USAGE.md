@@ -161,6 +161,10 @@ local paths; review reports before sharing them.
   option and registered 32-bit 04.04 driver. A user reported a successful dump.
   Logging and Gen 1 flashing and recovery are also available for experimental
   testing. See the [adapter guide](ADAPTERS.md) for qualification status.
+- **J2534:** choose **J2534**, then the installed PassThru device. SpeedLink
+  reads the drivers already registered on this PC and loads the selected vendor
+  DLL from its registered path. No J2534 driver is included. If none are
+  installed, the list says so and the other adapters remain available.
 
 ## Find help and definition updates
 

@@ -2,8 +2,8 @@
 
 SpeedLink has four sections across the top. The adapter dropdown and
 **Connect / Disconnect** stay available in all four. Choose the COM port and baud
-for vLinker FS, or the registered J2534 driver for Tactrix or experimental Mongoose,
-in that dropdown. The top bar shows the selected port or driver. SpeedLink
+for vLinker FS, the registered J2534 driver for Tactrix or experimental Mongoose,
+or an installed J2534 PassThru device in that dropdown. The top bar shows the selected port or driver. SpeedLink
 remembers the last valid selection and checks that it is available when you
 open the app. Use **Set up adapter** when a selection is missing and **Refresh
 devices** after reconnecting USB or installing a driver.

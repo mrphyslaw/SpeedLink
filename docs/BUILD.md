@@ -34,8 +34,8 @@ The result is **`dotnet/publish/SpeedLink.exe`**, a self-contained Windows x86
 executable. Users do not need to install .NET. Runtime libraries may extract to
 a temporary folder, while backups stay in `data` beside the EXE. Help, licenses
 and dependency notices are embedded. This 32-bit build runs on 64-bit Windows
-and loads the installed 32-bit Tactrix J2534 driver directly. Vgate uses its
-installed FTDI driver. No adapter drivers or ROMs are bundled. The EXE is unsigned.
+and loads an installed 32-bit J2534 driver from the path that vendor registered.
+Vgate uses its installed FTDI driver. No adapter drivers or ROMs are bundled. The EXE is unsigned.
 
 The build script checks that its output folder contains one EXE and prints its
 SHA-256. Release assets include a checksum file and matching source. Pinned SDK

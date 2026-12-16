@@ -69,7 +69,7 @@ public partial class MainWindow
         if (ConnectionSettingsLabel is null || ConnectionSetupText is null) return;
         bool programming = flashWorkspace?.HardwareInUse == true;
         bool preparing = flashWorkspace?.IsWorking == true;
-        string adapter = AdapterBox.SelectedIndex switch { 0 => "vLinker FS", 1 => "Tactrix", 2 => "Mongoose", ObdLinkExIndex => "OBDLink EX", _ => "Adapter" };
+        string adapter = AdapterBox.SelectedIndex switch { 0 => "vLinker FS", TactrixIndex => "Tactrix", MongooseIndex => "Mongoose", ObdLinkExIndex => "OBDLink EX", J2534Index => "J2534", _ => "Adapter" };
         string? endpoint = SharedSerialPort?.Name ?? SharedDriver?.Name;
         string label = string.IsNullOrWhiteSpace(endpoint) ? adapter :
             endpoint.StartsWith(adapter, StringComparison.OrdinalIgnoreCase) ? endpoint : $"{adapter} · {endpoint}";

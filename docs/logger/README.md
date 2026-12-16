@@ -4,7 +4,8 @@ Choose engine parameters, watch live values and record a CSV for later review.
 The logger supports eleven Gen 1 profiles with 35–40 parameters each, plus the
 experimental Gen 2 profiles L3CGEE000 with 24 and L3ECEA000 with 26. Reader/logger adapter paths include
 Vgate vLinker FS USB and Tactrix Openport 2.0, with OBDLink EX and
-Mongoose-Plus ISO/CAN3 available for experimental testing. The logger uses the
+Mongoose-Plus ISO/CAN3 available for experimental testing. Installed J2534
+PassThru devices can also be selected. The logger uses the
 stock ROM interface.
 See the [adapter matrix](../ADAPTERS.md) and [Gen 2 scope](../GEN2.md).
 
