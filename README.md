@@ -4,9 +4,9 @@ SpeedLink is an open-source Windows tool for backing up, editing, and logging
 Mazdaspeed and Mazda MPS ECUs. It also reads and clears engine fault codes
 and supports flashing and recovery for compatible Gen 1 and Gen 2 ECUs.
 
-**[Download SpeedLink v0.8.0-alpha.24](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.24/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
+**[Download SpeedLink v0.8.0-alpha.25](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.25/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
 
-[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.24) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.25) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 ## Compatibility
 

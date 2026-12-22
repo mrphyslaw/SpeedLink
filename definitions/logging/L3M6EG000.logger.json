@@ -649,7 +649,7 @@
         "ecuChecks": [
           "Confirm live values and physical signal meaning",
           "Confirm update rate and behavior during engine operation",
-          "Compare with actual commanded injector timing; 1410 is computed from fuel quantity, density and a calibration coefficient"
+          "Compare with actual commanded injector timing; this layout exports pulsewidth from a different internal producer. The wire scale remains 0.008 ms/count."
         ],
         "nativeEncoderApplicable": true,
         "romInterfaceBasis": "native_descriptor_and_encoder",
