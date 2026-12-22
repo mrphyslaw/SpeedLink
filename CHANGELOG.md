@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-alpha.25
+
+- Document the logged pulse-width formula for Gen 1 identifier 1410, request 22 14 10, and Gen 2 identifier 036C: pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, then quantized at 0.008 ms.
+- Describe the calibration byte as a volume-to-time scale, byte x 0.0005 ms/mm3. Stock values are 103 on L38KEH000 and 113 on L3ECEA000. The factory name is unknown.
+- Note that this logged value is the mass-to-time conversion. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits.
+
 ## 0.8.0-alpha.24
 
 - Bundle .NET 10.0.16 and pin SDK 10.0.405. Refresh dependency locks with that coupled SDK and runtime.

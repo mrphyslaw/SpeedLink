@@ -1,5 +1,10 @@
 # Alpha validation scope
 
+## Logged pulse-width description — 0.8.0-alpha.25
+
+- Logger help and coverage text now state the recovered mass-to-time formula and the calibration-byte scale.
+- Decode scale remains unsigned 16-bit times 0.008 ms. No new physical ECU measurement is claimed.
+
 ## .NET runtime 10.0.16 — 0.8.0-alpha.24
 
 - SDK 10.0.405 and bundled runtime 10.0.16 are pinned together. Dependency locks

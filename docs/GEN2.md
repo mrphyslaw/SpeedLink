@@ -78,7 +78,7 @@ fuel trims, manifold and barometric pressure, calculated boost, rail pressure,
 measured and requested lambda, absolute and calculated load, module voltage,
 calculated injection pulse width, the calibration injection window, the available
 injection pulse, and injector duty. Pulse width is identifier 036C, unsigned
-16-bit times 0.008 ms. Duty is that pulse divided by the crank time from
+16-bit times 0.008 ms. The ECU computes `pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity`, then quantizes at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock value is 113 on L3ECEA000. The factory name is unknown. This logged value is the mass-to-time conversion. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits. Duty is that pulse divided by the crank time from
 Injection Start Phase Maximum to Injection Capacity End Phase Minimum in the
 open backup. The percent stays unavailable unless that backup supplies the window.
 L3ECEA000 additionally offers ambient-air and catalyst temperature. Its
