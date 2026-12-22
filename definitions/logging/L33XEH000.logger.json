@@ -683,7 +683,7 @@
       "name": "Fuel injection pulse width",
       "group": "Fuel",
       "unit": "ms",
-      "help": "Injection pulsewidth calculated by the ECU for logging.",
+      "help": "Logged pulse width from identifier 1410, request 22 14 10. pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, then quantized at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock value is 103 on L38KEH000. The factory name is unknown. This logged value is the mass-to-time conversion. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits.",
       "nativeSourceRam": [
         "0xFFFF416C"
       ],
@@ -696,7 +696,7 @@
         "ecuChecks": [
           "Confirm live values and physical signal meaning",
           "Confirm update rate and behavior during engine operation",
-          "Compare with actual commanded injector timing; 1410 is computed from fuel quantity, density and a calibration coefficient"
+          "Compare with actual commanded injector timing; 1410 request 22 14 10 is pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, quantized at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock 103 on L38KEH000. Factory name unknown. This logged value is the mass-to-time conversion; the commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits."
         ],
         "nativeEncoderApplicable": true,
         "romInterfaceBasis": "native_descriptor_and_encoder",
