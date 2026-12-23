@@ -7,6 +7,8 @@ using System.Text.Json;
 
 namespace SpeedLink.Core;
 
+internal sealed class LoggerInputLimitException(string message) : TransportException(message);
+
 public readonly record struct LoggerSample(double Value, DateTimeOffset Timestamp, bool IsValid = true);
 public sealed record LoggerChannel(string Id, string Name, string Group, string Unit, string Help,
     string? Query, IReadOnlyList<string> Inputs, IReadOnlyList<string> DisplayUnits);
@@ -119,6 +121,7 @@ public sealed class LoggerDefinition
     private readonly JsonElement root;
     private readonly Dictionary<string, JsonElement> queries;
     private readonly Dictionary<string, JsonElement> channels;
+    private readonly Dictionary<(string Channel, string Input), double> inputMaxima = new();
     public IReadOnlyCollection<string> ChannelIds => channels.Keys;
     public IReadOnlyCollection<string> QueryIds => queries.Keys;
     public string Id => Text(root, "id");
@@ -182,7 +185,7 @@ public sealed class LoggerDefinition
                 query.GetProperty("dataBytes").GetInt32() is not (1 or 2 or 4))
                 throw new InvalidDataException("Invalid logger query.");
         }
-        foreach (var channel in channels.Values)
+        foreach (var (channelId, channel) in channels)
         {
             if (Text(channel, "kind") == "query")
             {
@@ -226,8 +229,29 @@ public sealed class LoggerDefinition
                 }
                 else if (operation is not ("subtract" or "product_divide" or "ratio_percent" or "crank_angle_duration"))
                     throw new InvalidDataException("Unsupported logger calculation.");
+                if (calculation.TryGetProperty("inputLimits", out var limits))
+                {
+                    var dependencies = calculation.GetProperty("inputs").EnumerateArray().Select(input => input.GetString()).ToArray();
+                    if (limits.ValueKind != JsonValueKind.Object || limits.EnumerateObject().Count() is < 1 or > 2)
+                        throw new InvalidDataException("Invalid calculated logger input limits.");
+                    foreach (var limit in limits.EnumerateObject())
+                    {
+                        if (!dependencies.Contains(limit.Name) || limit.Value.ValueKind != JsonValueKind.Object ||
+                            limit.Value.EnumerateObject().Count() != 1 || !limit.Value.TryGetProperty("exclusiveMaximum", out var maximum) ||
+                            maximum.ValueKind != JsonValueKind.Number)
+                            throw new InvalidDataException("Invalid calculated logger input limit.");
+                        inputMaxima.Add((channelId, limit.Name), Number(limit.Value, "exclusiveMaximum"));
+                    }
+                }
             }
             else throw new InvalidDataException("Unsupported logger channel kind.");
+        }
+        // Older imported Gen 2 profiles predate inputLimits. Preserve the F40B wire ceiling.
+        if (channels.TryGetValue("manifold_absolute_pressure", out var map) && Text(map, "kind") == "query" &&
+            Text(map, "query") == "F40B" && Text(map, "unit") == "kPa" && queries["F40B"].GetProperty("dataBytes").GetInt32() == 1)
+        {
+            var key = ("boost_pressure", "manifold_absolute_pressure");
+            inputMaxima[key] = Math.Min(255, inputMaxima.GetValueOrDefault(key, 255));
         }
         foreach (var binding in root.GetProperty("calibration").GetProperty("bindings").EnumerateObject())
             if (Text(binding.Value, "operation") == "uint16_difference") ValidateWindowBinding(binding.Value);
@@ -327,9 +351,13 @@ public sealed class LoggerDefinition
         var values = new List<LoggerSample>(2);
         foreach (var input in calculation.GetProperty("inputs").EnumerateArray())
         {
-            if (!inputs.TryGetValue(input.GetString()!, out var sample) || !sample.IsValid || !double.IsFinite(sample.Value) ||
+            string inputId = input.GetString()!;
+            if (!inputs.TryGetValue(inputId, out var sample) || !sample.IsValid || !double.IsFinite(sample.Value) ||
                 sample.Timestamp > now || now - sample.Timestamp > maxAge)
                 throw new TransportException("Calculated logger input is missing, invalid or stale.");
+            if (inputMaxima.TryGetValue((channelId, inputId), out var maximum) && sample.Value >= maximum)
+                throw new LoggerInputLimitException(inputId == "manifold_absolute_pressure" && maximum == 255
+                    ? "MAP saturated at 255 kPa" : "Calculated input reached its profile limit");
             values.Add(sample);
         }
         if (values.Count == 2 && (values[0].Timestamp - values[1].Timestamp).Duration() > maxSkew)

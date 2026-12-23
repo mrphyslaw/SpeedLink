@@ -1,7 +1,7 @@
 {
   "$schema": "logger-definition.schema.json",
   "schemaVersion": 1,
-  "definitionVersion": "0.2.0",
+  "definitionVersion": "0.2.1",
   "id": "mzr-disi-l3ecea000",
   "vehicle": "Mazdaspeed3 / Mazda3 MPS (Gen2)",
   "softwareIds": [
@@ -930,14 +930,19 @@
       "group": "Boost",
       "kind": "calculated",
       "unit": "kPa",
-      "help": "Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples.",
+      "help": "Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples. Boost is unavailable when diagnostic MAP saturates at 255 kPa.",
       "calculation": {
         "operation": "subtract",
         "inputs": [
           "manifold_absolute_pressure",
           "barometric_pressure"
         ],
-        "requireValidFreshInputs": true
+        "requireValidFreshInputs": true,
+        "inputLimits": {
+          "manifold_absolute_pressure": {
+            "exclusiveMaximum": 255
+          }
+        }
       },
       "verification": {
         "nativeEncoderApplicable": false,
@@ -946,8 +951,8 @@
         "ecu": "pending"
       },
       "nativeSourceRam": [
-        "0x40007DCC",
-        "0x40007E13"
+        "0x40007F68",
+        "0x40007FAF"
       ]
     }
   ],

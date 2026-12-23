@@ -96,12 +96,108 @@ public class MultiRomLoggerTests
         Assert.False(definition.RootElement.GetProperty("validation").GetProperty("loggerAdapterBenchTested").GetBoolean());
     }
 
+    [Theory]
+    [InlineData("L3CGEE000")]
+    [InlineData("L3ECEA000")]
+    public void Gen2MapSaturationLeavesAGapOnlyInBoostAndPreservesTheReasonOnReplay(string id)
+    {
+        const string map = "manifold_absolute_pressure", baro = "barometric_pressure", boost = "boost_pressure";
+        var profile = LoggerDefinition.ForCalibration(id)!;
+        using var data = Vectors(id);
+        var calibration = Calibration(data.RootElement);
+        using var peer = new Peer(profile, data.RootElement);
+        var identity = new EcuIdentity("test", "fixture", null, id);
+        string[] selection = [boost, map, baro];
+        var logger = new LiveLogger(profile, calibration, peer, identity, selection);
+        using var folder = new TempFolder();
+        using var file = new LoggerRecording(folder.Path, profile, calibration, identity, selection,
+            selection.ToDictionary(key => key, _ => "kPa"), null, "test", 0);
+
+        foreach (byte pressure in new byte[] { 254, 255, 40 })
+        {
+            peer.SetPressure(pressure, 100);
+            var frame = logger.ReadFrame();
+            Assert.Equal((double)pressure, frame.Readings[map].Value);
+            Assert.Equal("OK", frame.Readings[map].Status);
+            Assert.Equal(100d, frame.Readings[baro].Value);
+            var reading = frame.Readings[boost];
+            if (pressure == 255)
+            {
+                Assert.Null(reading.Value);
+                Assert.Null(reading.Timestamp);
+                Assert.Equal("MAP saturated at 255 kPa", reading.Status);
+            }
+            else Assert.Equal(pressure - 100d, reading.Value);
+            file.Append(frame);
+        }
+        file.Complete("Complete");
+        var replay = RecordedLog.Load(Path.Combine(file.Folder, "log.csv"));
+        Assert.Equal(255d, replay.Channels.Single(c => c.Id == map).Samples[1].Value);
+        var samples = replay.Channels.Single(c => c.Id == boost).Samples;
+        Assert.Equal(154d, samples[0].Value);
+        Assert.Null(samples[1].Value);
+        Assert.Null(samples[1].SampleSeconds);
+        Assert.Equal("MAP saturated at 255 kPa", samples[1].Status);
+        Assert.Equal(-60d, samples[2].Value);
+    }
+
+    [Theory]
+    [InlineData("L3CGEE000")]
+    [InlineData("L3ECEA000")]
+    public void Gen2BoostUsesItsOwnPressureSourcesAndProtectsLegacyProfiles(string id)
+    {
+        var root = JsonNode.Parse(File.ReadAllBytes(Data(id, "logger")))!;
+        var channels = root["channels"]!.AsArray().ToDictionary(c => c!["id"]!.GetValue<string>(), c => c!);
+        var boost = channels["boost_pressure"];
+        var sources = boost["calculation"]!["inputs"]!.AsArray().SelectMany(input =>
+            channels[input!.GetValue<string>()]["nativeSourceRam"]!.AsArray().Select(address => address!.GetValue<string>()));
+        Assert.Equal(sources, boost["nativeSourceRam"]!.AsArray().Select(address => address!.GetValue<string>()));
+        var calculation = boost["calculation"]!.AsObject();
+        Assert.Equal(255, calculation["inputLimits"]!["manifold_absolute_pressure"]!["exclusiveMaximum"]!.GetValue<int>());
+        calculation.Remove("inputLimits");
+        var legacy = LoggerDefinition.Parse(JsonSerializer.SerializeToUtf8Bytes(root));
+        var now = DateTimeOffset.UnixEpoch;
+        var inputs = new Dictionary<string, LoggerSample>
+        {
+            ["manifold_absolute_pressure"] = new(255, now), ["barometric_pressure"] = new(100, now)
+        };
+        double Calculate(LoggerDefinition profile) => profile.Calculate("boost_pressure", inputs, now, TimeSpan.FromSeconds(1), TimeSpan.Zero);
+        Assert.ThrowsAny<TransportException>(() => Calculate(legacy));
+        Assert.Equal(155, Calculate(LoggerDefinition.Speed6));
+
+        calculation["inputLimits"] = JsonNode.Parse("""{"barometric_pressure":{"exclusiveMaximum":100}}""");
+        var limited = LoggerDefinition.Parse(JsonSerializer.SerializeToUtf8Bytes(root));
+        inputs["manifold_absolute_pressure"] = new(150, now);
+        Assert.ThrowsAny<TransportException>(() => Calculate(limited));
+        inputs["barometric_pressure"] = new(99, now);
+        Assert.Equal(51, Calculate(limited));
+    }
+
+    [Fact]
+    public void CalculationLimitsRequireKnownInputsAndFiniteNumericBounds()
+    {
+        var root = JsonNode.Parse(File.ReadAllBytes(Data("L3CGEE000", "logger")))!;
+        var calculation = root["channels"]!.AsArray().Single(c => c!["id"]!.GetValue<string>() == "boost_pressure")!["calculation"]!;
+        foreach (string limits in new[] { "{}", "[]", """{"unknown":{"exclusiveMaximum":255}}""",
+            """{"barometric_pressure":{"exclusiveMaximum":"255"}}""", """{"barometric_pressure":{"exclusiveMaximum":1e999}}""",
+            """{"barometric_pressure":{"exclusiveMaximum":255,"other":1}}""" })
+        {
+            calculation["inputLimits"] = JsonNode.Parse(limits);
+            Assert.Throws<InvalidDataException>(() => LoggerDefinition.Parse(JsonSerializer.SerializeToUtf8Bytes(root)));
+        }
+    }
+
     private sealed class Peer(LoggerDefinition profile, JsonElement vectors) : IReadTransport
     {
         private readonly Dictionary<string, byte[]> replies = vectors.GetProperty("vectors").EnumerateArray()
             .Where(v => v.GetProperty("type").GetString() == "decode")
             .GroupBy(v => Convert.ToHexString(profile.RequestFor(v.GetProperty("channel").GetString()!)))
             .ToDictionary(g => g.Key, g => Convert.FromHexString(g.First().GetProperty("responseHex").GetString()!));
+        public void SetPressure(byte map, byte baro)
+        {
+            replies["22F40B"] = [0x62, 0xF4, 0x0B, map];
+            replies["22F433"] = [0x62, 0xF4, 0x33, baro];
+        }
         public List<string> Requests { get; } = [];
         public string Mode => "test";
         public string Adapter => "offline fixture";

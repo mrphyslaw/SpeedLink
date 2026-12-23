@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-alpha.26
+
+- The editor warns when two numeric maps share the same ROM bytes. The warning names the other map before editing and in F1 help. Addresses, axes and scaling are unchanged.
+- Gen 2 L3CGEE000 and L3ECEA000 retain direct MAP at the 255 kPa diagnostic ceiling. Derived boost shows a gap and a reason in live logs, recordings and replay until fresh readings return below the ceiling. The same guard covers older one-byte F40B profiles.
+- Correct the L3ECEA000 boost source metadata. The Gen 1 MAP calculation and programming behavior are unchanged. These changes were tested offline with synthetic inputs.
+
 ## 0.8.0-alpha.25
 
 - Document the logged pulse-width formula for Gen 1 identifier 1410, request 22 14 10, and Gen 2 identifier 036C: pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, then quantized at 0.008 ms.

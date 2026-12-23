@@ -14,6 +14,11 @@ to be checked for the 472 included ROM/channel combinations.
 Ambiguous identities and unreviewed code changes are rejected. Unknown ROMs can
 still be dumped by the reader. No ROM files are bundled.
 
+A calculation can set `inputLimits` on its named inputs. Each `exclusiveMaximum`
+is in the input’s canonical units. Reaching the limit suppresses that calculation
+while retaining the original sample. Both Gen 2 profiles limit boost to MAP inputs
+below 255 kPa, including when an older profile omits the F40B limit.
+
 The application can overlay imported `*.logger.json` updates through **Definitions**.
 See [definition import](../../docs/DEFINITIONS.md) for file selection and compatibility limits.
 
