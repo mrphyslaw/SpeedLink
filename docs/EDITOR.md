@@ -257,6 +257,24 @@ guide topic, the popup links directly to it. Imported definitions supply their
 own descriptions and units. See the [tuning guide](TUNING_HELP.md) for examples
 of interpreting corrections and coefficients.
 
+### Maps that share ROM bytes
+
+On L33XEH000, APP thresholds 2 and 4 use the same 14 values at `0xA718`.
+You will see **Closed Loop Open Loop APP Thresholds 2 and 4** once. Searching
+for either former name finds that table. The notice above the values and F1
+help list both names. Editing one cell changes it for both names. One Undo
+restores the value. Older workspaces that opened both entries reopen one pane.
+
+- L33XEH000, L35HEH000 and L37JEF000 combine APP thresholds 2 and 4,
+  APP thresholds 3 and 5, and load limit 2 with open-loop load threshold 3.
+- L3CGEE000 and L3ECEA000 combine the cold-start/warmup and supplemental
+  enrichment multipliers, plus alternate load multiplier 1 and load multiplier 2.
+
+Older imports keep their files on disk. If two numeric maps use the same
+byte range but their layouts differ, they stay separate with a warning.
+Independent switch bits stay separate. The shared storage alone cannot tell
+us which operating conditions use a given value.
+
 ## Save a revision
 
 **Save copy…** writes a new binary, flushes it and verifies its bytes. It refuses

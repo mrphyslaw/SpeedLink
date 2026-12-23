@@ -54,7 +54,15 @@ public partial class EditorWorkspace
         // Leave enough space for the title, footer, pane frame and the inner
         // margins of secondary workspaces. Include the optional controls row.
         double controls = table.IsChoice || showMapEditTools ? Math.Max(54, EditBar.ActualHeight) : 0;
-        return new(Math.Max(260, width + 18 + SystemParameters.VerticalScrollBarWidth),
+        double paneWidth = Math.Max(260, width + 18 + SystemParameters.VerticalScrollBarWidth);
+        if (SharedStorageWarning.Visibility == Visibility.Visible)
+        {
+            // A reused pane still has the previous map's width. Measure the wrapped
+            // warning at the new minimum width before sizing the data area.
+            SharedStorageWarning.Measure(new Size(paneWidth - 18, double.PositiveInfinity));
+            height += Math.Ceiling(SharedStorageWarning.DesiredSize.Height);
+        }
+        return new(paneWidth,
             Math.Max(118, height + 68 + SystemParameters.HorizontalScrollBarHeight + controls));
     }
 

@@ -62,7 +62,8 @@ public partial class EditorWorkspace
     private void Grid_ScrollChanged(object sender, ScrollChangedEventArgs e) => UpdateAxisGeometry();
     private void Grid_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (resizingData) UpdateTableSizing();
+        // A new axis label can change the inner grid width without resizing the pane.
+        if (resizingData || (autoFitCells && e.WidthChanged)) UpdateTableSizing();
         UpdateAxisGeometry();
     }
     private void QueueAxisGeometry()

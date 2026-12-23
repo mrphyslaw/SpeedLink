@@ -338,7 +338,7 @@ L3CGEE000,battery_voltage,Control module voltage,V,F442,True,True,pending,,"Cont
 L3CGEE000,calculated_load,Calculated engine load,%,F404,True,True,pending,,"Calculated engine load, displayed in %. Real ECU values and update rate need validation."
 L3CGEE000,relative_throttle_position,Relative throttle position,%,F445,True,True,pending,,"Relative throttle position, displayed in %. Real ECU values and update rate need validation."
 L3CGEE000,accelerator_pedal_position,Accelerator pedal position,%,F449,True,True,pending,,"Accelerator pedal position, displayed in %. Real ECU values and update rate need validation."
-L3CGEE000,boost_pressure,Boost pressure,kPa,calculated,True,True,pending,,Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples.
+L3CGEE000,boost_pressure,Boost pressure,kPa,calculated,True,True,pending,,Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples. Boost is unavailable when diagnostic MAP saturates at 255 kPa.
 L3CGEE000,boost_air_temperature,Boost air temperature,,,False,False,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
 L3CGEE000,map_sensor_voltage,MAP sensor voltage,,,False,False,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
 L3CGEE000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,,,False,False,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
@@ -504,7 +504,7 @@ L3ECEA000,relative_throttle_position,Relative throttle position,%,F445,True,True
 L3ECEA000,accelerator_pedal_position,Accelerator pedal position,%,F449,True,True,pending,,"Accelerator pedal position, displayed in %. Real ECU values and update rate need validation."
 L3ECEA000,ambient_air_temperature,Ambient air temperature,degC,F446,True,True,pending,,"Ambient air temperature, displayed in degC. Native diagnostic encoder verified; physical sensor accuracy requires running-vehicle validation."
 L3ECEA000,catalyst_temperature,Catalyst temperature,degC,F43C,True,True,pending,,"Catalyst temperature, displayed in degC. Native diagnostic encoder verified; physical sensor accuracy requires running-vehicle validation."
-L3ECEA000,boost_pressure,Boost pressure,kPa,calculated,True,True,pending,,Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples.
+L3ECEA000,boost_pressure,Boost pressure,kPa,calculated,True,True,pending,,Manifold pressure minus barometric pressure. Negative values indicate vacuum. Calculated only from fresh matching samples. Boost is unavailable when diagnostic MAP saturates at 255 kPa.
 L3ECEA000,boost_air_temperature,Boost air temperature,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
 L3ECEA000,map_sensor_voltage,MAP sensor voltage,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
 L3ECEA000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,,,False,True,not_offered_by_this_profile,"Gen2 identifier, conversion or producer not established in this release; not inferred from other ROMs.",
