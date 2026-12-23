@@ -167,6 +167,7 @@ public sealed class LiveLogger
                     readings[channel.Id] = new(channel.Id, value, timestamp, "OK");
                     samples[channel.Id] = new(value, timestamp);
                 }
+                catch (LoggerInputLimitException error) { readings[channel.Id] = new(channel.Id, null, null, error.Message); }
                 catch (TransportException) { readings[channel.Id] = new(channel.Id, null, null, "Inputs unavailable or too far apart"); }
             }
             var partial = Snapshot();

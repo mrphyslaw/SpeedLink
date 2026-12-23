@@ -129,7 +129,8 @@ public partial class EditorWorkspace : UserControl
         MapTree.Items.Clear(); if (document is null) return;
         string query = SearchBox.Text.Trim();
         mapBrowserFiltered = query.Length > 0 || ChangedOnly.IsChecked == true;
-        var filtered = document.Definition.Tables.Where(t => (query.Length == 0 || (t.Name + " " + t.Category + " " + t.Description).Contains(query, StringComparison.OrdinalIgnoreCase)) &&
+        var filtered = document.Definition.Tables.Where(t => (query.Length == 0 || (t.Name + " " + t.Category + " " + t.Description).Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            t.FormerNames.Any(name => name.Contains(query, StringComparison.OrdinalIgnoreCase))) &&
             (ChangedOnly.IsChecked != true || document.TableChanged(t, Baseline))).ToArray();
         var header = (DataTemplate)FindResource("MapBrowserHeader");
         BuildMapFolders(MapTree, filtered.Select(t => (Map: t, Folders: CategoryFolders(t.Category))).ToArray(), 0, "", header);
@@ -197,6 +198,9 @@ public partial class EditorWorkspace : UserControl
         if (scroll is null || scroll.ScrollableWidth <= 0) return;
         scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta); e.Handled = true;
     }
+    private static string MapHelp(string description, string warning) =>
+        warning.Length == 0 || description.StartsWith(warning, StringComparison.Ordinal)
+            ? description : warning + "\n\n" + description;
     private int NativeIndex(EditorRow row, int column) => CurveList ? row.Index : row.Index * table!.Columns + column;
     private int[] SelectedIndices() => table is null ? [] : ScalarMap ? [0] : MapGrid.SelectedCells.Where(c => c.Item is EditorRow && c.Column.DisplayIndex >= 0).Select(c => NativeIndex((EditorRow)c.Item, c.Column.DisplayIndex)).Distinct().Order().ToArray();
     private void RefreshTable()
@@ -209,6 +213,16 @@ public partial class EditorWorkspace : UserControl
             int[] selection = SelectedIndices().Where(i => table is not null && i >= 0 && i < table.Count).ToArray();
             MapGrid.Columns.Clear(); MapGrid.ItemsSource = null; ChoiceBox.Visibility = Visibility.Collapsed;
             RefreshGuideTopic(document?.Definition, table);
+            string[] linkedMaps = document is null || table is null ? [] : table.SharedStorageNames.ToArray();
+            SharedStorageWarning.Text = linkedMaps.Length switch
+            {
+                0 => "",
+                1 => $"Shares ROM storage with {linkedMaps[0]}. Editing either table changes both.",
+                _ => $"Shared ROM bytes. Edits also change {string.Join(", ", linkedMaps)}."
+            };
+            if (table?.FormerNames.Count == 2)
+                SharedStorageWarning.Text = (table.SharedEditNotice + " " + SharedStorageWarning.Text).TrimEnd();
+            SharedStorageWarning.Visibility = SharedStorageWarning.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             if (document is null || table is null)
             {
                 MapTitle.Text = "Select a map"; RefreshAxes(); HelpText.Text = "Choose a map from the list.";
@@ -217,7 +231,7 @@ public partial class EditorWorkspace : UserControl
             }
             MapTitle.Text = table.Name;
             InterpolationBox.Visibility = CurveList ? Visibility.Collapsed : Visibility.Visible;
-            HelpText.Text = table.Description;
+            HelpText.Text = MapHelp(table.Description, SharedStorageWarning.Text);
             HelpUnitsText.Text = "Values: " + (string.IsNullOrWhiteSpace(table.Units) ? "Units not specified by this definition" : table.Units);
             HelpAxesText.Text = string.Join("\n", new[] { table.Columns > 1 ? "Columns: " + table.X.Name : "", table.Rows > 1 ? "Rows: " + table.Y.Name : "" }.Where(s => s.Length > 0));
             StorageText.Text = $"{table.Units}\n{table.Columns} × {table.Rows} · {table.Storage} · {(table.BigEndian ? "big endian" : "little endian")}\nAddress 0x{table.Address:X}" + (table.Bit is int b ? $" · bit {b}" : "") + "\nStock definition · " + document.Definition.Version + "\nAxes: static display values";
@@ -373,7 +387,40 @@ public partial class EditorWorkspace : UserControl
         await CheckMapBrowserAccess(path, folder);
         CheckNoMapHelp();
         var doc = document!; var scalar = doc.Definition.Tables.First(t => t.Kind == "1D" && t.Storage == "float");
+        foreach (var shared in doc.Definition.Tables.Where(t => t.FormerNames.Count > 0))
+        {
+            foreach (string name in shared.FormerNames)
+            {
+                SearchBox.Text = name;
+                if (MapTreeEntries(MapTree).Count(row => row.Tag is TuningTable) != 1 ||
+                    !MapTreeEntries(MapTree).Any(row => ReferenceEquals(row.Tag, shared)))
+                    throw new InvalidOperationException("Former name did not resolve to one map: " + name);
+            }
+            SearchBox.Clear();
+            OpenTable(shared); UpdateLayout();
+            if (!SharedStorageWarning.IsVisible || SharedStorageWarning.Text != shared.SharedEditNotice ||
+                !HelpText.Text.StartsWith(shared.SharedEditNotice, StringComparison.Ordinal) ||
+                HelpText.Text.LastIndexOf(shared.SharedEditNotice, StringComparison.Ordinal) != 0)
+                throw new InvalidOperationException("Expected a single shared edit notice for " + shared.Name);
+        }
+        foreach (var linked in doc.Definition.Tables.Where(t => t.SharedStorageNames.Any()))
+        {
+            OpenTable(linked); UpdateLayout();
+            if (!SharedStorageWarning.IsVisible || linked.SharedStorageNames.Any(name =>
+                !SharedStorageWarning.Text.Contains(name, StringComparison.Ordinal) || !HelpText.Text.Contains(name, StringComparison.Ordinal)))
+                throw new InvalidOperationException("Missing shared storage warning for " + linked.Name);
+            if (linked.SharedStorageNames.Count() == 1)
+            {
+                string imported = $"Shares ROM storage with {linked.SharedStorageNames.Single()}. Editing either table changes both. Original help.";
+                if (MapHelp(imported, SharedStorageWarning.Text) != imported)
+                    throw new InvalidOperationException("Map information duplicated an imported shared storage warning.");
+                const string outdated = "Shares ROM storage with an unrelated map. Original help.";
+                if (!MapHelp(outdated, SharedStorageWarning.Text).StartsWith(SharedStorageWarning.Text, StringComparison.Ordinal))
+                    throw new InvalidOperationException("An outdated imported warning hid the current shared storage warning.");
+            }
+        }
         OpenTable(scalar); SelectCell(0); UpdateLayout();
+        if (SharedStorageWarning.IsVisible) throw new InvalidOperationException("Shared storage warning persisted on an independent map.");
         if (!ScalarInput.IsVisible || TablePanel.IsVisible || GraphPanel.IsVisible) throw new InvalidOperationException("Single value editor is not active.");
         ScalarInput.Text = "8123";
         if (!FinishEdit() || doc.Read(scalar, 0) != 8123) throw new InvalidOperationException("Direct cell commit did not edit ROM bytes.");

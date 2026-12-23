@@ -348,6 +348,19 @@
               },
               "requireValidFreshInputs": {
                 "const": true
+              },
+              "inputLimits": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 2,
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["exclusiveMaximum"],
+                  "properties": {
+                    "exclusiveMaximum": {"type": "number"}
+                  },
+                  "additionalProperties": false
+                }
               }
             },
             "additionalProperties": false

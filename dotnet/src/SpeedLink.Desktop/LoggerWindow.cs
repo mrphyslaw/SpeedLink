@@ -34,14 +34,15 @@ internal sealed class LoggerRow(LoggerChannel channel) : INotifyPropertyChanged
     public string ValueText { get; private set; } = "—";
     public string Status { get; private set; } = "Not logging";
     public string RateText { get; private set; } = "—";
-    public List<(DateTimeOffset Time, double Value)> Points { get; } = [];
+    public List<(DateTimeOffset Time, double Value, bool BreakBefore)> Points { get; } = [];
+    private bool breakBeforeNext;
     private readonly Queue<DateTimeOffset> times = new();
     private DateTimeOffset? last;
     public event PropertyChangedEventHandler? PropertyChanged;
     private void Changed(string name) => PropertyChanged?.Invoke(this, new(name));
     public void Reset()
     {
-        Points.Clear(); times.Clear(); last = null; SetUnavailable(Selected ? "Waiting" : "Not selected");
+        Points.Clear(); times.Clear(); last = null; breakBeforeNext = false; SetUnavailable(Selected ? "Waiting" : "Not selected");
     }
     public void SetUnavailable(string state)
     {
@@ -58,10 +59,13 @@ internal sealed class LoggerRow(LoggerChannel channel) : INotifyPropertyChanged
         if (last is not DateTimeOffset timestamp || ValueText == "—" || now - timestamp <= LiveLogger.MaximumSampleAge) return false;
         SetUnavailable("Stale · waiting for sample"); return true;
     }
-    public void Observe(LoggerReading reading, LoggerDefinition definition, IReadOnlyDictionary<string, double>? parameters, DateTimeOffset? frameTime = null)
+    public void Observe(LoggerReading reading, LoggerDefinition definition, IReadOnlyDictionary<string, double>? parameters,
+        DateTimeOffset? frameTime = null, bool scanComplete = true)
     {
         if (reading.Value is not double value || reading.Timestamp is not DateTimeOffset timestamp)
         {
+            // A calculated value may still be waiting for its second input partway through a scan.
+            if (scanComplete) breakBeforeNext = true;
             if (reading.Status == "Waiting" && last is DateTimeOffset previous && frameTime is DateTimeOffset now && ValueText != "—")
             {
                 var age = now - previous;
@@ -79,7 +83,8 @@ internal sealed class LoggerRow(LoggerChannel channel) : INotifyPropertyChanged
         if (timestamp != last)
         {
             if (last is not null && timestamp < last) throw new InvalidDataException("Logger time moved backwards.");
-            last = timestamp; Points.Add((timestamp, display));
+            last = timestamp; Points.Add((timestamp, display, breakBeforeNext));
+            breakBeforeNext = false;
             if (Points.Count > 300) Points.RemoveAt(0);
             times.Enqueue(timestamp);
             while (times.Count > 20) times.Dequeue();
@@ -362,7 +367,7 @@ public partial class MainWindow
     private void ShowLoggerFrame(LoggerFrame frame, IReadOnlyDictionary<string, double>? parameters, bool scanComplete, bool redraw = true)
     {
         foreach (var row in loggerRows)
-            if (frame.Readings.TryGetValue(row.Id, out var reading)) row.Observe(reading, loggerDefinition, parameters, frame.Timestamp);
+            if (frame.Readings.TryGetValue(row.Id, out var reading)) row.Observe(reading, loggerDefinition, parameters, frame.Timestamp, scanComplete);
         if (scanComplete)
         {
             loggerScans = frame.Scan;

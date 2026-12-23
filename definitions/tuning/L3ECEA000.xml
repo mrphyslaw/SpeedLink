@@ -1258,7 +1258,7 @@
       </table>
       <description>Additional RPM above idle used as a floor for deceleration thresholds when enabled. Other active RPM floors can take priority. Larger values keep the RPM thresholds higher.</description>
     </table>
-    <table type="2D" name="Enrichment Multiplier - Cold Start and Warmup" category="Fueling" storageaddress="0xd1970" storagetype="float" endian="big" sizex="7" userlevel="1">
+    <table type="2D" name="Enrichment Multiplier - Cold Start, Warmup and Supplemental" category="Fueling" storageaddress="0xd1970" storagetype="float" endian="big" sizex="7" userlevel="1">
       <scaling units="multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Coolant Temperature (degF)" sizex="7">
         <data>-40</data>
@@ -1269,20 +1269,7 @@
         <data>140</data>
         <data>176</data>
       </table>
-      <description>Scales supplemental enrichment while the factory cold-start/warmup multiplier mode is active. A value of 1 leaves it unchanged. Outside that mode the multiplier is 1.</description>
-    </table>
-    <table type="2D" name="Enrichment Multiplier - Supplemental" category="Fueling" storageaddress="0xd1970" storagetype="float" endian="big" sizex="7" userlevel="1">
-      <scaling units="multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="Engine Coolant Temperature (°F)" sizex="7">
-        <data>-40</data>
-        <data>-4</data>
-        <data>32</data>
-        <data>68</data>
-        <data>104</data>
-        <data>140</data>
-        <data>176</data>
-      </table>
-      <description>Scales supplemental enrichment in its conditional mode. Values above 1 increase the request before other offsets and limits. Uses nearest edge outside axes.</description>
+      <description>One edit changes both Enrichment Multiplier - Cold Start and Warmup and Enrichment Multiplier - Supplemental. Scales supplemental enrichment by coolant temperature. A multiplier of 1 leaves the base value unchanged.</description>
     </table>
     <table type="1D" name="Fuel Correction Ramp - Maximum RPM" category="Fueling" storageaddress="0xd20b0" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -1883,7 +1870,7 @@
       </table>
       <description>Scales base supplemental enrichment with load in this factory-selected mode. A value of 1 leaves it unchanged. The two mode banks share the same load axis.</description>
     </table>
-    <table type="2D" name="Supplemental Fuel Enrichment - Load Multiplier 1 - Alternate Mode" category="Fueling" storageaddress="0xd11a8" storagetype="float" endian="big" sizex="29" userlevel="1">
+    <table type="2D" name="Supplemental Fuel Enrichment - Load Multipliers 1 (Alternate) and 2" category="Fueling" storageaddress="0xd11a8" storagetype="float" endian="big" sizex="29" userlevel="1">
       <scaling units="multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Load" sizex="29">
         <data>0.25</data>
@@ -1916,42 +1903,7 @@
         <data>1.9375</data>
         <data>2</data>
       </table>
-      <description>Scales base supplemental enrichment with load in this factory-selected mode. A value of 1 leaves it unchanged. The two mode banks share the same load axis.</description>
-    </table>
-    <table type="2D" name="Supplemental Fuel Enrichment - Load Multiplier 2" category="Fueling" storageaddress="0xd11a8" storagetype="float" endian="big" sizex="29" userlevel="1">
-      <scaling units="multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="Load (load)" sizex="29">
-        <data>0.25</data>
-        <data>0.3125</data>
-        <data>0.375</data>
-        <data>0.4375</data>
-        <data>0.5</data>
-        <data>0.5625</data>
-        <data>0.625</data>
-        <data>0.6875</data>
-        <data>0.75</data>
-        <data>0.8125</data>
-        <data>0.875</data>
-        <data>0.9375</data>
-        <data>1</data>
-        <data>1.0625</data>
-        <data>1.125</data>
-        <data>1.1875</data>
-        <data>1.25</data>
-        <data>1.3125</data>
-        <data>1.375</data>
-        <data>1.4375</data>
-        <data>1.5</data>
-        <data>1.5625</data>
-        <data>1.625</data>
-        <data>1.6875</data>
-        <data>1.75</data>
-        <data>1.8125</data>
-        <data>1.875</data>
-        <data>1.9375</data>
-        <data>2</data>
-      </table>
-      <description>Scales base supplemental enrichment with load when multiplier mode 2 is selected.</description>
+      <description>One edit changes both Supplemental Fuel Enrichment - Load Multiplier 1 - Alternate Mode and Supplemental Fuel Enrichment - Load Multiplier 2. Scales supplemental enrichment by engine load. A multiplier of 1 leaves the base value unchanged.</description>
     </table>
     <table type="2D" name="Timed Fuel Correction - Amount" category="Fueling" storageaddress="0xd1d84" storagetype="float" endian="big" sizex="8" userlevel="1">
       <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />

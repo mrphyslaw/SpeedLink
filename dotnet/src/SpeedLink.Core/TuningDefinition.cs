@@ -35,6 +35,10 @@ public sealed class TuningTable
     public int Count => checked(Columns * Rows);
     public int End => checked(Address + Width * (Bits.Length > 0 ? 1 : Count));
     public int AddressAt(int index) => Address + (Bits.Length > 0 ? 0 : index * Width);
+    public IReadOnlyList<string> FormerNames { get; init; } = [];
+    public string SharedEditNotice => FormerNames.Count == 2 ? $"One edit changes both {FormerNames[0]} and {FormerNames[1]}." : "";
+    internal IReadOnlyList<string> StorageGroup { get; set; } = [];
+    public IEnumerable<string> SharedStorageNames => StorageGroup.Where(name => name != Name);
     public bool IsChoice => Kind is "Switch" or "BitwiseSwitch";
     public string Display(double value) => double.IsFinite(value) ? value.ToString("G10", CultureInfo.InvariantCulture) : "Invalid";
     public string Compact(double value)
@@ -102,7 +106,8 @@ public sealed class TuningDefinition
         }
         var nodes = rom.Elements("table").ToArray();
         if (nodes.Length is < 1 or > 4096) throw new InvalidDataException("Unexpected table count.");
-        var tables = nodes.Select(node =>
+        var aliases = MazdaSharedMaps.Consolidate(Text("internalidstring"), nodes);
+        var tables = rom.Elements("table").Select(node =>
         {
             var kind = Attr(node, "type");
             if (kind is not ("1D" or "2D" or "3D" or "Switch" or "BitwiseSwitch")) throw new InvalidDataException("Unsupported table type: " + kind);
@@ -121,6 +126,7 @@ public sealed class TuningDefinition
             { units = help.Units; description = help.Description; }
             var result = new TuningTable
             {
+                FormerNames = aliases.GetValueOrDefault(node) ?? [],
                 Name = Attr(node, "name"), Category = Attr(node, "category"), Kind = kind,
                 Storage = Attr(node, "storagetype"), Address = Address(Attr(node, "storageaddress")),
                 Columns = columns, Rows = rows, BigEndian = endian == "big",
@@ -138,6 +144,14 @@ public sealed class TuningDefinition
             return result;
         }).OrderBy(t => t.Category, NaturalOrder.Instance).ThenBy(t => t.Name, NaturalOrder.Instance).ToArray();
         if (tables.Select(t => t.Name).Distinct().Count() != tables.Length) throw new InvalidDataException("Duplicate table names.");
+        // Only complete numeric value ranges in this Mazda definition qualify.
+        // Separate switches can legitimately occupy different bits in the same byte.
+        foreach (var group in tables.Where(t => !t.IsChoice && t.Bit is null)
+                     .GroupBy(t => (t.Address, t.End)).Where(g => g.Count() > 1))
+        {
+            var names = group.Select(t => t.Name).ToArray();
+            foreach (var table in group) table.StorageGroup = names;
+        }
         var identity = Text("internalidstring");
         if (identity.Length is < 9 or > 128 || identity.Any(c => c < 32 || c > 126) ||
             identity[..9].Any(c => !"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".Contains(c)) ||

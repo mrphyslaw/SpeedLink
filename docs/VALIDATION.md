@@ -1,5 +1,11 @@
 # Alpha validation scope
 
+## Shared maps and Gen 2 boost — 0.8.0-alpha.26
+
+- Synthetic editor checks cover all 13 ROM layouts. Both views show the other name for shared numeric ranges. The four affected Mazdaspeed3 definitions cover ten pairs and 156 cells.
+- With barometric pressure at 97 kPa, the offline logger recorded 157 kPa boost at 254 kPa MAP. At 255 kPa MAP the direct sample remained available, with a blank boost value, blank sample time and a saturation status. Tests cover recovery, vacuum and breaks in the live trace.
+- Physical sensor accuracy and on-vehicle sample rates remain unverified.
+
 ## Logged pulse-width description — 0.8.0-alpha.25
 
 - Logger help and coverage text now state the recovered mass-to-time formula and the calibration-byte scale.

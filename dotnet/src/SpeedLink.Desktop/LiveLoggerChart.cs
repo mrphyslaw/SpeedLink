@@ -44,7 +44,7 @@ internal sealed class LiveLoggerChart : StackPanel
                 if (point.Time < start || point.Time > end) continue;
                 var position = new Point(8 + (point.Time - start).TotalSeconds / seconds * (width - 16),
                     120 - (point.Value / scale - low) / (high - low) * 112);
-                if (previous is null || point.Time - previous > LiveLogger.MaximumSampleAge)
+                if (point.BreakBefore || previous is null || point.Time - previous > LiveLogger.MaximumSampleAge)
                 { drawing.BeginFigure(position, isFilled: false, isClosed: false); SegmentCount++; }
                 else drawing.LineTo(position, isStroked: true, isSmoothJoin: false);
                 previous = point.Time;

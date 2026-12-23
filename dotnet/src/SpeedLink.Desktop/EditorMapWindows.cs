@@ -598,9 +598,12 @@ public partial class EditorWorkspace
         if (document is null) return;
         var definition = document.Definition;
         var tables = definition.Tables.ToDictionary(MapKey);
+        var formerKeys = definition.Tables.SelectMany(t => t.FormerNames.Select(name =>
+            (Old: $"{t.Address:X}:{name}", Current: MapKey(t)))).ToDictionary(x => x.Old, x => x.Current);
         string CurrentKey(string key)
         {
             if (tables.ContainsKey(key)) return key;
+            if (formerKeys.TryGetValue(key, out var current)) return current;
             int separator = key.IndexOf(':');
             if (separator < 0) return key;
             string? control = key[(separator + 1)..] switch
