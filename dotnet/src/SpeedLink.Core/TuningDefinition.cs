@@ -35,6 +35,8 @@ public sealed class TuningTable
     public int Count => checked(Columns * Rows);
     public int End => checked(Address + Width * (Bits.Length > 0 ? 1 : Count));
     public int AddressAt(int index) => Address + (Bits.Length > 0 ? 0 : index * Width);
+    public IReadOnlyList<string> FormerNames { get; init; } = [];
+    public string SharedEditNotice => FormerNames.Count == 2 ? $"One edit changes both {FormerNames[0]} and {FormerNames[1]}." : "";
     internal IReadOnlyList<string> StorageGroup { get; set; } = [];
     public IEnumerable<string> SharedStorageNames => StorageGroup.Where(name => name != Name);
     public bool IsChoice => Kind is "Switch" or "BitwiseSwitch";
@@ -104,7 +106,8 @@ public sealed class TuningDefinition
         }
         var nodes = rom.Elements("table").ToArray();
         if (nodes.Length is < 1 or > 4096) throw new InvalidDataException("Unexpected table count.");
-        var tables = nodes.Select(node =>
+        var aliases = MazdaSharedMaps.Consolidate(Text("internalidstring"), nodes);
+        var tables = rom.Elements("table").Select(node =>
         {
             var kind = Attr(node, "type");
             if (kind is not ("1D" or "2D" or "3D" or "Switch" or "BitwiseSwitch")) throw new InvalidDataException("Unsupported table type: " + kind);
@@ -123,6 +126,7 @@ public sealed class TuningDefinition
             { units = help.Units; description = help.Description; }
             var result = new TuningTable
             {
+                FormerNames = aliases.GetValueOrDefault(node) ?? [],
                 Name = Attr(node, "name"), Category = Attr(node, "category"), Kind = kind,
                 Storage = Attr(node, "storagetype"), Address = Address(Attr(node, "storageaddress")),
                 Columns = columns, Rows = rows, BigEndian = endian == "big",

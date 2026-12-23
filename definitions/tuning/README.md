@@ -6,13 +6,17 @@ are embedded into the executable. No ROM image or commercial software is bundled
 
 Source: https://github.com/mrphyslaw/MazdaSpeedDefs
 
-L3ECEA000 is the complete, byte-identical XML from upstream commit
+The shared tables follow [MazdaSpeedDefs 0.26](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/9a6167e682bbcb99508150f4181e883b5c71e0d3).
+Thirteen pairs on five layouts now have one editable table each. The original
+names remain in the descriptions. All numeric axes and storage ranges are unchanged.
+
+L3ECEA000 was originally imported from upstream commit
 [`bbb7384`](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/bbb73849fa82cf16e4aa1967f7793d83ca6ad18a).
-It includes 295 tuning entries and 156 DTC controls for L3ECEA000L3T6020.
+It includes 293 tuning entries and 156 DTC controls for L3ECEA000L3T6020.
 The matching native checksum policy, markers and program signature are bundled.
 Its logging identifiers have not been ported from another calibration.
 Display help for the corresponding knock-reference and encoded injector controls
-uses SpeedLink's established Gen 2 wording; the upstream file and storage/scaling
+uses the established Gen 2 wording. Storage and scaling
 remain intact. A legacy “UI label” suffix is removed from the displayed unit.
 
 The full upstream definitions at [2882a15](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/2882a15020134bb2fc2e26cc3319eec894504d17)
@@ -61,7 +65,7 @@ L37JEF000 is the complete Mazda CX-7 2.3 DISI Turbo editor definition from
 [cf70470](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/cf704700e7060e0df24b114a473d4c22f8c021f7).
 It includes separate in-gear and neutral idle targets, each indexed by current
 coolant temperature and coolant temperature at startup. SpeedLink updates selected
-help text and display labels. All 892 controls retain the upstream storage, scaling,
+help text and display labels. All 889 distinct controls retain the upstream storage, scaling,
 axes, and switch settings.
 The editor checks its complete calibration identity, boot fingerprint and program
 signature. Exports correct the established checksum word at `0x048000` and

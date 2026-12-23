@@ -259,13 +259,21 @@ of interpreting corrections and coefficients.
 
 ### Maps that share ROM bytes
 
-When two numeric maps use the same range of ROM bytes, a warning above the edit
-controls names the other map. Press F1 to see the warning in Map information.
-For example, on L33XEH000, **Closed Loop Open Loop APP Threshold 2** and
-**Closed Loop Open Loop APP Threshold 4** both start at `0xA718`. You can open
-either name. An edit through either map changes both views, and one Undo
-reverts that edit for both. The warning describes the definition's storage
-layout. It does not establish how the ECU uses those values.
+On L33XEH000, APP thresholds 2 and 4 use the same 14 values at `0xA718`.
+You will see **Closed Loop Open Loop APP Thresholds 2 and 4** once. Searching
+for either former name finds that table. The notice above the values and F1
+help list both names. Editing one cell changes it for both names. One Undo
+restores the value. Older workspaces that opened both entries reopen one pane.
+
+- L33XEH000, L35HEH000 and L37JEF000 combine APP thresholds 2 and 4,
+  APP thresholds 3 and 5, and load limit 2 with open-loop load threshold 3.
+- L3CGEE000 and L3ECEA000 combine the cold-start/warmup and supplemental
+  enrichment multipliers, plus alternate load multiplier 1 and load multiplier 2.
+
+Older imports keep their files on disk. If two numeric maps use the same
+byte range but their layouts differ, they stay separate with a warning.
+Independent switch bits stay separate. The shared storage alone cannot tell
+us which operating conditions use a given value.
 
 ## Save a revision
 

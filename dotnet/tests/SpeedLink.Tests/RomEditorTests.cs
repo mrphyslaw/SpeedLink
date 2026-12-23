@@ -16,27 +16,28 @@ public sealed class RomEditorTests
     public void DefinitionsAreCompleteAndNaturallySorted()
     {
         Assert.Equal(13, TuningDefinition.Known.Count);
-        Assert.Equal(10643, TuningDefinition.Known.Sum(d => d.Tables.Count));
+        Assert.Equal(10630, TuningDefinition.Known.Sum(d => d.Tables.Count));
         foreach (var d in TuningDefinition.Known)
         {
-            Assert.Equal(d.Calibration switch { "L3ECEA000" => 451, "L3CGEE000" => 450, "L3M6EG000" or "L3M7EF000" => 865, "L3P4EM000" => 897, "L37JEF000" => 892, _ => 889 }, d.Tables.Count);
+            Assert.Equal(d.Calibration switch { "L3ECEA000" => 449, "L3CGEE000" => 448, "L3M6EG000" or "L3M7EF000" => 865, "L3P4EM000" => 897, "L33XEH000" or "L35HEH000" => 886, _ => 889 }, d.Tables.Count);
             Assert.All(d.Tables, t => { Assert.Equal(t.Columns, t.X.Values.Length); Assert.Equal(t.Rows, t.Y.Values.Length); Assert.InRange(t.End, 0x8000, RomInspector.RomSize - 2); });
             foreach (var group in d.Tables.GroupBy(t => t.Category)) Assert.Equal(group.OrderBy(t => t.Name, NaturalOrder.Instance), group);
         }
         Assert.True(NaturalOrder.Instance.Compare("Map 2", "Map 10") < 0);
     }
     [Fact]
-    public void OnlyExactNumericPairsShareStorageInBundledDefinitions()
+    public void BundledDefinitionsUseOneMapForEachReviewedPair()
     {
         foreach (var definition in TuningDefinition.Known)
         {
             int expected = definition.Calibration switch
             {
-                "L33XEH000" or "L35HEH000" or "L37JEF000" => 6,
-                "L3CGEE000" or "L3ECEA000" => 4,
+                "L33XEH000" or "L35HEH000" or "L37JEF000" => 3,
+                "L3CGEE000" or "L3ECEA000" => 2,
                 _ => 0
             };
-            Assert.Equal(expected, definition.Tables.Count(t => t.SharedStorageNames.Any()));
+            Assert.Equal(expected, definition.Tables.Count(t => t.FormerNames.Count == 2));
+            Assert.DoesNotContain(definition.Tables, t => t.SharedStorageNames.Any());
         }
     }
 
@@ -65,19 +66,54 @@ public sealed class RomEditorTests
     private static void CheckPair(RomEditor doc, int address, string first, string second)
     {
         var before = doc.Snapshot();
-        var a = doc.Definition.Tables.Single(t => t.Name == first);
-        var b = doc.Definition.Tables.Single(t => t.Name == second);
-        Assert.Equal(a.End, b.End);
-        foreach (var (edited, other) in new[] { (a, b), (b, a) })
+        var table = Assert.Single(doc.Definition.Tables, t => t.Address == address);
+        Assert.Equal(new[] { first, second }, table.FormerNames);
+        Assert.StartsWith(table.SharedEditNotice, table.Description);
+        Assert.DoesNotContain(doc.Definition.Tables, t => t.Name == first || t.Name == second);
+        int count = address switch { 0xD1970 => 7, 0xD11A8 => 29, _ => 14 };
+        Assert.Equal(address + 4 * count, table.End);
+        doc.Apply(Enumerable.Range(0, count).Select(i => new CellEdit(table, i, 1.25 + i)), "Shared curve");
+        var after = doc.Snapshot();
+        Assert.True(before.AsSpan(0, address).SequenceEqual(after.AsSpan(0, address)));
+        Assert.True(before.AsSpan(table.End).SequenceEqual(after.AsSpan(table.End)));
+        for (int i = 0; i < count; i++)
         {
-            Assert.Equal(address, edited.Address);
-            Assert.Equal(other.Name, Assert.Single(edited.SharedStorageNames));
-            doc.Apply([new(edited, 0, 1.25)], "Shared value");
-            Assert.Equal(1.25, doc.Read(other, 0));
-            Assert.True(doc.CellChanged(other, 0));
-            doc.Undo();
-            Assert.Equal(before, doc.Snapshot());
+            Assert.Equal(1.25 + i, doc.Read(table, i));
+            Assert.Equal(1.25 + i, BinaryPrimitives.ReadSingleBigEndian(after.AsSpan(address + i * 4)));
+            Assert.True(doc.CellChanged(table, i));
         }
+        doc.Undo();
+        Assert.Equal(before, doc.Snapshot());
+    }
+
+    [Fact]
+    public void PreviousNamesCombineOnlyWithTheReviewedLayout()
+    {
+        using var source = typeof(TuningDefinition).Assembly.GetManifestResourceStream("SpeedLink.Core.Tuning.L33XEH000.xml")!;
+        var xml = System.Xml.Linq.XDocument.Load(source);
+        var rom = xml.Root!.Element("rom")!;
+        var first = rom.Elements("table").Single(t => (string?)t.Attribute("storageaddress") == "0xa718");
+        var second = new System.Xml.Linq.XElement(first);
+        first.SetAttributeValue("name", "Closed Loop Open Loop APP Threshold 2");
+        second.SetAttributeValue("name", "Closed Loop Open Loop APP Threshold 4");
+        first.SetElementValue("description", "Shares ROM storage with Closed Loop Open Loop APP Threshold 4. Editing either table changes both. Original help.");
+        rom.Add(second);
+        TuningTable[] ReadPair()
+        {
+            using var buffer = new MemoryStream(Encoding.UTF8.GetBytes(xml.ToString()));
+            return TuningDefinition.Parse(buffer).Tables.Where(t => t.Address == 0xA718).ToArray();
+        }
+        var combined = Assert.Single(ReadPair());
+        Assert.Equal(combined.SharedEditNotice + " Original help.", combined.Description);
+        var point = second.Element("table")!.Element("data")!;
+        string original = point.Value;
+        point.Value = "123456";
+        var distinct = ReadPair();
+        Assert.Equal(2, distinct.Length);
+        Assert.All(distinct, t => { Assert.Empty(t.FormerNames); Assert.Single(t.SharedStorageNames); });
+        point.Value = original;
+        second.Element("scaling")!.SetAttributeValue("expression", "x*2");
+        Assert.Equal(2, ReadPair().Length);
     }
 
     [Theory, MemberData(nameof(Profiles))]

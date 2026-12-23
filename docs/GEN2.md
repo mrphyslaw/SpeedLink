@@ -1,7 +1,7 @@
 # Experimental Gen 2 support
 
 L3CGEE000 has a Gen 2 editor definition and a stock-ROM logger. L3ECEA000 adds
-295 tuning entries and 156 DTC controls with native checksum correction on save.
+293 tuning entries and 156 DTC controls with native checksum correction on save.
 It also has a 26-channel stock-ROM logger with its own native identifiers,
 MAP calibration and code guards. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
 L3CGEE000 through Tactrix, vLinker FS, and experimental OBDLink EX.
@@ -42,7 +42,7 @@ logging addresses or checksum rules from L3CGEE000.
 
 ## Editor and integrity
 
-The L3CGEE000 definition has 295 tuning entries and 155 DTC reporting controls.
+The L3CGEE000 definition has 293 tuning entries and 155 DTC reporting controls.
 Six MAP scaling controls cover the shared control and diagnostic conversion and
 the separate logging conversion. Both use sensor voltage times two multipliers,
 then subtract the offset in kPa. Keep the corresponding values matched. The
