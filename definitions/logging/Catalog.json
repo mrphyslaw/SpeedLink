@@ -131,7 +131,7 @@
       "unavailable": 20,
       "vectors": 84,
       "romSha256": "9cde1caebbf1335053dfa8229ab682e82d3d6d4ddadb6027a8e01bab9f6c26bc",
-      "definitionSha256": "29096525a9f4da159896914d4c60f172174c38e9ae2719ff470475edca18e554",
+      "definitionSha256": "650b32a3ebfd1790d0da2775394b0b0435dae5c5676eff9fb9a994773cb49a70",
       "realEcuTested": false
     },
     {
@@ -155,7 +155,7 @@
       "unavailable": 18,
       "vectors": 92,
       "romSha256": "2975328c09a97376e2bbb4e4fd33b0520cd60a35b80a048b14384f7679b36b04",
-      "definitionSha256": "5d01f4ace45e48b0215baef45e8de1a572b7e79be20734367a77cf2117f8b27a",
+      "definitionSha256": "d357792c201b917efef95b831de5ede81fc198eb12ee3db29e005e117d305f8f",
       "realEcuTested": false
     }
   ]

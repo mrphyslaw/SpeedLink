@@ -257,6 +257,16 @@ guide topic, the popup links directly to it. Imported definitions supply their
 own descriptions and units. See the [tuning guide](TUNING_HELP.md) for examples
 of interpreting corrections and coefficients.
 
+### Maps that share ROM bytes
+
+When two numeric maps use the same range of ROM bytes, a warning above the edit
+controls names the other map. Press F1 to see the warning in Map information.
+For example, on L33XEH000, **Closed Loop Open Loop APP Threshold 2** and
+**Closed Loop Open Loop APP Threshold 4** both start at `0xA718`. You can open
+either name. An edit through either map changes both views, and one Undo
+reverts that edit for both. The warning describes the definition's storage
+layout. It does not establish how the ECU uses those values.
+
 ## Save a revision
 
 **Save copy…** writes a new binary, flushes it and verifies its bytes. It refuses

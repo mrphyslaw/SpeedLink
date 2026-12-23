@@ -35,6 +35,8 @@ public sealed class TuningTable
     public int Count => checked(Columns * Rows);
     public int End => checked(Address + Width * (Bits.Length > 0 ? 1 : Count));
     public int AddressAt(int index) => Address + (Bits.Length > 0 ? 0 : index * Width);
+    internal IReadOnlyList<string> StorageGroup { get; set; } = [];
+    public IEnumerable<string> SharedStorageNames => StorageGroup.Where(name => name != Name);
     public bool IsChoice => Kind is "Switch" or "BitwiseSwitch";
     public string Display(double value) => double.IsFinite(value) ? value.ToString("G10", CultureInfo.InvariantCulture) : "Invalid";
     public string Compact(double value)
@@ -138,6 +140,14 @@ public sealed class TuningDefinition
             return result;
         }).OrderBy(t => t.Category, NaturalOrder.Instance).ThenBy(t => t.Name, NaturalOrder.Instance).ToArray();
         if (tables.Select(t => t.Name).Distinct().Count() != tables.Length) throw new InvalidDataException("Duplicate table names.");
+        // Only complete numeric value ranges in this Mazda definition qualify.
+        // Separate switches can legitimately occupy different bits in the same byte.
+        foreach (var group in tables.Where(t => !t.IsChoice && t.Bit is null)
+                     .GroupBy(t => (t.Address, t.End)).Where(g => g.Count() > 1))
+        {
+            var names = group.Select(t => t.Name).ToArray();
+            foreach (var table in group) table.StorageGroup = names;
+        }
         var identity = Text("internalidstring");
         if (identity.Length is < 9 or > 128 || identity.Any(c => c < 32 || c > 126) ||
             identity[..9].Any(c => !"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".Contains(c)) ||

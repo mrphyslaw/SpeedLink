@@ -25,6 +25,61 @@ public sealed class RomEditorTests
         }
         Assert.True(NaturalOrder.Instance.Compare("Map 2", "Map 10") < 0);
     }
+    [Fact]
+    public void OnlyExactNumericPairsShareStorageInBundledDefinitions()
+    {
+        foreach (var definition in TuningDefinition.Known)
+        {
+            int expected = definition.Calibration switch
+            {
+                "L33XEH000" or "L35HEH000" or "L37JEF000" => 6,
+                "L3CGEE000" or "L3ECEA000" => 4,
+                _ => 0
+            };
+            Assert.Equal(expected, definition.Tables.Count(t => t.SharedStorageNames.Any()));
+        }
+    }
+
+    [Theory]
+    [InlineData("L33XEH000", 0xA718, 0xA590, 0xD418)]
+    [InlineData("L35HEH000", 0xA718, 0xA590, 0xD418)]
+    [InlineData("L37JEF000", 0xA714, 0xA58C, 0xD414)]
+    public void Gen1SharedThresholdsFollowEachLayout(string calibration, int app2, int app3, int load)
+    {
+        var doc = Open(calibration);
+        CheckPair(doc, app2, "Closed Loop Open Loop APP Threshold 2", "Closed Loop Open Loop APP Threshold 4");
+        CheckPair(doc, app3, "Closed Loop Open Loop APP Threshold 3", "Closed Loop Open Loop APP Threshold 5");
+        CheckPair(doc, load, "Closed Loop Load Limit 2", "Closed Loop Open Loop Load Threshold 3");
+    }
+
+    [Theory]
+    [InlineData("L3CGEE000")]
+    [InlineData("L3ECEA000")]
+    public void Gen2SharedEnrichmentMapsUseOneRangePerPair(string calibration)
+    {
+        var doc = Open(calibration);
+        CheckPair(doc, 0xD1970, "Enrichment Multiplier - Cold Start and Warmup", "Enrichment Multiplier - Supplemental");
+        CheckPair(doc, 0xD11A8, "Supplemental Fuel Enrichment - Load Multiplier 1 - Alternate Mode", "Supplemental Fuel Enrichment - Load Multiplier 2");
+    }
+
+    private static void CheckPair(RomEditor doc, int address, string first, string second)
+    {
+        var before = doc.Snapshot();
+        var a = doc.Definition.Tables.Single(t => t.Name == first);
+        var b = doc.Definition.Tables.Single(t => t.Name == second);
+        Assert.Equal(a.End, b.End);
+        foreach (var (edited, other) in new[] { (a, b), (b, a) })
+        {
+            Assert.Equal(address, edited.Address);
+            Assert.Equal(other.Name, Assert.Single(edited.SharedStorageNames));
+            doc.Apply([new(edited, 0, 1.25)], "Shared value");
+            Assert.Equal(1.25, doc.Read(other, 0));
+            Assert.True(doc.CellChanged(other, 0));
+            doc.Undo();
+            Assert.Equal(before, doc.Snapshot());
+        }
+    }
+
     [Theory, MemberData(nameof(Profiles))]
     public void NumericEditIsLocalizedAtomicAndUndoRestoresExactBytes(string calibration)
     {
