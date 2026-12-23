@@ -175,6 +175,18 @@ public partial class EditorWorkspace
         Check(OpenCount() == 1 && ReferenceEquals(table, period) && beforeClose.AsSpan().SequenceEqual(reopened.Snapshot()),
             "Close other maps keeps the active view even when it must take the first pane");
         reopened.Undo();
+        foreach (var shared in reopened.Definition.Tables.Where(t => t.FormerNames.Count == 2))
+        {
+            string first = $"{shared.Address:X}:{shared.FormerNames[0]}", second = $"{shared.Address:X}:{shared.FormerNames[1]}";
+            workspacePages[0] = workspacePages[0] with
+            {
+                Maps = [new() { Key = first, Pinned = true }, new() { Key = second, Pinned = false }],
+                Active = second, Expanded = first
+            };
+            ShowWorkspace(0); await Idle();
+            Check(OpenCount() == 1 && ReferenceEquals(activeMap?.table, shared) && ReferenceEquals(expandedMap?.Editor.table, shared),
+                "Both former names restore one map at the saved address");
+        }
         return cases;
     }
 }

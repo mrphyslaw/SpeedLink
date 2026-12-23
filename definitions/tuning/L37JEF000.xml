@@ -48,7 +48,7 @@
       </table>
       <description>Load threshold by engine speed used by closed-loop transition logic.</description>
     </table>
-    <table type="2D" name="Closed Loop Load Limit 2" category="Absolute Limits" storageaddress="0xd414" storagetype="float" endian="big" sizex="14" userlevel="1">
+    <table type="2D" name="Closed Loop Load Limit 2 / Open Loop Load Threshold 3" category="Absolute Limits" storageaddress="0xd414" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM" sizex="14">
         <data>500</data>
@@ -66,7 +66,7 @@
         <data>6500</data>
         <data>7000</data>
       </table>
-      <description>Load threshold by engine speed used by closed-loop transition logic.</description>
+      <description>One edit changes both Closed Loop Load Limit 2 and Closed Loop Open Loop Load Threshold 3. Load threshold by engine speed used by closed-loop transition logic. Also listed previously under Fueling / Transition.</description>
     </table>
     <table type="2D" name="Closed Loop Load Limit 3" category="Absolute Limits" storageaddress="0xd3a4" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -108,7 +108,7 @@
       </table>
       <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
     </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 2" category="Absolute Limits" storageaddress="0xa714" storagetype="float" endian="big" sizex="14" userlevel="1">
+    <table type="2D" name="Closed Loop Open Loop APP Thresholds 2 and 4" category="Absolute Limits" storageaddress="0xa714" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM (RPM)" sizex="14">
         <data>500</data>
@@ -126,9 +126,9 @@
         <data>6500</data>
         <data>7000</data>
       </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
+      <description>One edit changes both Closed Loop Open Loop APP Threshold 2 and Closed Loop Open Loop APP Threshold 4. Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
     </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 3" category="Absolute Limits" storageaddress="0xa58c" storagetype="float" endian="big" sizex="14" userlevel="1">
+    <table type="2D" name="Closed Loop Open Loop APP Thresholds 3 and 5" category="Absolute Limits" storageaddress="0xa58c" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM (RPM)" sizex="14">
         <data>500</data>
@@ -146,47 +146,7 @@
         <data>6500</data>
         <data>7000</data>
       </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
-    </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 4" category="Absolute Limits" storageaddress="0xa714" storagetype="float" endian="big" sizex="14" userlevel="1">
-      <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="RPM (RPM)" sizex="14">
-        <data>500</data>
-        <data>1000</data>
-        <data>1500</data>
-        <data>2000</data>
-        <data>2500</data>
-        <data>3000</data>
-        <data>3500</data>
-        <data>4000</data>
-        <data>4500</data>
-        <data>5000</data>
-        <data>5500</data>
-        <data>6000</data>
-        <data>6500</data>
-        <data>7000</data>
-      </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
-    </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 5" category="Absolute Limits" storageaddress="0xa58c" storagetype="float" endian="big" sizex="14" userlevel="1">
-      <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="RPM (RPM)" sizex="14">
-        <data>500</data>
-        <data>1000</data>
-        <data>1500</data>
-        <data>2000</data>
-        <data>2500</data>
-        <data>3000</data>
-        <data>3500</data>
-        <data>4000</data>
-        <data>4500</data>
-        <data>5000</data>
-        <data>5500</data>
-        <data>6000</data>
-        <data>6500</data>
-        <data>7000</data>
-      </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
+      <description>One edit changes both Closed Loop Open Loop APP Threshold 3 and Closed Loop Open Loop APP Threshold 5. Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.</description>
     </table>
     <table type="1D" name="Closed Loop Open Loop Transition Timer 1" category="Absolute Limits" storageaddress="0x897e" storagetype="uint8" endian="big" sizex="1" userlevel="1">
       <scaling units="s" expression="x*0.1+(0)" to_byte="(x-(0))/0.1" format="0.0000" fineincrement="0.1" coarseincrement="0.5" />
@@ -3253,26 +3213,6 @@
       <description>Load threshold by RPM that triggers transition to open-loop fueling.</description>
     </table>
     <table type="2D" name="Closed Loop Open Loop Load Threshold 2" category="Fueling / Transition" storageaddress="0xa5fc" storagetype="float" endian="big" sizex="14" userlevel="1">
-      <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="RPM" sizex="14">
-        <data>500</data>
-        <data>1000</data>
-        <data>1500</data>
-        <data>2000</data>
-        <data>2500</data>
-        <data>3000</data>
-        <data>3500</data>
-        <data>4000</data>
-        <data>4500</data>
-        <data>5000</data>
-        <data>5500</data>
-        <data>6000</data>
-        <data>6500</data>
-        <data>7000</data>
-      </table>
-      <description>Load threshold by RPM that triggers transition to open-loop fueling.</description>
-    </table>
-    <table type="2D" name="Closed Loop Open Loop Load Threshold 3" category="Fueling / Transition" storageaddress="0xd414" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM" sizex="14">
         <data>500</data>

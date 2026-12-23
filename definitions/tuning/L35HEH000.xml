@@ -50,7 +50,7 @@
 
 Values are relative engine load, not boost pressure.</description>
     </table>
-    <table type="2D" name="Closed Loop Load Limit 2" category="Absolute Limits" storageaddress="0xd418" storagetype="float" endian="big" sizex="14" userlevel="1">
+    <table type="2D" name="Closed Loop Load Limit 2 / Open Loop Load Threshold 3" category="Absolute Limits" storageaddress="0xd418" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM" sizex="14">
         <data>500</data>
@@ -68,9 +68,9 @@ Values are relative engine load, not boost pressure.</description>
         <data>6500</data>
         <data>7000</data>
       </table>
-      <description>Load threshold by engine speed used by closed-loop transition logic.
+      <description>One edit changes both Closed Loop Load Limit 2 and Closed Loop Open Loop Load Threshold 3. Load threshold by engine speed used by closed-loop transition logic.
 
-Values are relative engine load, not boost pressure.</description>
+Values are relative engine load, not boost pressure. Also listed previously under Fueling / Transition.</description>
     </table>
     <table type="2D" name="Closed Loop Load Limit 3" category="Absolute Limits" storageaddress="0xd3a8" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -116,7 +116,7 @@ Values are relative engine load, not boost pressure.</description>
 
 Values are pedal percent on a 0–100 scale. Raising a threshold requires more pedal demand to qualify this transition.</description>
     </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 2" category="Absolute Limits" storageaddress="0xa718" storagetype="float" endian="big" sizex="14" userlevel="1">
+    <table type="2D" name="Closed Loop Open Loop APP Thresholds 2 and 4" category="Absolute Limits" storageaddress="0xa718" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM (RPM)" sizex="14">
         <data>500</data>
@@ -134,11 +134,11 @@ Values are pedal percent on a 0–100 scale. Raising a threshold requires more p
         <data>6500</data>
         <data>7000</data>
       </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.
+      <description>One edit changes both Closed Loop Open Loop APP Threshold 2 and Closed Loop Open Loop APP Threshold 4. Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.
 
 Values are pedal percent on a 0–100 scale. Raising a threshold requires more pedal demand to qualify this transition.</description>
     </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 3" category="Absolute Limits" storageaddress="0xa590" storagetype="float" endian="big" sizex="14" userlevel="1">
+    <table type="2D" name="Closed Loop Open Loop APP Thresholds 3 and 5" category="Absolute Limits" storageaddress="0xa590" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM (RPM)" sizex="14">
         <data>500</data>
@@ -156,51 +156,7 @@ Values are pedal percent on a 0–100 scale. Raising a threshold requires more p
         <data>6500</data>
         <data>7000</data>
       </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.
-
-Values are pedal percent on a 0–100 scale. Raising a threshold requires more pedal demand to qualify this transition.</description>
-    </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 4" category="Absolute Limits" storageaddress="0xa718" storagetype="float" endian="big" sizex="14" userlevel="1">
-      <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="RPM (RPM)" sizex="14">
-        <data>500</data>
-        <data>1000</data>
-        <data>1500</data>
-        <data>2000</data>
-        <data>2500</data>
-        <data>3000</data>
-        <data>3500</data>
-        <data>4000</data>
-        <data>4500</data>
-        <data>5000</data>
-        <data>5500</data>
-        <data>6000</data>
-        <data>6500</data>
-        <data>7000</data>
-      </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.
-
-Values are pedal percent on a 0–100 scale. Raising a threshold requires more pedal demand to qualify this transition.</description>
-    </table>
-    <table type="2D" name="Closed Loop Open Loop APP Threshold 5" category="Absolute Limits" storageaddress="0xa590" storagetype="float" endian="big" sizex="14" userlevel="1">
-      <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="RPM (RPM)" sizex="14">
-        <data>500</data>
-        <data>1000</data>
-        <data>1500</data>
-        <data>2000</data>
-        <data>2500</data>
-        <data>3000</data>
-        <data>3500</data>
-        <data>4000</data>
-        <data>4500</data>
-        <data>5000</data>
-        <data>5500</data>
-        <data>6000</data>
-        <data>6500</data>
-        <data>7000</data>
-      </table>
-      <description>Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.
+      <description>One edit changes both Closed Loop Open Loop APP Threshold 3 and Closed Loop Open Loop APP Threshold 5. Accelerator-pedal position threshold by RPM that triggers transition to open-loop fueling.
 
 Values are pedal percent on a 0–100 scale. Raising a threshold requires more pedal demand to qualify this transition.</description>
     </table>
@@ -3483,28 +3439,6 @@ Values are degrees before compression top dead center. Larger positive angles oc
 Values are relative engine load, not boost pressure.</description>
     </table>
     <table type="2D" name="Closed Loop Open Loop Load Threshold 2" category="Fueling / Transition" storageaddress="0xa600" storagetype="float" endian="big" sizex="14" userlevel="1">
-      <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <table type="Static X Axis" name="RPM" sizex="14">
-        <data>500</data>
-        <data>1000</data>
-        <data>1500</data>
-        <data>2000</data>
-        <data>2500</data>
-        <data>3000</data>
-        <data>3500</data>
-        <data>4000</data>
-        <data>4500</data>
-        <data>5000</data>
-        <data>5500</data>
-        <data>6000</data>
-        <data>6500</data>
-        <data>7000</data>
-      </table>
-      <description>Load threshold by RPM that triggers transition to open-loop fueling.
-
-Values are relative engine load, not boost pressure.</description>
-    </table>
-    <table type="2D" name="Closed Loop Open Loop Load Threshold 3" category="Fueling / Transition" storageaddress="0xd418" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="RPM" sizex="14">
         <data>500</data>

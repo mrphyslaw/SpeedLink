@@ -129,7 +129,8 @@ public partial class EditorWorkspace : UserControl
         MapTree.Items.Clear(); if (document is null) return;
         string query = SearchBox.Text.Trim();
         mapBrowserFiltered = query.Length > 0 || ChangedOnly.IsChecked == true;
-        var filtered = document.Definition.Tables.Where(t => (query.Length == 0 || (t.Name + " " + t.Category + " " + t.Description).Contains(query, StringComparison.OrdinalIgnoreCase)) &&
+        var filtered = document.Definition.Tables.Where(t => (query.Length == 0 || (t.Name + " " + t.Category + " " + t.Description).Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            t.FormerNames.Any(name => name.Contains(query, StringComparison.OrdinalIgnoreCase))) &&
             (ChangedOnly.IsChecked != true || document.TableChanged(t, Baseline))).ToArray();
         var header = (DataTemplate)FindResource("MapBrowserHeader");
         BuildMapFolders(MapTree, filtered.Select(t => (Map: t, Folders: CategoryFolders(t.Category))).ToArray(), 0, "", header);
@@ -219,7 +220,9 @@ public partial class EditorWorkspace : UserControl
                 1 => $"Shares ROM storage with {linkedMaps[0]}. Editing either table changes both.",
                 _ => $"Shared ROM bytes. Edits also change {string.Join(", ", linkedMaps)}."
             };
-            SharedStorageWarning.Visibility = linkedMaps.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (table?.FormerNames.Count == 2)
+                SharedStorageWarning.Text = (table.SharedEditNotice + " " + SharedStorageWarning.Text).TrimEnd();
+            SharedStorageWarning.Visibility = SharedStorageWarning.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             if (document is null || table is null)
             {
                 MapTitle.Text = "Select a map"; RefreshAxes(); HelpText.Text = "Choose a map from the list.";
@@ -384,6 +387,22 @@ public partial class EditorWorkspace : UserControl
         await CheckMapBrowserAccess(path, folder);
         CheckNoMapHelp();
         var doc = document!; var scalar = doc.Definition.Tables.First(t => t.Kind == "1D" && t.Storage == "float");
+        foreach (var shared in doc.Definition.Tables.Where(t => t.FormerNames.Count > 0))
+        {
+            foreach (string name in shared.FormerNames)
+            {
+                SearchBox.Text = name;
+                if (MapTreeEntries(MapTree).Count(row => row.Tag is TuningTable) != 1 ||
+                    !MapTreeEntries(MapTree).Any(row => ReferenceEquals(row.Tag, shared)))
+                    throw new InvalidOperationException("Former name did not resolve to one map: " + name);
+            }
+            SearchBox.Clear();
+            OpenTable(shared); UpdateLayout();
+            if (!SharedStorageWarning.IsVisible || SharedStorageWarning.Text != shared.SharedEditNotice ||
+                !HelpText.Text.StartsWith(shared.SharedEditNotice, StringComparison.Ordinal) ||
+                HelpText.Text.LastIndexOf(shared.SharedEditNotice, StringComparison.Ordinal) != 0)
+                throw new InvalidOperationException("Expected a single shared edit notice for " + shared.Name);
+        }
         foreach (var linked in doc.Definition.Tables.Where(t => t.SharedStorageNames.Any()))
         {
             OpenTable(linked); UpdateLayout();
