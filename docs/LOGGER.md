@@ -37,7 +37,7 @@ running-engine sampling behavior still require validation.
 
 ## Start logging
 
-1. Select your adapter in the shared dropdown and choose **Connect**. Open **Logging → Live**.
+1. Select your adapter in the shared dropdown and choose **Connect**.
 2. Open **Logging → Live**, then **Load current ECU ROM…**. Select a full backup of the
    image currently installed in the ECU. SpeedLink selects its profile and reads its MAP calibration.
 3. Select parameters and display units. **Essentials** is a tuning preset;

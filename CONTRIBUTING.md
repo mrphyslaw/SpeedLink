@@ -4,9 +4,10 @@ Release packaging, failure artifacts and reviewed dependency updates are describ
 in [maintenance](docs/MAINTENANCE.md). Unexpected crashes must be captured locally
 without uploading data, copying firmware or silently continuing after a fatal error.
 
-SpeedLink supports ROM reading, logging, offline editing, and flashing and
-recovery for the nine bundled Gen 1 layouts. Gen 2 programming is planned and
-requires independent qualification.
+SpeedLink supports reading, editing, logging, engine diagnostics and separate
+[Gen 1](docs/FLASHING.md) and [Gen 2](docs/GEN2_FLASHING.md) programming workflows.
+See the [13 bundled layouts](docs/SUPPORTED_ROMS.md) and
+[adapter test coverage](docs/ADAPTERS.md) before making compatibility claims.
 
 The current app uses C#/.NET and WPF. Use the SDK pinned in `dotnet/global.json`.
 From `dotnet/`, run:
@@ -14,6 +15,7 @@ From `dotnet/`, run:
 ```powershell
 dotnet restore SpeedLink.slnx --locked-mode
 dotnet test SpeedLink.slnx -c Release --no-restore --logger "trx;LogFileName=CSharp.trx" --results-directory TestResults
+./tools/Verify-Regression.ps1 -Results TestResults/CSharp.trx
 ./tools/Verify-RomSaveIntegrity.ps1 -Results TestResults/CSharp.trx
 ./tools/Publish-Windows.ps1 -Output publish
 ```
@@ -35,8 +37,8 @@ Keep protocol models in `dotnet/tests/SpeedLink.Tests`. The standalone desktop
 smoke test uses its own synthetic peer with no adapter access.
 
 Keep reader and logger allowlists read-only. Restrict programming requests to
-the dedicated Gen 1 workflow and record physical qualification separately from
-synthetic test results.
+the dedicated programming workflow for each generation. Record physical
+qualification separately from synthetic test results.
 
 Do not commit firmware dumps, customer backups, VINs, credentials, commercial
 assemblies, vendor drivers or local research archives. Share a minimal synthetic

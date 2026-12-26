@@ -10,8 +10,8 @@ Editing and logging support are separate from reading support.
 
 This workflow is for Mazda MZR DISI ECUs using a compatible Gen 1 or Gen 2 1 MiB read protocol.
 An unknown calibration is welcome; a different ECU family or ROM size may need
-a different reader. If you intend to flash a supported Gen 1 ECU, keep the
-complete backup folder and follow the [flashing guide](FLASHING.md).
+a different reader. Keep the complete backup folder before writing. Follow
+the [Gen 1](FLASHING.md) or [Gen 2](GEN2_FLASHING.md) flashing guide.
 
 ## 1. Get ready
 

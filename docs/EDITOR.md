@@ -2,14 +2,14 @@
 
 Edit a supported ROM without an adapter. SpeedLink keeps the original file and
 exports each revision as a new file with mandatory ROM-specific checksum/integrity checks.
-To write an export to a supported Gen 1 ECU, use the original verified backup
-from that ECU and follow the [flashing guide](FLASHING.md).
+To write an export, keep the original verified backup from the same ECU and
+follow the [Gen 1](FLASHING.md) or [Gen 2](GEN2_FLASHING.md) guide.
 
 **Checksum correction is automatic and mandatory on every ROM export, including
 saves without table edits. There is no setting to disable it.** Gen 1 saves always
-recalculate the established correction word. L3CGEE000 saves verify the native
-code checksum and markers and update the established correction word when
-needed for edits to its six MAP scaling controls. The program signature guards
+recalculate the established correction word. Gen 2 saves verify the native
+code checksum and markers and correct the sum when needed, including after
+edits to MAP scaling controls. The program signature guards
 the surrounding code. SpeedLink verifies each saved file and preserves the original.
 
 This guide is also included in the app: choose **Help → Editor guide**.
@@ -354,7 +354,7 @@ backup if you intend to flash a modified copy. [Flashing guide](FLASHING.md)
 Under **Idle**, the **Idle RPM Target - In Gear** and **Idle RPM Target - Neutral**
 maps use current coolant temperature and coolant temperature at startup.
 
-Use **Definitions → Import…** to install an editor XML update for a supported
+Use **Tools → Manage definitions… → Import…** to install an editor XML update for a supported
 layout. Save open work before reopening the ROM to use it; importing does not
 change existing edits or their definition. [Definition import](DEFINITIONS.md)
 explains supported files and restoring a bundled copy.
@@ -366,10 +366,13 @@ overlays are not included. Offline checks do not validate engine behavior.
 
 ## Gen 2 integrity checks
 
-L3CGEE000 uses mandatory native code-sum and marker validation on every export.
-Calibration edits are outside the code sum. Invalid code is rejected without
-repair; additional calibration-integrity rules are not established. See the
-[Gen 2 guide](GEN2.md). Its 155 DTC controls govern reporting, not readiness.
+L3CGEE000 and L3ECEA000 exports validate the recognized program layout,
+application markers and native code sum. SpeedLink corrects the sum when
+needed and verifies the saved copy. The MAP scaling coefficients are inside
+the native sum. Calibration tables above `0x0C0000` are outside it. See
+[Gen 2 integrity checks](GEN2.md#editor-and-integrity).
+
+## L3M6EG000 integrity checks
 
 For L3M6EG000, every save corrects the native big-endian program sum over
 0x3F000–0xFFFFF using reserved padding at 0xFFFF4. The range start contains live

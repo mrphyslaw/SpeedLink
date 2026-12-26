@@ -1,19 +1,20 @@
 # Navigation and shared connection
 
-SpeedLink has four sections across the top. The adapter dropdown and
-**Connect / Disconnect** stay available in all four. Choose the COM port for vLinker FS, the COM port and baud for OBDLink EX,
-or an installed J2534 PassThru device (including Openport and experimental
-Mongoose) in the same list. vLinker FS connects at 115200 baud. The top bar shows the selected port or driver. SpeedLink
-remembers the last valid selection and checks that it is available when you
-open the app. Use **Set up adapter** when a selection is missing and **Refresh
-devices** after reconnecting USB or installing a driver.
+SpeedLink has four sections across the top. All share the adapter list and
+**Connect / Disconnect**. Choose a COM port for vLinker FS or OBDLink EX.
+Only OBDLink EX shows the initial baud setting. Select Openport, Mongoose
+or another compatible J2534 device directly by name.
+
+SpeedLink remembers the last valid selection. If a J2534 driver disappears,
+use **Set up adapter** to choose a device or restore the driver and select
+**Refresh devices**. See [adapter requirements](ADAPTERS.md).
 
 | Section | Views and actions |
 | --- | --- |
 | **ECU** | **Diagnostics**, **Read backup**, and **Saved backups** |
 | **Editor** | Maps, named layouts, and **ROM information…** beside Save copy |
 | **Logging** | **Live** and **Recordings** |
-| **Flash & Recovery** | Gen 1 writing, recovery-state checks, and stock recovery |
+| **Flash & Recovery** | Gen 1 writing, recovery and saved-write verification, plus **Gen 2 flashing & recovery…** |
 
 ![Editor with four top sections and shared adapter controls](images/navigation-editor.png)
 
@@ -57,7 +58,7 @@ navigation are locked. The flashing workflow retains its own stage-dependent Sto
 rules and confirmation prompts. When its transport closes, the shared controls
 show Disconnected; reconnect there for normal ECU communication. For Gen 2 L3ECEA000/L3CGEE000, choose **Gen 2 flashing & recovery…** in this
 section. It opens the dedicated Gen 2 window after releasing an idle shared
-connection. See [flashing and recovery](FLASHING.md).
+connection. See the [Gen 1](FLASHING.md) and [Gen 2](GEN2_FLASHING.md) guides.
 
 ## Existing shortcuts and settings
 
@@ -74,10 +75,9 @@ Existing navigation shortcuts still open the corresponding grouped view:
 | Ctrl+7 | Flash & Recovery |
 | Ctrl+8 | ECU → Diagnostics |
 
-Custom bindings remain under **Tools → Keyboard shortcuts**. Map panes, pins,
-workspace tabs, browser sizing and appearance use their existing settings. The
-old application-sidebar collapse preference is obsolete; it does not reset map
-layouts. Ctrl+B still hides or restores the editor's map browser.
+Customize bindings under **Tools → Keyboard shortcuts…**. Ctrl+B hides or
+restores the map browser. Use **View → Map cell colors** to switch between
+green-low and red-low shading. Your workspace tabs and pinned maps stay in place.
 
 ![Shared adapter settings available from every section](images/shared-connection.png)
 
