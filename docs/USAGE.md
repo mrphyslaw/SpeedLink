@@ -29,7 +29,7 @@ before opening its exclusive programming transport. Active logging or reading
 blocks that handoff. Merely opening the section does not disconnect the adapter.
 After the programming transport closes, the shared controls show Disconnected;
 connect again when normal ECU communication is needed.
-See the [navigation guide](NAVIGATION.md) and [flashing guide](FLASHING.md).
+See [navigation](NAVIGATION.md), [Gen 1 flashing](FLASHING.md) and [Gen 2 flashing](GEN2_FLASHING.md).
 
 ## Read or clear engine fault codes
 
@@ -168,7 +168,7 @@ Choose **Help**, then select Getting started, Editor or Logger. In the editor,
 **Map → Map information…** or F1 explains the active map; **Help → Editor guide** opens the full
 editing instructions.
 
-**Definitions → Import…** installs editor XML or logger JSON updates for
+**Tools → Manage definitions… → Import…** installs editor XML or logger JSON updates for
 supported layouts. Save open work, then reopen the ROM to use an editor update;
 reload the current ECU ROM for a logger update. Imported copies live under
 `data/definitions`; bundled copies remain available. See
@@ -193,18 +193,20 @@ identifier and encoder checks. Physical Gen 2 logger validation is pending. Know
 choose their reader automatically. For an unknown compatible Gen 2 ECU, select
 **Gen 2 read protocol (experimental)** under **ECU → Read backup**. Both read passes must match.
 Gen 2 saves validate the supported code layout and markers and correct the
-native code checksum when needed. Choose **Help → Gen 2 (experimental)**
-for scope, exclusions and pending real ECU validation.
+native code checksum when needed. Choose **Help → Gen 2 flashing guide**
+for the programming workflow or see [Gen 2 coverage](GEN2.md) for limitations.
 
 ## L3M6EG000
 
-L3M6EG000 / L3M6EG000L3T60A1 includes 863 editor controls and a 33-parameter
+L3M6EG000 / L3M6EG000L3T60A1 includes 865 editor controls and a 35-parameter
 stock-ROM logger. Open your complete 1 MiB backup; its filename does not select
 the definition. Every editor save corrects and verifies the native program sum.
 The vehicle-specific identification record remains unchanged.
 
-The logger makes 30 sequential requests per full scan. Desired fuel rail
+The 35 channels use 30 enhanced identifiers. Batching the five supported
+standard aliases reduces a complete scan to 26 requests. Desired fuel rail
 pressure, fuel injection amount, ambient temperature, catalyst temperature and
 neutral switch are unavailable through this checked stock interface. They are
 not substituted with zeros. Load the current matching backup for MAP calibration.
-Live ECU query acceptance, physical readings and rates still need testing.
+Queries and recording passed on one bench ECU. Physical sensor accuracy and
+running-engine rates are still unverified. See [measured results](LOGGER_PERFORMANCE.md).

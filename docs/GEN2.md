@@ -1,21 +1,26 @@
 # Experimental Gen 2 support
 
-L3CGEE000 has a Gen 2 editor definition and a stock-ROM logger. L3ECEA000 adds
-293 tuning entries and 156 DTC controls with native checksum correction on save.
-It also has a 26-channel stock-ROM logger with its own native identifiers,
-MAP calibration and code guards. [Gen 2 flashing and recovery](GEN2_FLASHING.md) is available for L3ECEA000 and
-L3CGEE000 through Tactrix, vLinker FS, and experimental OBDLink EX.
-L3ECEA000 passed the recorded bench
-write/recovery tests; L3CGEE000 physical qualification is pending. Reading uses a
-separate Gen 2 application protocol. Gen 2 logger sensor values and update rates
-remain unverified. See the [bench test scope](GEN2_BENCH_TESTS.md) before programming.
+Both supported Gen 2 layouts use their own read protocol and a separate
+[Gen 2 flashing and recovery window](GEN2_FLASHING.md).
+
+| Calibration | Tuning entries | DTC controls | Logger channels | Physical write and recovery tests |
+| --- | ---: | ---: | ---: | --- |
+| L3CGEE000 | 293 | 155 | 24 | Pending |
+| L3ECEA000 | 293 | 156 | 26 | Passed on a bench ECU with Tactrix and vLinker FS |
+
+Select **Flash & Recovery → Gen 2 flashing & recovery…**. Both layouts
+require a verified original backup from the same ECU and two full readbacks
+after programming. OBDLink EX, Mongoose-Plus ISO/CAN3 and other compatible
+third-party J2534 interfaces are experimental. See the [adapter guide](ADAPTERS.md)
+and [bench results](GEN2_BENCH_TESTS.md). Physical logger sensor accuracy
+and update rates are still unverified.
 
 ## Standard engine diagnostics
 
 The **Diagnostics** page uses normal OBD services independently of the Gen 2
 ROM reader and programming workflows. No ROM file is needed.
-Service support depends on the ECU. Gen 2 hardware qualification is pending;
-unsupported services and communication errors remain explicit.
+Service support depends on the ECU. Physical Gen 2 diagnostics tests are pending.
+The app reports unsupported services and communication errors separately.
 [Engine diagnostics guide](DIAGNOSTICS.md)
 
 ## Read a ROM
@@ -93,9 +98,10 @@ calculated-channel vectors cover every offered channel. The current backup
 binds its own MAP gain and offset; the L3CGEE000 calibration is not substituted.
 Physical query acceptance, sensor accuracy and rates remain pending.
 
-Manifold pressure uses a stock diagnostic byte with 1 kPa resolution and a
-255 kPa ceiling. Boost is manifold minus barometric pressure, requiring fresh
-inputs. Unsupported, missing, stale or malformed responses never become zero
+Manifold pressure uses a stock diagnostic byte with 1 kPa resolution.
+Boost is manifold pressure minus barometric pressure. At the 255 kPa MAP
+ceiling the direct reading stays visible. Live data, CSV recordings and replay
+leave boost blank and report saturation until fresh inputs return below the ceiling. Unsupported, missing, stale or malformed responses never become zero
 measurements. Requested polling rates are targets, not verified ECU rates.
 Logging uses normal application identifiers without security or session changes.
 

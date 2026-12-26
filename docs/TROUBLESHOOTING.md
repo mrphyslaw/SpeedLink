@@ -1,14 +1,23 @@
 # Report a problem
 
-For a Gen 1 flash or recovery failure, record the stage, acknowledged byte
-count, adapter, calibration and exact error. Keep the write run folder and the
-original verified backup private. Follow the [recovery guide](FLASHING.md)
-before issuing another write. Include a reviewed support ZIP if one is
-available for a related connection session.
+For a flashing or recovery failure, note the generation, calibration, adapter,
+last stage, acknowledged byte count and exact error. Keep the original backup
+and run folder private. Follow the [Gen 1](FLASHING.md#recover-an-interrupted-write)
+or [Gen 2](GEN2_FLASHING.md) recovery instructions before attempting another write.
 
-SpeedLink saves diagnostic details automatically whenever you choose **Connect &
-identify**. Capture begins before the adapter driver opens. You do not need to
-enable a debug mode or successfully connect first.
+SpeedLink starts a diagnostic session when you choose **Connect**. Capture
+begins before the driver opens, so you can report a failed connection even
+if identification never finished.
+
+## Device missing from the list
+
+- **vLinker FS or OBDLink EX** — Install the manufacturer's USB driver,
+  reconnect USB and select **Refresh devices**. Choose the matching COM port.
+  SpeedLink manages the vLinker FS baud rate automatically.
+- **J2534** — Look for the device name in the shared adapter list. Check
+  the [driver requirements](ADAPTERS.md#j2534-passthru). A 64-bit-only driver
+  cannot be loaded by the 32-bit application. If a saved driver disappears,
+  restore it and refresh or choose a different device explicitly.
 
 ## Send a support report
 

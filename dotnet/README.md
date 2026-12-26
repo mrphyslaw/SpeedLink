@@ -8,7 +8,7 @@ A definition is not required to dump a ROM. Two matching full 1 MiB reads are re
 
 **Editor** opens thirteen bundled layouts for offline editing, including the
 experimental Gen 2 L3CGEE000/L3ECEA000 profiles and the Mazda CX-7 L37JEF000.
-**ROM checks → Inspect ROM…** opens known or unknown complete 1 MiB images for
+**Tools → ROM checks → Inspect ROM…** opens known or unknown complete 1 MiB images for
 inspection. Known layouts have guarded checks and separate checksum-corrected-copy
 export; unknown layouts have no guessed checksum. Vehicle match and factory
 provenance remain unverified.
@@ -38,7 +38,7 @@ The **Logger** workspace provides 35–40 parameters for each of the eleven Gen 
 profiles, 24 for L3CGEE000 Gen 2 and 26 for L3ECEA000 Gen 2. It shows measured host sample rates and
 supports selectable units, up to six synchronized plots and CSV recording.
 Load the ECU's current matching ROM backup for MAP calibration.
-The CX-7 L37JEF000 provides 36 parameters and uses its own MAP binding.
+The CX-7 L37JEF000 provides 38 parameters and uses its own MAP binding.
 Live ECU calibration identity must match. See the [logger guide](../docs/LOGGER.md).
 ROM reads require an engine-stopped connection; logging uses the normal application
 session and can run with the engine running. Read-only query and recording
@@ -47,7 +47,7 @@ sensor accuracy remain to be checked.
 
 ## Engine diagnostics
 
-**Diagnostics** (Ctrl+8) reads and clears engine ECU fault codes, shows MIL and
+**ECU → Diagnostics** (Ctrl+8) reads and clears engine ECU fault codes, shows MIL and
 readiness status, captures supported freeze-frame values and exports JSON reports.
 It needs no ROM file. Clearing retains current data, checks zero RPM, sends once
 and rescans. [Guide](../docs/DIAGNOSTICS.md)
@@ -61,7 +61,7 @@ a dedicated value/state card; small grids and previews stay proportional to the
 data. Fit map, the draggable preview divider and floating panels control the
 workspace. Map info or F1 opens contextual help, with links to relevant
 [tuning guide](../docs/TUNING_HELP.md) topics. Saves create new verified copies.
-Gen 1 exports correct and verify the checksum. L3CGEE000 exports validate the
+Gen 1 exports correct and verify the checksum. Both Gen 2 layouts validate the
 guarded program and markers and correct the native code sum when needed.
 Original files are preserved.
 Program-area signatures reject incompatible patched layouts while allowing
@@ -103,7 +103,7 @@ GPL-3.0-or-later. See the repository LICENSE and this folder’s ATTRIBUTIONS.md
 ## Diagnostic support reports
 
 Capture starts before driver open and uses a bounded background writer in
-`data/diagnostics`. Connection provides a session picker, readable report preview,
+`data/diagnostics`. **Help → Export support report…** opens a session picker, report preview,
 ZIP export and a link to the problem-report form. See the
 [reporting guide](../docs/TROUBLESHOOTING.md). `Test-SupportUi.ps1` exercises saved
 failure selection and export with the native UI and standalone build. Core tests

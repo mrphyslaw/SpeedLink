@@ -1,64 +1,71 @@
 # SpeedLink
 
-SpeedLink is an open-source Windows tool for backing up, editing, and logging
-Mazdaspeed and Mazda MPS ECUs. It also reads and clears engine fault codes
-and supports flashing and recovery for compatible Gen 1 and Gen 2 ECUs.
+SpeedLink is a free, open-source Windows app for Mazdaspeed and Mazda MPS
+ECUs. Read and back up a ROM, edit maps, log live data, diagnose engine codes,
+and flash or recover a supported ECU.
 
-**[Download SpeedLink v0.8.0-alpha.27](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.27/SpeedLink.exe)** · A portable Windows EXE with the runtime included.
+**[Download SpeedLink v0.8.0-alpha.27 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.27/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.27) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
-[Release notes](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.27) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+Save the portable EXE in a writable folder. The .NET runtime is included.
+**Updating an existing installation?** Replace the EXE and keep the `data`
+folder beside it. This preserves your backups, settings, recordings and
+imported definitions.
 
-## Compatibility
+## Start here
 
-| ECU | Available workflows |
+| I want to… | Where to start |
 | --- | --- |
-| **Gen 1 Mazdaspeed3, Mazdaspeed6, and Mazda MPS** | Ten bundled ROM layouts support editing, stock ECU logging, flashing, and recovery. Flashing requires a verified original backup from the same ECU. |
-| **Gen 2 Mazdaspeed3 / Mazda3 MPS** | **L3CGEE000** supports experimental editing and a 24-parameter logger; **L3ECEA000** supports editing, checksum correction and a 26-channel logger, including calibration-window injector duty. Compatible Gen 2 ROMs can be backed up. Both layouts support flashing and stock recovery through Tactrix or vLinker FS. L3ECEA000 passed bench writing and early/late interrupted recovery; L3CGEE000 physical qualification is pending. L3ECEA000 logging has native ROM and offline workflow validation; physical query acceptance, sensor values and rates remain pending. |
-| **Mazda CX-7 2.3 DISI Turbo (2007 automatic, reported)** | **L37JEF000** supports verified backups, editing, stock ECU logging with 38 parameters, flashing, and stock recovery. Use a verified original backup from the same ECU for flashing. Physical CX-7 testing is pending. |
-| **Unknown compatible 1 MiB MZR DISI ROMs** | Select the appropriate read protocol to capture and verify a backup. Editing and logging require matching profiles. |
+| Edit a ROM offline | **File → Open ROM…** opens a supported 1 MiB file. Use **Save copy…** to keep the original. [Editor guide](docs/EDITOR.md) |
+| Read engine codes | Select the adapter in the top bar, then **ECU → Diagnostics → Connect & read codes**. No ROM is needed. [Diagnostics](docs/DIAGNOSTICS.md) |
+| Make my first backup | With ignition on and engine off, select **Connect**, then **ECU → Read backup → Read & verify backup**. Keep the complete folder after both reads match. [Backup guide](docs/DUMP_A_ROM.md) |
+| Log or replay data | In **Logging → Live**, load a backup of the ROM currently on the ECU. Use **Logging → Recordings** to open a CSV offline. [Logger guide](docs/LOGGER.md) |
+| Write or recover a ROM | Keep the verified original backup from the same ECU. Open **Flash & Recovery** and follow the [Gen 1 guide](docs/FLASHING.md) or the [Gen 2 guide](docs/GEN2_FLASHING.md). |
 
-Check your calibration against the [supported ROM list](docs/SUPPORTED_ROMS.md).
-Engine diagnostics can run with a supported adapter before you load a ROM.
+## Check compatibility
 
-**Adapters** · Vgate vLinker FS USB and Tactrix Openport 2.0 are the primary
-wired options. Choose a COM port for vLinker FS or select Openport directly
-by name. **OBDLink EX**, **Mongoose-Plus ISO/CAN3** and other compatible
-**J2534 PassThru devices** are experimental for diagnostics, backups, logging,
-and Gen 1 and Gen 2 flashing and recovery. Install the manufacturer's Windows
-driver first. See the [adapter guide](docs/ADAPTERS.md) for requirements and
-physical test coverage.
+SpeedLink includes **13 editor and logger profiles**. Check your exact
+[calibration ID and supported operations](docs/SUPPORTED_ROMS.md) before writing.
 
-## Getting started
+| ECU family | Included layouts | Flashing and recovery |
+| --- | --- | --- |
+| Gen 1 Mazdaspeed3, Mazdaspeed6 and Mazda MPS | 10 | Gen 1 workflow. Bench testing included L3M6EG000. |
+| Mazda CX-7 2.3 DISI Turbo | L37JEF000 | Gen 1 workflow. Offline validation only. |
+| Gen 2 Mazdaspeed3 / Mazda3 MPS | L3CGEE000 and L3ECEA000 | Separate Gen 2 window with two mandatory readbacks. L3ECEA000 passed bench writing and interrupted recovery. L3CGEE000 awaits physical testing. |
 
-1. Save **SpeedLink.exe** in a writable folder and open it.
-2. For ECU work, connect your adapter and select its COM port or driver in the
-   shared connection bar. Turn the ignition on with the engine stopped, then select **Connect**.
-3. Choose **ECU → Read backup → Read & verify backup**. SpeedLink verifies the
-   backup after two complete reads match. Keep the full backup folder in `data`
-   alongside the EXE.
-4. Use **ECU → Saved backups** to reopen the verified ROM in the Editor.
-   For live logging, load the ROM currently installed on the ECU in **Logging → Live**.
-   Read the [Gen 1](docs/FLASHING.md) or [Gen 2](docs/GEN2_FLASHING.md) flashing guide before writing.
+An unknown compatible ECU may still support a [two-pass backup](docs/DUMP_A_ROM.md).
+Reading it successfully does not establish editing, logging or flashing support.
 
-You can **open a supported ROM** in the Editor or **replay a saved CSV**
-from Logging with the adapter disconnected. When updating SpeedLink, replace
-the EXE and keep your existing `data` folder.
+## Choose an adapter
 
-### Video walkthrough · 7:53
+Install the manufacturer's Windows driver. All four sections share the adapter
+list in the top bar. Use **Refresh devices** after installing a driver.
 
-Follow a first backup through editing, logging, diagnostics, and Gen 1 recovery.
-The demo uses a stock Mazda ROM and simulated ECU sessions.
+| Adapter | What to select |
+| --- | --- |
+| Vgate vLinker FS USB | Select its COM port. SpeedLink handles baud automatically. |
+| Tactrix Openport 2.0 | Choose the installed Openport entry by name. |
+| OBDLink EX USB · experimental | Select its COM port and start at 115200 baud. |
+| Mongoose-Plus ISO/CAN3 and other compatible J2534 devices · experimental | Choose the device directly by name. A 32-bit J2534 04.04 driver advertising ISO 15765 is required. |
+
+**New in alpha.27** · Each compatible PassThru driver has its own entry.
+SpeedLink remembers the last device. If that driver disappears, restore it
+and refresh or choose another device explicitly. See [adapter requirements and test coverage](docs/ADAPTERS.md)
+before programming with an experimental adapter.
+
+## Video walkthrough · 7:53
+
+The captioned walkthrough covers backup, editing, logging, diagnostics and Gen 1
+recovery using a stock Mazda ROM and simulated ECU sessions. It predates the
+alpha.27 adapter list.
 
 https://github.com/user-attachments/assets/220d0312-ad01-48b8-8138-2b1ac9145a07
 
-## What you can do
+## Editor and guides
 
-| SpeedLink section | What it does | Guide |
-| --- | --- | --- |
-| **ECU** | Read and verify a backup, browse saved backups, and review engine fault codes, readiness, and freeze-frame data. | [Back up a ROM](docs/DUMP_A_ROM.md) · [Engine diagnostics](docs/DIAGNOSTICS.md) |
-| **Editor** | Find and compare maps, inspect 2D curves and 3D surfaces, and organize pinned maps in named workspaces. Save changes to a new file with a verified checksum. | [Editor](docs/EDITOR.md) · [Tuning](docs/TUNING_HELP.md) |
-| **Logging** | Record selected ECU parameters to CSV. Review recordings offline with synchronized plots, a shared cursor, and zoom. | [Logging and replay](docs/LOGGER.md) |
-| **Flash & Recovery** | Write a compatible ROM or restore the verified original after an interrupted write. | [Gen 1](docs/FLASHING.md) · [Gen 2](docs/GEN2_FLASHING.md) |
+Pin maps, save named layouts and compare changes with the original ROM.
+Use **F1** for the active map, **Tools → Keyboard shortcuts…** to customize
+keys, and **View → Map cell colors** to reverse the default green-low, red-high scale.
+See the [editor guide](docs/EDITOR.md) for layout options.
 
 [![SpeedLink editor with a shaded map grid and a named workspace](docs/editor/images/application-navigation.png)](docs/editor/README.md)
 

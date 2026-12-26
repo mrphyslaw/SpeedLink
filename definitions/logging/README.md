@@ -52,7 +52,7 @@ All 40 channels were reviewed. Native descriptors, selected encoders and payload
 
 The instruction tests use synthetic RAM and a bounded SH-2E model. The standard diagnostic bitmap refresh is held out, and unrelated extended capture/status paths are excluded. SR is modeled synchronously. These are not peripheral, scheduler, physical-adapter logger or real-ECU tests.
 
-**All 38 channels still need ECU testing.** Normal logging-session acceptance, physical values/units, sensor calibration, update rates, freshness and dropouts remain pending. The first desktop logger draft is integrated; see the [logger guide](../../docs/LOGGER.md). Integration tests do not change the per-channel ECU verification status.
+**All 40 L38KEH000 channels still need physical ECU testing.** Session acceptance, sensor calibration, update rates, freshness and dropouts remain pending. See the [logger guide](../../docs/LOGGER.md) for current operation and the [bench results](../../docs/LOGGER_PERFORMANCE.md) for the separate L3M6EG000 tests.
 
 ## Important decoding choices
 

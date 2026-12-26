@@ -1,24 +1,27 @@
 name: Problem / diagnostic report
-description: Report a connection, ROM read, Gen 1 programming, logger, editor or app problem.
+description: Report a connection, backup, Gen 1 or Gen 2 programming, diagnostics, logging, editor or app problem.
 title: "[Problem] Brief description"
 body:
   - type: markdown
     attributes:
       value: |
         Follow the [problem-report guide](https://github.com/mrphyslaw/SpeedLink/blob/main/docs/TROUBLESHOOTING.md).
-        In SpeedLink, choose **Connection → Export support report…**, select the failed session and save the ZIP.
-        You can export after restarting without reconnecting. For an unexpected app crash, use **Crash reports → Save crash ZIP…** in the top bar. Review attachments: this issue is public.
-        The ZIP retains factory security access; ROM payloads and recordings are excluded.
+        In SpeedLink, choose **Help → Export support report…**, select the failed session and save the ZIP.
+        You can export after restarting without reconnecting. For an unexpected app crash, use **Help → Crash reports… → Save crash ZIP…**. Review attachments before posting publicly.
+        The support ZIP includes factory security access messages. It excludes ROM payloads and recordings.
         For flashing or recovery, record the stage and acknowledged bytes. Keep the raw write run folder and original backup private.
   - type: dropdown
     id: operation
     attributes:
       label: What were you doing?
       options:
-        - Connect & identify
+        - Connect and identify the ECU
+        - Engine diagnostics
         - Read & verify backup
         - Gen 1 flash
         - Gen 1 stock recovery
+        - Gen 2 flash
+        - Gen 2 stock recovery
         - Live logging
         - Review a recording
         - Edit or save a ROM
@@ -37,7 +40,7 @@ body:
     id: hardware
     attributes:
       label: Adapter and driver
-      description: Include the model and driver version if known; use none for an offline editor problem. Do not post adapter serial numbers.
+      description: Enter "none" for offline issues. Otherwise include the model and driver version. For J2534, include the device name in the shared list and whether it is marked experimental. Omit serial numbers.
     validations:
       required: true
   - type: input
