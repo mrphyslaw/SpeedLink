@@ -21,8 +21,9 @@ you switch sections; the shared status strip and Stop action remain visible.
 Download **SpeedLink.exe** from [Releases](https://github.com/mrphyslaw/SpeedLink/releases)
 and keep it in a writable folder. Install your adapter manufacturer's driver,
 select the adapter in SpeedLink, and select its COM port for vLinker FS or
-experimental OBDLink EX. For Openport or Mongoose-Plus ISO/CAN3, choose
-**J2534** and that installed interface. Mongoose hardware validation is pending.
+experimental OBDLink EX. Select Openport, Mongoose-Plus ISO/CAN3 or another
+compatible J2534 device directly by name. J2534 devices other than the native
+Openport 2.0 are experimental.
 See the [testing guide](ADAPTERS.md).
 
 Have a full backup of the ROM currently installed in the ECU ready. If you need

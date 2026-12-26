@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-alpha.27
+
+- Choose a compatible installed J2534 PassThru device directly in the shared adapter list. SpeedLink remembers the driver and asks you to select a device if it disappears.
+- Mongoose-Plus ISO/CAN3 and other third-party J2534 interfaces are experimental for engine diagnostics, backups, logging, and Gen 1 and Gen 2 flashing and recovery. They need a 32-bit J2534 04.04 driver advertising ISO 15765. Physical programming tests remain pending. Openport 2.0 retains its existing support.
+- Select just the COM port for vLinker FS. SpeedLink manages its baud rate automatically. OBDLink EX retains its baud setting.
+- Update the test SDK and Visual Studio test runner.
+
 ## 0.8.0-alpha.26
 
 - The editor shows one table for each confirmed pair of shared thresholds and enrichment curves. Search by either old name or reopen an older workspace. The notice above the values and F1 help explain which entries change together. Numeric axes, scaling and editable ROM bytes are unchanged.

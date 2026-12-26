@@ -7,9 +7,9 @@ public enum J2534AdapterKind { Tactrix, MongoosePlusIsoCan3, Installed }
 
 public sealed record J2534Driver(string Name, string LibraryPath, J2534AdapterKind Kind = J2534AdapterKind.Tactrix)
 {
-    public bool Experimental => Kind == J2534AdapterKind.MongoosePlusIsoCan3;
+    public bool Experimental => Kind != J2534AdapterKind.Tactrix;
     public string AdapterName => Name + (Experimental ? " (experimental)" : "");
-    public override string ToString() => Name;
+    public override string ToString() => AdapterName;
 }
 
 public enum PassThruRegistryView { Registry32, Registry64 }
@@ -26,11 +26,11 @@ public sealed record PassThruRegistration(
 public static class J2534Drivers
 {
     public const string NoneInstalledMessage =
-        "No J2534 PassThru devices are installed. Install the manufacturer's driver and refresh devices. The other adapters remain available.";
+        "No compatible J2534 devices found. Install the manufacturer's 32-bit 04.04 driver with ISO 15765 support and refresh devices. The other adapters remain available.";
 
     /// <summary>
     /// Registered 04.04 PassThru interfaces a win-x86 process can load.
-    /// Installed returns every interface. Openport and Mongoose-Plus ISO/CAN3 are classified inside that list. No arbitrary DLL browsing.
+    /// Installed returns all compatible interfaces, including Openport and Mongoose-Plus ISO/CAN3.
     /// </summary>
     public static IReadOnlyList<J2534Driver> Discover(J2534AdapterKind kind = J2534AdapterKind.Tactrix)
     {
@@ -55,11 +55,21 @@ public static class J2534Drivers
             string vendor = entry.Vendor?.Trim() ?? "";
             if (string.IsNullOrWhiteSpace(name))
                 continue;
-            var classified = Classify(name, vendor, entry.Iso15765);
-            if (kind != J2534AdapterKind.Installed && classified != kind)
+            bool possibleOpenport = AcceptsRegistration(J2534AdapterKind.Tactrix, name, vendor, entry.Iso15765);
+            if (!possibleOpenport && !entry.Iso15765)
                 continue;
             string? path = resolveLoadableLibrary(entry);
             if (string.IsNullOrWhiteSpace(path) || result.Any(item => item.LibraryPath.Equals(path, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            // A proxy can mention Openport in its display name. Only the native
+            // Openport driver retains the legacy exception for a missing ISO flag.
+            bool openport = possibleOpenport && Path.GetFileName(path).Equals("op20pt32.dll", StringComparison.OrdinalIgnoreCase);
+            if (!openport && !entry.Iso15765)
+                continue;
+            var classified = openport ? J2534AdapterKind.Tactrix
+                : AcceptsRegistration(J2534AdapterKind.MongoosePlusIsoCan3, name, vendor, entry.Iso15765)
+                    ? J2534AdapterKind.MongoosePlusIsoCan3 : J2534AdapterKind.Installed;
+            if (kind != J2534AdapterKind.Installed && classified != kind)
                 continue;
             string display = classified == J2534AdapterKind.Installed ? DeviceLabel(name, vendor) : name;
             result.Add(new(display, path, classified));
@@ -70,7 +80,7 @@ public static class J2534Drivers
     public static bool AcceptsRegistration(J2534AdapterKind kind, string name, string vendor, bool iso15765)
     {
         if (kind == J2534AdapterKind.Installed)
-            return !string.IsNullOrWhiteSpace(name);
+            return !string.IsNullOrWhiteSpace(name) && iso15765;
         if (kind == J2534AdapterKind.Tactrix)
             return name.Contains("Openport", StringComparison.OrdinalIgnoreCase) || vendor.Contains("Tactrix", StringComparison.OrdinalIgnoreCase);
         if (kind != J2534AdapterKind.MongoosePlusIsoCan3 || !iso15765)
@@ -78,15 +88,6 @@ public static class J2534Drivers
         string normalized = string.Concat(name.Replace("+", "Plus", StringComparison.Ordinal).Where(char.IsLetterOrDigit)).ToUpperInvariant();
         return normalized.Contains("MONGOOSEPLUS", StringComparison.Ordinal) &&
             (normalized.Contains("ISOCAN3", StringComparison.Ordinal) || normalized.Contains("ISO3", StringComparison.Ordinal));
-    }
-
-    private static J2534AdapterKind Classify(string name, string vendor, bool iso15765)
-    {
-        if (AcceptsRegistration(J2534AdapterKind.Tactrix, name, vendor, iso15765))
-            return J2534AdapterKind.Tactrix;
-        if (AcceptsRegistration(J2534AdapterKind.MongoosePlusIsoCan3, name, vendor, iso15765))
-            return J2534AdapterKind.MongoosePlusIsoCan3;
-        return J2534AdapterKind.Installed;
     }
 
     /// <summary>Library path an x86 process would load for this registration, or null when the DLL is missing or not 32-bit.</summary>
@@ -116,7 +117,10 @@ public static class J2534Drivers
             return false;
         try
         {
-            path = Path.GetFullPath(Environment.ExpandEnvironmentVariables(registeredPath.Trim()));
+            string expanded = Environment.ExpandEnvironmentVariables(registeredPath.Trim());
+            if (!Path.IsPathFullyQualified(expanded))
+                return false;
+            path = Path.GetFullPath(expanded);
         }
         catch (Exception error) when (error is ArgumentException or NotSupportedException)
         {

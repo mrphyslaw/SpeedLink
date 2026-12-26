@@ -10,10 +10,10 @@ See the [supported ROM list](SUPPORTED_ROMS.md) and [adapter matrix](ADAPTERS.md
 
 ## Before writing
 
-1. Choose **J2534** and any installed PassThru interface, or a
-   wired **vLinker FS**. Openport 2.0 and experimental **Mongoose-Plus ISO/CAN3**
-   or **ISO3** are selected from that same list. **OBDLink EX** is an experimental USB
-   option with the installed FTDI driver. Every selected J2534 interface uses the same programming commands.
+1. In the shared adapter list, select **Openport 2.0** by name or **vLinker FS**
+   and its COM port. **OBDLink EX**, **Mongoose-Plus ISO/CAN3** and other
+   compatible J2534 devices are experimental. Select a J2534 device directly
+   by name. Check the [driver requirements](ADAPTERS.md#j2534-passthru).
    Close other applications using the adapter. Switch the ignition **ON** with
    the engine **OFF** and connect a stable battery support supply. SpeedLink
    checks for 12–15 V at the adapter.
@@ -110,8 +110,8 @@ offline checks used the original reference image and covered backup, writing
 and exact stock recovery after a modeled interruption. Physical CX-7 testing
 is pending.
 Uninterrupted stock and edited writes were verified on one L3M6EG000 bench ECU
-with both adapters. A controlled interruption after one acknowledged block and
-stock restore were exercised on that same ECU with Tactrix. Mongoose
-flashing and recovery have synthetic coverage and still need physical tests.
+with vLinker FS and Tactrix. A controlled interruption after one acknowledged block and
+stock restore were exercised on that same ECU with Tactrix. Physical write
+and recovery tests are pending for OBDLink EX, Mongoose and other J2534 devices.
 Broader physical profile coverage, vLinker FS interruption recovery, power loss during erase and
 in-vehicle programming remain pending. See [validation](VALIDATION.md).

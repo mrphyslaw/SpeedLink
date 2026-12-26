@@ -56,7 +56,6 @@ public partial class MainWindow
         ((Panel)EditorPane.SaveButton.Parent).Children.Insert(0, info);
         PortBox.AddHandler(TextBoxBase.TextChangedEvent, new RoutedEventHandler((_, _) => SharedAdapterChanged()));
         PortBox.SelectionChanged += (_, _) => SharedAdapterChanged();
-        DriverBox.SelectionChanged += (_, _) => SharedAdapterChanged();
         AdapterBox.SelectionChanged += (_, _) => SharedAdapterChanged();
     }
     private void SharedAdapterChanged()
@@ -72,7 +71,7 @@ public partial class MainWindow
         bool preparing = flashWorkspace?.IsWorking == true;
         string label = AdapterBox.SelectedItem switch
         {
-            J2534Driver driver => driver.Name,
+            J2534Driver driver => driver.AdapterName,
             SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } when SharedSerialPort is { } ex => $"OBDLink EX · {ex.Name}",
             SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } => "OBDLink EX",
             SerialAdapterChoice when SharedSerialPort is { } port => $"vLinker FS · {port.Name}",
@@ -82,7 +81,7 @@ public partial class MainWindow
         string state = programming ? "Programming" : transport is null ? "Disconnected" : "Connected";
         ConnectionSettingsLabel.Text = $"{label} · {state} ▾";
         ConnectionSettingsButton.ToolTip = $"{label} · {state}" + (identity is null ? "" : $"\n{identity.Calibration}");
-        string? setup = AdapterBox.SelectedIndex >= 0 ? MissingAdapterSetup() : null;
+        string? setup = MissingAdapterSetup();
         ConnectionSetupText.Text = setup ?? "";
         ConnectionSetupText.Visibility = setup is null ? Visibility.Collapsed : Visibility.Visible;
         ConnectButton.Content = setup is null ? "Connect" : "Set up adapter";

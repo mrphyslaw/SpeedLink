@@ -70,7 +70,8 @@ public class J2534DriverTests
     public void empty_passthru_registry_reports_no_installed_device_and_keeps_other_adapters()
     {
         Assert.Empty(J2534Drivers.DiscoverFrom(J2534AdapterKind.Installed, [], _ => throw new InvalidOperationException("No registry entry should be resolved.")));
-        Assert.Contains("No J2534 PassThru devices are installed", J2534Drivers.NoneInstalledMessage, StringComparison.Ordinal);
+        Assert.Contains("No compatible J2534 devices", J2534Drivers.NoneInstalledMessage, StringComparison.Ordinal);
+        Assert.Contains("ISO 15765", J2534Drivers.NoneInstalledMessage, StringComparison.Ordinal);
         Assert.Contains("other adapters remain available", J2534Drivers.NoneInstalledMessage, StringComparison.Ordinal);
     }
 
@@ -95,9 +96,35 @@ public class J2534DriverTests
         Assert.True(mongoose.Experimental);
         Assert.Equal("Mongoose-Plus ISO/CAN3 (experimental)", mongoose.AdapterName);
         Assert.Equal(J2534AdapterKind.Installed, other.Kind);
+        Assert.True(other.Experimental);
+        Assert.Equal("CarDAQ-Plus · Drew Technologies (experimental)", other.ToString());
         Assert.Equal(J2534AdapterKind.Tactrix, Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.Tactrix, registrations, Identity)).Kind);
         Assert.Equal(J2534AdapterKind.MongoosePlusIsoCan3, Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.MongoosePlusIsoCan3, registrations, Identity)).Kind);
     }
+
+    [Fact]
+    public void unsupported_interfaces_cannot_fall_back_to_generic_programming()
+    {
+        var entries = new[]
+        {
+            new PassThruRegistration("other", "Other", "Vendor", @"C:\Vendor\other.dll", false, PassThruRegistryView.Registry32),
+            new PassThruRegistration("mongoose", "Mongoose-Plus ISO/CAN3", "Vendor", @"C:\Vendor\mongoose.dll", false, PassThruRegistryView.Registry32),
+            new PassThruRegistration("proxy", "Openport proxy", "Vendor", @"C:\Vendor\proxy.dll", false, PassThruRegistryView.Registry32),
+            new PassThruRegistration("vendor", "Other", "Tactrix", @"C:\Vendor\other.dll", false, PassThruRegistryView.Registry64)
+        };
+        Assert.False(J2534Drivers.AcceptsRegistration(J2534AdapterKind.Installed, "Other", "Vendor", false));
+        foreach (var kind in Enum.GetValues<J2534AdapterKind>())
+            Assert.Empty(J2534Drivers.DiscoverFrom(kind, entries, entry => entry.FunctionLibrary));
+        var proxy = entries[2] with { Iso15765 = true };
+        var found = Assert.Single(J2534Drivers.DiscoverFrom(J2534AdapterKind.Installed, [proxy], e => e.FunctionLibrary));
+        Assert.True(found.Experimental);
+        Assert.Equal(J2534AdapterKind.Installed, found.Kind);
+        Assert.Empty(J2534Drivers.DiscoverFrom(J2534AdapterKind.Tactrix, [proxy], e => e.FunctionLibrary));
+    }
+
+    [Fact]
+    public void relative_library_is_not_resolved_against_the_working_directory()
+        => Assert.Throws<ArgumentException>(() => J2534Drivers.CandidateLibraryPath("driver.dll", PassThruRegistryView.Registry32));
 
     [Fact]
     public void win_x86_resolver_uses_the_registered_32_bit_dll_and_does_not_copy_it()
@@ -140,11 +167,13 @@ public class J2534DriverTests
         Assert.Equal(Path.GetFullPath(registered), J2534Drivers.CandidateLibraryPath(registered, PassThruRegistryView.Registry64), StringComparer.OrdinalIgnoreCase);
     }
 
-    [Fact]
-    public void any_installed_j2534_interface_uses_the_programming_transport_when_registered()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void programming_rechecks_registration_before_loading_a_generic_driver(bool gen2)
     {
         var driver = new J2534Driver("CarDAQ-Plus", Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".dll"), J2534AdapterKind.Installed);
-        var error = Assert.Throws<TransportException>(() => BenchFlashTransport.Create(driver));
+        var error = Assert.Throws<TransportException>(() => BenchFlashTransport.Create(driver, gen2));
         Assert.Contains("no longer registered", error.Message);
         Assert.DoesNotContain("Tactrix", error.Message, StringComparison.Ordinal);
     }

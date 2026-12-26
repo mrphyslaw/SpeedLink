@@ -58,8 +58,7 @@
       <DockPanel Margin="0,0,0,7"><TextBlock Text="COM port" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="PortBox" IsEditable="True" VerticalContentAlignment="Center"/></DockPanel>
       <DockPanel x:Name="BaudPanel" Margin="0,0,0,7"><TextBlock Text="Baud" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="BaudBox" VerticalContentAlignment="Center"/></DockPanel>
      </StackPanel>
-     <StackPanel x:Name="TactrixPanel" Visibility="Collapsed"><TextBlock x:Name="DriverCaption" Text="J2534 driver" Margin="0,0,0,4"/><ComboBox x:Name="DriverBox" Margin="0,0,0,7" VerticalContentAlignment="Center" Visibility="Collapsed"/></StackPanel>
-     <TextBlock x:Name="AdapterNote" Visibility="Collapsed" Text="Mongoose support is experimental. This adapter supports experimental reading, logging and Gen 1 programming. Physical programming qualification is pending." TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" Margin="0,0,0,8"/>
+     <TextBlock x:Name="AdapterNote" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" Margin="0,0,0,8"/>
      <Button x:Name="RefreshPortsButton" Content="Refresh devices" Click="RefreshPorts_Click" HorizontalAlignment="Left"/>
      <TextBlock x:Name="ConnectionSetupText" TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" Margin="0,8,0,0" Visibility="Collapsed"/>
      <TextBlock Text="This adapter selection is shared by all four sections." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,10,0,0"/>

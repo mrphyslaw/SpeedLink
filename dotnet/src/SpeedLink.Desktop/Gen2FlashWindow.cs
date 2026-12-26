@@ -45,7 +45,7 @@ internal sealed class Gen2FlashWindow : Window
         var panel = new StackPanel { Margin = new(20) };
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         panel.Children.Add(new TextBlock { Text = "Gen 2 flashing and recovery", FontSize = 25, FontWeight = FontWeights.SemiBold });
-        panel.Children.Add(new TextBlock { Text = "Gen 2 · L3ECEA000 / L3CGEE000 · installed J2534 interface, vLinker FS, or experimental OBDLink EX", Foreground = UiTheme.Amber, Margin = new(0, 6, 0, 10), TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "Gen 2 · L3ECEA000 / L3CGEE000 · Openport 2.0 or vLinker FS · OBDLink EX and other J2534 devices are experimental", Foreground = UiTheme.Amber, Margin = new(0, 6, 0, 10), TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(new TextBlock { Text = "Writes all ten application regions while retaining both boot regions. Completion requires two full readbacks matching the intended image.", TextWrapping = TextWrapping.Wrap });
         imageRow=Row(panel, "ROM to write", image); Row(panel, "Original verified backup", backup);
         var findFolder=new Button { Content="Find backup or interrupted run folder…",HorizontalAlignment=HorizontalAlignment.Left };
@@ -69,10 +69,11 @@ internal sealed class Gen2FlashWindow : Window
         var adapters = new DockPanel { Margin = new(0, 8, 0, 8) };
         adapters.Children.Add(new TextBlock { Text = "Adapter", Width = 180, VerticalAlignment = VerticalAlignment.Center });
         var choices=J2534Drivers.Discover(J2534AdapterKind.Installed)
-            .Select(d=>new AdapterChoice(d.Experimental ? d.Name + " · experimental" : d.Name,()=>BenchFlashTransport.Create(d,gen2LocalTest:true),DriverPath:d.LibraryPath))
+            .Select(PassThruChoice)
             .Concat(SerialAdapterPort.Available().Select(SerialChoice)).ToArray();
         adapter.ItemsSource = choices;
-        adapter.SelectedIndex = adapter.Items.Count > 0 ? 0 : -1;
+        // SelectAdapter restores the shared device. Never guess from registry order.
+        adapter.SelectedIndex = -1;
         adapter.SelectionChanged+=(_,_)=>Invalidate();
         adapters.Children.Add(adapter); panel.Children.Add(adapters); inputs.Add(adapter);
         panel.Children.Add(check); inputs.Add(check); panel.Children.Add(ready); panel.Children.Add(write);
@@ -88,13 +89,15 @@ internal sealed class Gen2FlashWindow : Window
     }
     private void Invalidate(){plan=null;recovery=null;ready.IsChecked=false;Refresh();}
     private static AdapterChoice SerialChoice(SerialAdapterPort port) => new(port.ToString(), () => port.OpenProgramming(gen2: true), Port: port);
+    private static AdapterChoice PassThruChoice(J2534Driver device) =>
+        new(device.AdapterName, () => BenchFlashTransport.Create(device, gen2LocalTest: true), DriverPath: device.LibraryPath);
 
     internal void SelectAdapter(SerialAdapterPort? port, J2534Driver? driver)
     {
         var selected=adapter.Items.Cast<AdapterChoice>().FirstOrDefault(c=>driver is not null
             ? string.Equals(c.DriverPath,driver.LibraryPath,StringComparison.OrdinalIgnoreCase)
             : c.Port?.Matches(port) == true);
-        if(driver is not null || port is not null)adapter.SelectedItem=selected;
+        adapter.SelectedItem=selected;
     }
     private static string[] SafeDirectories(string path)
     {try{return Directory.GetDirectories(path);}catch(Exception error)when(error is IOException or UnauthorizedAccessException){return [];}}
@@ -204,6 +207,14 @@ internal sealed class Gen2FlashWindow : Window
             SelectAdapter(ex, null);
             if (adapter.SelectedItem is not AdapterChoice selected || !ex.Matches(selected.Port))
                 throw new InvalidOperationException("The Gen 2 window did not inherit the selected OBDLink EX.");
+            var other = new J2534Driver("Other PassThru", "other.dll", J2534AdapterKind.Installed);
+            adapter.ItemsSource = new[] { PassThruChoice(new("Openport 2.0", "op20pt32.dll")), PassThruChoice(other) };
+            SelectAdapter(null, other);
+            if (adapter.SelectedItem is not AdapterChoice choice || choice.Caption != "Other PassThru (experimental)" || write.IsEnabled)
+                throw new InvalidOperationException("Gen 2 did not inherit the experimental J2534 choice.");
+            SelectAdapter(null, other with { LibraryPath = "missing.dll" });
+            if (adapter.SelectedItem is not null || write.IsEnabled)
+                throw new InvalidOperationException("Gen 2 silently substituted another J2534 device.");
             adapter.ItemsSource = originalChoices;
             adapter.SelectedItem = originalSelection;
             using var resource=typeof(Gen2FlashWindow).Assembly.GetManifestResourceStream("SpeedLink.Gen2FlashDriver.bin")??throw new InvalidDataException("Gen 2 RAM driver missing.");

@@ -23,8 +23,8 @@ You need a Windows PC and either:
 - **Mongoose-Plus ISO/CAN3 (experimental)**, with its 32-bit J2534-1 04.04
   manufacturer driver. A user reported a successful dump. See the
   [adapter testing instructions](ADAPTERS.md) for qualification status.
-- **J2534**, any PassThru interface already installed on the PC. SpeedLink does
-  not include a driver. It loads the vendor DLL from the registered path.
+- **Other J2534 devices (experimental)** with a registered 32-bit 04.04
+  driver advertising ISO 15765. Install the manufacturer's driver first.
 
 Download **SpeedLink.exe** from Releases into a writable folder. You do not
 need an installer, a separate .NET installation, or a ROM definition.
@@ -43,9 +43,11 @@ Open **ECU → Read backup**. Select the adapter in the shared top-bar dropdown.
 | --- | --- |
 | vLinker FS | **Vgate vLinker FS** and its COM port. SpeedLink uses 115200 baud |
 | OBDLink EX | **OBDLink EX (experimental)**, its COM port, and initial baud **115200** |
-| Openport 2.0 | **J2534** and the installed Openport interface; no COM port or baud is needed |
-| Mongoose-Plus ISO/CAN3 | **J2534** and the registered Mongoose-Plus ISO/CAN3 interface; no COM port or baud is needed |
-| Other installed J2534 device | **J2534** and that device; no COM port or baud is needed |
+| Openport 2.0 | The registered Openport device by name |
+| Mongoose-Plus ISO/CAN3 or other compatible J2534 device | The device name marked **(experimental)** |
+
+J2534 devices need no COM port or baud selection. Choose **Refresh devices**
+if your device is missing.
 
 Select **Connect** in the shared top bar. Note the calibration ID and SpeedLink version.
 If identification fails, stop here and use the support form's **Need help**

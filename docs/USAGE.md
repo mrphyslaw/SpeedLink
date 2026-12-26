@@ -23,8 +23,8 @@ Running read/log/diagnostic operations keep a status strip and Stop action visib
 - **Logging:** Live data and Recordings.
 - **Flash & Recovery:** Gen 1 writing and interrupted-write recovery, plus the separate Gen 2 entry for L3ECEA000/L3CGEE000.
 
-The adapter dropdown contains the COM port/baud or registered J2534 driver and
-**Refresh devices**. A programming operation releases an idle ordinary connection
+The shared adapter list shows serial adapters and compatible J2534 devices.
+Choose **Refresh devices** after installing a driver. A programming operation releases an idle ordinary connection
 before opening its exclusive programming transport. Active logging or reading
 blocks that handoff. Merely opening the section does not disconnect the adapter.
 After the programming transport closes, the shared controls show Disconnected;
@@ -68,8 +68,8 @@ Use **Help → Editor guide** for the complete included guide, or see the
    applications so they release the adapter.
 2. Connect the adapter to the PC and vehicle. Turn the ignition on with the
    engine stopped, then open **ECU → Read backup**.
-3. Select **Vgate vLinker FS** and its COM port, or the installed Openport
-   device in the same adapter list. See the adapter notes below.
+3. Select a serial adapter and its COM port or choose your J2534 device by name.
+   See the adapter notes below.
 4. Choose **Connect** in the top bar. Known ROMs select their read protocol automatically.
    The Mazda CX-7 L37JEF000 uses the Gen 1 read protocol.
    For an unknown Gen 2 calibration, select **Gen 2 read protocol (experimental)**
@@ -156,11 +156,11 @@ local paths; review reports before sharing them.
 - **OBDLink EX (experimental):** select its COM port and start at **115200**.
   SpeedLink uses the installed FTDI driver and a temporary 2 Mbps serial link.
   See the [adapter guide](ADAPTERS.md) for setup and hardware validation status.
-- **J2534 devices:** each installed PassThru interface is its own choice in the
-  same adapter list. Openport 2.0 and Mongoose-Plus ISO/CAN3 (experimental)
-  appear there when their drivers are registered. SpeedLink loads the selected
-  vendor DLL from its registered path. No J2534 driver is included. If none are
-  installed, the list says so. vLinker FS and OBDLink EX remain available.
+- **J2534 devices** appear by name in the same adapter list. Install the manufacturer's
+  32-bit 04.04 driver with ISO 15765 support. Mongoose-Plus ISO/CAN3 and other
+  third-party interfaces are experimental. The native Openport 2.0 remains
+  the primary J2534 option. A missing driver leaves the selection empty until
+  you choose another device or restore the driver and refresh.
 
 ## Find help and definition updates
 

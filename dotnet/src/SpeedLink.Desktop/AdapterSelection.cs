@@ -38,7 +38,7 @@ public partial class MainWindow
     private SerialAdapterModel SelectedSerialModel => AdapterBox.SelectedItem is SerialAdapterChoice choice
         ? choice.Model : SerialAdapterModel.VLinkerFs;
     private SerialAdapterPort? SharedSerialPort =>
-        !UsePassThru && PortBox.Text.Trim() is { Length: > 0 } port ? new(port, SelectedSerialModel) : null;
+        AdapterBox.SelectedItem is SerialAdapterChoice && PortBox.Text.Trim() is { Length: > 0 } port ? new(port, SelectedSerialModel) : null;
     private J2534Driver? SharedDriver => AdapterBox.SelectedItem as J2534Driver;
 
     private AdapterSelection? rememberedAdapter;
@@ -73,13 +73,14 @@ public partial class MainWindow
             BaudBox.SelectedItem = baud;
     }
 
-    private void RefreshAdapterList()
+    private void RefreshAdapterList() => SetAdapterList(J2534Drivers.Discover(J2534AdapterKind.Installed));
+
+    private void SetAdapterList(IReadOnlyList<J2534Driver> drivers)
     {
-        if (AdapterBox is null) return;
-        string? keepPath = AdapterBox.SelectedItem is J2534Driver current ? current.LibraryPath : null;
+        if (SharedDriver is { } current)
+            preferredDriverPath = current.LibraryPath;
         var keepSerial = AdapterBox.SelectedItem as SerialAdapterChoice;
         bool startup = AdapterBox.Items.Count == 0;
-        var drivers = J2534Drivers.Discover(J2534AdapterKind.Installed);
         AdapterBox.ItemsSource = new List<object>
         {
             new SerialAdapterChoice(SerialAdapterModel.VLinkerFs),
@@ -87,16 +88,15 @@ public partial class MainWindow
         }.Concat(drivers.Cast<object>()).ToArray();
         J2534Driver? Match(string? path) => path is { Length: > 0 }
             ? drivers.FirstOrDefault(item => item.LibraryPath.Equals(path, StringComparison.OrdinalIgnoreCase)) : null;
-        if (Match(keepPath) is { } kept)
-            AdapterBox.SelectedItem = kept;
-        else if (keepSerial is not null)
+        if (keepSerial is not null)
             AdapterBox.SelectedItem = AdapterBox.Items.OfType<SerialAdapterChoice>().First(choice => choice.Model == keepSerial.Model);
-        else if (startup && Match(preferredDriverPath) is { } remembered)
-            AdapterBox.SelectedItem = remembered;
+        else if (!string.IsNullOrWhiteSpace(preferredDriverPath))
+            AdapterBox.SelectedItem = Match(preferredDriverPath);
         else if (startup && pendingSerial == SerialAdapterModel.ObdLinkEx)
             AdapterBox.SelectedItem = AdapterBox.Items.OfType<SerialAdapterChoice>().First(choice => choice.Model == SerialAdapterModel.ObdLinkEx);
         else if (AdapterBox.SelectedIndex < 0)
             AdapterBox.SelectedIndex = 0;
+        RefreshAdapterNote();
     }
 
     private void SaveAdapterSelection()
@@ -141,7 +141,8 @@ public partial class MainWindow
             string model = SelectedSerialModel == SerialAdapterModel.ObdLinkEx ? "OBDLink EX" : "vLinker FS";
             return string.IsNullOrWhiteSpace(PortBox.Text) ? $"Select the {model} COM port. Plug in the adapter and refresh devices if it is missing." : null;
         }
-        return "Select an adapter.";
+        return preferredDriverPath is null ? "Select an adapter."
+            : "The selected J2534 driver is unavailable. Refresh devices or select another adapter.";
     }
 
     private void RefreshReadConnection(bool idle)
