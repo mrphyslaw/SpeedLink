@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0-alpha.26
+
+- The editor shows one table for each confirmed pair of shared thresholds and enrichment curves. Search by either old name or reopen an older workspace. The notice above the values and F1 help explain which entries change together. Numeric axes, scaling and editable ROM bytes are unchanged.
+- Gen 2 L3CGEE000 and L3ECEA000 retain direct MAP at the 255 kPa diagnostic ceiling. Derived boost shows a gap and a reason in live logs, recordings and replay until fresh readings return below the ceiling. The same guard covers older one-byte F40B profiles.
+- Correct the L3ECEA000 boost source metadata. The Gen 1 MAP calculation and programming behavior are unchanged. These changes were tested offline with synthetic inputs.
+
+## 0.8.0-alpha.25
+
+- Document the logged pulse-width formula for Gen 1 identifier 1410, request 22 14 10, and Gen 2 identifier 036C: pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, then quantized at 0.008 ms.
+- Describe the calibration byte as a volume-to-time scale, byte x 0.0005 ms/mm3. Stock values are 103 on L38KEH000 and 113 on L3ECEA000. The factory name is unknown.
+- Note that this logged value is the mass-to-time conversion. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits.
+
 ## 0.8.0-alpha.24
 
 - Bundle .NET 10.0.16 and pin SDK 10.0.405. Refresh dependency locks with that coupled SDK and runtime.

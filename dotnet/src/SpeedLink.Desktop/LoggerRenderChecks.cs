@@ -70,12 +70,25 @@ public partial class MainWindow
         firstRow.PropertyChanged -= observer;
         if (notifications != 0) throw new InvalidOperationException("Unchanged samples repeatedly invalidated grid bindings.");
         var chart = liveCharts[firstRow.Id]; firstRow.Points.Clear();
-        foreach (int second in new[] { 2, 3, 11, 12 }) firstRow.Points.Add((origin.AddSeconds(second), 0));
+        foreach (int second in new[] { 2, 3, 11, 12 }) firstRow.Points.Add((origin.AddSeconds(second), 0, false));
         chart.Update(firstRow, origin, origin.AddSeconds(30), 30, 300);
         if (chart.SegmentCount != 2 || chart.PointCount != 4 || chart.PlotBounds.IsEmpty || !double.IsFinite(chart.PlotBounds.Top))
             throw new InvalidOperationException("Flat values or missing-data chart gaps were drawn incorrectly.");
         firstRow.Points.Clear(); chart.Update(firstRow, origin, origin.AddSeconds(30), 30, 300);
         if (chart.PointCount != 0 || !chart.PlotBounds.IsEmpty) throw new InvalidOperationException("A chart retained obsolete plot data.");
+        var gen2 = LoggerDefinition.ForCalibration("L3CGEE000")!;
+        var boost = new LoggerRow(gen2.Channels.Single(c => c.Id == "boost_pressure"));
+        boost.Observe(new(boost.Id, 21, origin, "OK"), gen2, null);
+        boost.Observe(new(boost.Id, null, null, "Waiting"), gen2, null, origin.AddMilliseconds(50), scanComplete: false);
+        boost.Observe(new(boost.Id, 23, origin.AddMilliseconds(100), "OK"), gen2, null);
+        boost.Observe(new(boost.Id, null, null, "MAP saturated at 255 kPa"), gen2, null);
+        if (boost.ValueText != "—" || !boost.Status.StartsWith("MAP saturated", StringComparison.Ordinal))
+            throw new InvalidOperationException("A saturated input left a stale boost value on screen.");
+        boost.Observe(new(boost.Id, 24, origin.AddMilliseconds(300), "OK"), gen2, null);
+        boost.Observe(new(boost.Id, 20, origin.AddMilliseconds(400), "OK"), gen2, null);
+        chart.Update(boost, origin, origin.AddSeconds(1), 1, 300);
+        if (chart.PointCount != 4 || chart.SegmentCount != 2)
+            throw new InvalidOperationException("The live chart must break only for a completed scan with unavailable boost.");
         configuringLogger = true;
         for (int selection = 0; selection < loggerRows.Count; selection++)
         {

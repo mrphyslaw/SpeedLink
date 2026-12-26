@@ -88,7 +88,7 @@ are queried once per scan. Calculated boost and injector duty require fresh
 inputs no more than 500 ms apart. Data older than five seconds is unavailable.
 Direct-injection duty uses the open calibration: the crank span from Injection
 Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM.
-Pulse width stays its own channel.
+Pulse width stays its own channel. Gen 1 identifier 1410, request 22 14 10, and Gen 2 identifier 036C report the logged mass-to-time conversion: pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, then quantized at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock value is 103 on L38KEH000 and 113 on L3ECEA000. The factory name is unknown. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits.
 These initial limits are explicit draft settings, pending ECU validation.
 
 A rejected channel shows its negative-response code instead of a number.
@@ -213,8 +213,11 @@ adapter acceptance and logging rates are pending.
 L3CGEE000 offers 24 parameters and L3ECEA000 offers 26. Each profile has its own
 identifier mapping, response buffers, code guards and complete identity binding.
 L3ECEA000 additionally offers ambient-air and catalyst temperature. Load the
-current matching ECU backup; a different Gen 2 profile is not substituted. Pressure has a 1 kPa resolution
-and 255 kPa diagnostic ceiling. Other baseline channels remain unavailable until
+current matching ECU backup; a different Gen 2 profile is not substituted. Diagnostic MAP (F40B) has
+1 kPa resolution. At its 255 kPa ceiling the direct MAP reading remains visible.
+Boost is blank in live data, recordings and replay with a MAP saturation status.
+It resumes with fresh readings below the ceiling. Negative boost indicates vacuum.
+Other baseline channels remain unavailable until
 established for this ROM. See [Gen 2 support](GEN2.md) for coverage and limits.
 Real ECU sensor values and rates are pending.
 

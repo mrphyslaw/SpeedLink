@@ -56,6 +56,8 @@
        <TabControl x:Name="MapTabs" SelectionChanged="Tab_Changed" Visibility="Collapsed"/>
       </Grid>
      </DockPanel>
+     <TextBlock x:Name="SharedStorageWarning" Visibility="Collapsed" TextWrapping="Wrap" Margin="4,2,4,4"
+                Foreground="{DynamicResource AmberBrush}" FontWeight="SemiBold"/>
     </StackPanel>
     <WrapPanel x:Name="EditBar" Grid.Row="1" Margin="3,1"><ComboBox x:Name="ChoiceBox" Width="220" Visibility="Collapsed" SelectionChanged="Choice_Changed"/>
      <TextBox x:Name="OperandBox" Text="1" Width="52" Padding="5,2" Margin="0,0,4,0" ToolTip="Amount"/><Button x:Name="SetMapButton" Content="Set" Click="Set_Click"/><Button x:Name="AddMapButton" Content="Add" Click="Add_Click"/><Button x:Name="MultiplyMapButton" Content="×" Click="Multiply_Click" ToolTip="Multiply"/><ComboBox x:Name="InterpolationBox" Width="88" SelectedIndex="0"><ComboBoxItem Content="Horizontal"/><ComboBoxItem Content="Vertical"/><ComboBoxItem Content="2D"/></ComboBox><Button x:Name="InterpolateMapButton" Content="Interpolate" Click="Interpolate_Click" Margin="4,0,0,0"/>

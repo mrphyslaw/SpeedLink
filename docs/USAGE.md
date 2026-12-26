@@ -187,8 +187,8 @@ before sharing.
 
 ## Experimental Gen 2
 
-L3CGEE000 has a 450-control editor and 24-parameter stock logger. L3ECEA000
-has a 451-control editor and 26-channel stock logger, with independent native
+L3CGEE000 has a 448-control editor and 24-parameter stock logger. L3ECEA000
+has a 449-control editor and 26-channel stock logger, with independent native
 identifier and encoder checks. Physical Gen 2 logger validation is pending. Known ROMs
 choose their reader automatically. For an unknown compatible Gen 2 ECU, select
 **Gen 2 read protocol (experimental)** under **ECU → Read backup**. Both read passes must match.
