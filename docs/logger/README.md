@@ -4,7 +4,8 @@ Choose engine parameters, watch live values and record a CSV for later review.
 The logger supports eleven Gen 1 profiles with 35–40 parameters each, plus the
 experimental Gen 2 profiles L3CGEE000 with 24 and L3ECEA000 with 26. Reader/logger adapter paths include
 Vgate vLinker FS USB and Tactrix Openport 2.0, with OBDLink EX and
-Mongoose-Plus ISO/CAN3 available for experimental testing. The logger uses the
+Mongoose-Plus ISO/CAN3 and other compatible J2534 devices available for
+experimental testing. Select the device by name in the shared list. The logger uses the
 stock ROM interface.
 See the [adapter matrix](../ADAPTERS.md) and [Gen 2 scope](../GEN2.md).
 
@@ -55,12 +56,12 @@ recording files and troubleshooting. Check [profile coverage](../../definitions/
 before connecting an ECU. Unknown ROMs can still be dumped, but logging requires
 a supported profile.
 
-The Mazda CX-7 L37JEF000 offers 36 parameters and uses the MAP calibration from
+The Mazda CX-7 L37JEF000 offers 38 parameters and uses the MAP calibration from
 its current ECU backup. Physical CX-7 logger testing is pending.
 
 [Documentation index](../README.md) · [ROM editor](../editor/README.md) · [Download SpeedLink](https://github.com/mrphyslaw/SpeedLink/releases)
 
-L3P4EM000 adds 35 parameters checked against its own ROM handlers and MAP
+L3P4EM000 adds 37 parameters checked against its own ROM handlers and MAP
 calibration bindings. Its live ECU logging, rates and adapter acceptance still
 need testing. Desired fuel rail pressure, fuel injection amount and ambient air
 temperature are excluded from this profile.

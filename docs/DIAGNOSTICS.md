@@ -1,8 +1,9 @@
 # Engine diagnostics
 
 Open **ECU → Diagnostics**, or use **Ctrl+8** (assignable under
-**Tools → Keyboard shortcuts**). The shared adapter dropdown at the top contains
-the COM port/baud or registered J2534 driver and **Refresh devices**. Choose
+**Tools → Keyboard shortcuts**). In the shared adapter list, select your J2534
+device by name or choose a serial adapter and its COM port. Only OBDLink EX
+shows a baud setting. Use **Refresh devices** if needed. Choose
 **Connect & read codes** to connect, identify and scan without leaving Diagnostics.
 **Connect / Disconnect** stays available in the top bar in every section.
 No ROM file or backup is required for standard OBD diagnostics.
@@ -58,7 +59,7 @@ read to return to normal diagnostic operation.
 This page addresses the engine ECU at CAN 7E0/7E8, 500 kbit/s. ABS, airbag and
 other module scans are outside this feature. Supported OBD services depend on
 the ECU and market variant. OBDLink EX uses its experimental USB serial path,
-and Mongoose uses the experimental J2534 path.
+and Mongoose and other third-party J2534 interfaces are experimental.
 
 ## Protocol references
 

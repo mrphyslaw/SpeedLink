@@ -23,6 +23,8 @@ You need a Windows PC and either:
 - **Mongoose-Plus ISO/CAN3 (experimental)**, with its 32-bit J2534-1 04.04
   manufacturer driver. A user reported a successful dump. See the
   [adapter testing instructions](ADAPTERS.md) for qualification status.
+- **Other J2534 devices (experimental)** with a registered 32-bit 04.04
+  driver advertising ISO 15765. Install the manufacturer's driver first.
 
 Download **SpeedLink.exe** from Releases into a writable folder. You do not
 need an installer, a separate .NET installation, or a ROM definition.
@@ -39,10 +41,13 @@ Open **ECU → Read backup**. Select the adapter in the shared top-bar dropdown.
 
 | Adapter | Select in SpeedLink |
 | --- | --- |
-| vLinker FS | **Vgate vLinker FS**, its COM port, and initial baud **115200** |
+| vLinker FS | **Vgate vLinker FS** and its COM port. SpeedLink uses 115200 baud |
 | OBDLink EX | **OBDLink EX (experimental)**, its COM port, and initial baud **115200** |
-| Openport 2.0 | **Tactrix Openport 2.0** and the installed Openport driver; no COM port or baud is needed |
-| Mongoose-Plus ISO/CAN3 | **Mongoose-Plus ISO/CAN3 (experimental)** and its registered 04.04 driver; no COM port or baud is needed |
+| Openport 2.0 | The registered Openport device by name |
+| Mongoose-Plus ISO/CAN3 or other compatible J2534 device | The device name marked **(experimental)** |
+
+J2534 devices need no COM port or baud selection. Choose **Refresh devices**
+if your device is missing.
 
 Select **Connect** in the shared top bar. Note the calibration ID and SpeedLink version.
 If identification fails, stop here and use the support form's **Need help**

@@ -71,7 +71,7 @@ internal sealed partial class FlashWorkspace : UserControl
         top.Children.Add(new TextBlock { Text = "Flash & Recovery", FontSize = 25, FontWeight = FontWeights.SemiBold });
         var gen2Button=new Button {Content="Gen 2 flashing & recovery…",HorizontalAlignment=HorizontalAlignment.Left,Margin=new(0,8,0,4)};
         gen2Button.Click+=(_,_)=>Gen2Requested?.Invoke();top.Children.Add(gen2Button);inputs.Add(gen2Button);
-        top.Children.Add(new TextBlock { Text = "Gen 1 · Tactrix or vLinker FS · OBDLink EX and Mongoose-Plus ISO/CAN3 experimental", Foreground = UiTheme.Amber, Margin = new(0, 5, 0, 8), TextWrapping = TextWrapping.Wrap });
+        top.Children.Add(new TextBlock { Text = "Gen 1 · Openport 2.0 or vLinker FS · OBDLink EX and other J2534 devices are experimental", Foreground = UiTheme.Amber, Margin = new(0, 5, 0, 8), TextWrapping = TextWrapping.Wrap });
         top.Children.Add(new TextBlock { Text = "Preserves the first 32 KiB. Erases and rewrites the complete application. Requires a verified original SpeedLink backup. After reset, each readback compares every byte with the intended image.", TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 12) });
         var modes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 5, 0, 8) }; top.Children.Add(modes);
         modes.Children.Add(writeMode); modes.Children.Add(recoverMode); inputs.AddRange([writeMode, recoverMode]);
@@ -218,13 +218,14 @@ internal sealed partial class FlashWorkspace : UserControl
         probeStatus.Text = "Select an adapter to check for the Gen 1 recovery bootloader.";
     }
 
+    private static bool CanProgram(object? item) => item is SerialAdapterPort or J2534Driver;
+
     private void RefreshAdapters()
     {
         object? previous = driver.SelectedItem;
         driver.ItemsSource = offlineFactory is null
-            ? J2534Drivers.Discover().Where(d => d.Kind == J2534AdapterKind.Tactrix).Cast<object>()
-                .Concat(J2534Drivers.Discover(J2534AdapterKind.MongoosePlusIsoCan3)
-                    .Select(d => d with { Name = d.Name + " · experimental" }))
+            ? J2534Drivers.Discover(J2534AdapterKind.Installed)
+                .Cast<object>()
                 .Concat(SerialAdapterPort.Available()).ToArray()
             : [new SerialAdapterPort("COM99"), new J2534Driver("Synthetic Mongoose-Plus ISO/CAN3", "unused.dll", J2534AdapterKind.MongoosePlusIsoCan3)];
         driver.SelectedItem = previous;
@@ -301,7 +302,7 @@ internal sealed partial class FlashWorkspace : UserControl
     private void Refresh()
     {
         bool idle = !IsWorking;
-        bool adapterReady = idle && !connectionUnavailable && driver.SelectedItem is J2534Driver or SerialAdapterPort;
+        bool adapterReady = idle && !connectionUnavailable && CanProgram(driver.SelectedItem);
         foreach (var control in inputs) control.IsEnabled = idle;
         load.IsEnabled = IsRecovery ? idle && selectedJournal is not null : adapterReady && image.Text.Length > 0;
         checkEcu.IsEnabled = IsRecovery && adapterReady;

@@ -2,7 +2,7 @@
 
 ROM reading, offline editing, data logging, and supported Gen 1 / Gen 2 flashing and recovery for Mazdaspeed and Mazda MPS, built with .NET 10 and WPF for Windows.
 
-Connect a Vgate vLinker FS USB or Tactrix Openport 2.0 and select it in the adapter list. For vLinker, also select its COM port. Switch ignition on with the engine stopped, then choose **Connect & identify** followed by **Read & verify backup**.
+Select the adapter in the shared list. For vLinker FS or OBDLink EX, also select its COM port. Switch ignition on with the engine stopped, then choose **Connect** followed by **ECU → Read backup → Read & verify backup**.
 
 A definition is not required to dump a ROM. Two matching full 1 MiB reads are required before a verified backup is sealed. Original captures, manifest and durable journal are retained in the `data` folder beside the executable. Keep the whole backup folder.
 
@@ -15,7 +15,7 @@ provenance remain unverified.
 
 Install the manufacturer's Windows driver and close other diagnostic apps before connecting. SpeedLink uses FTDI D2XX for vLinker and SAE J2534 ISO 15765 for Tactrix. The self-contained x86 build loads Tactrix's 32-bit driver directly and runs on 64-bit Windows. No driver is bundled.
 
-The vLinker temporarily uses 2000000 baud during reads and restores 115200 on a clean disconnect. After reconnecting USB, start with 115200. If the app was interrupted while the adapter stayed connected, select 2000000 to reconnect. Baud selection is explicit; the port is never probed automatically. Tactrix uses its J2534 driver and needs no serial baud selection. Both adapters use 500 kbit/s CAN.
+SpeedLink manages vLinker FS baud automatically. It starts at 115200, uses 2000000 for reads and normally restores 115200 on disconnect. Only OBDLink EX shows the initial baud setting.
 
 The standalone programming smoke test uses generated ECU replies. The public
 programming workflow accepts eleven Gen 1 layouts, including the Mazda CX-7
@@ -27,10 +27,12 @@ OBDLink EX is experimental for diagnostics, logging, backup, and Gen 1 and Gen 2
 flashing and recovery. It uses the installed FTDI driver and a COM port. Physical
 EX validation is pending.
 
-Mongoose-Plus ISO/CAN3 is experimental for reading, logging, and Gen 1 flashing
-and recovery. Select its registered 32-bit J2534 04.04 driver. A user reported a
-successful dump. Logging and programming still need physical qualification.
-See the [adapter testing guide](../docs/ADAPTERS.md).
+Select a J2534 PassThru device by name in the shared list. SpeedLink checks
+both Windows registry views for a registered 32-bit 04.04 driver with ISO 15765.
+The native Openport 2.0 retains compatibility with older registrations.
+Mongoose-Plus ISO/CAN3 and other third-party devices are experimental for
+diagnostics, backups, logging and both generations of flashing and recovery.
+See the [adapter guide](../docs/ADAPTERS.md) and [Gen 2 guide](../docs/GEN2_FLASHING.md).
 
 The **Logger** workspace provides 35–40 parameters for each of the eleven Gen 1
 profiles, 24 for L3CGEE000 Gen 2 and 26 for L3ECEA000 Gen 2. It shows measured host sample rates and

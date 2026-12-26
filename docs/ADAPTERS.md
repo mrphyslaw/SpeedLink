@@ -1,7 +1,7 @@
 # Adapter status and testing candidates
 
 Hardware support is separate from ROM/profile coverage. For programming, normal
-write checks used one L3M6EG000 bench ECU with both adapters. Tactrix also passed
+write checks used one L3M6EG000 bench ECU with Tactrix and vLinker FS. Tactrix also passed
 controlled interruption and recovery on that ECU. [Flashing guides](FLASHING.md)
 
 Gen 2 L3ECEA000 additionally passed stock writes and interrupted stock recovery
@@ -12,9 +12,10 @@ recovery is untested. L3CGEE000 physical qualification is pending.
 | Adapter | SpeedLink status |
 | --- | --- |
 | Vgate vLinker FS USB | Reader and logger available. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing bench-tested. Recovery available with offline coverage and physical recovery pending. |
-| Tactrix Openport 2.0 | Reader and logger available through its installed J2534 driver. Engine OBD reads and acknowledged clearing/rescan bench-tested. Gen 1 writing and controlled recovery bench-tested. |
+| Tactrix Openport 2.0 | Select Openport directly by name. Reader, logger, engine diagnostics, Gen 1 writing and controlled recovery bench-tested. |
 | OBDLink EX USB | Experimental engine diagnostics, verified backups, logging, and Gen 1 and Gen 2 flashing and recovery. Offline validation only. |
-| Mongoose-Plus ISO/CAN3 | Experimental reader/logger, engine diagnostics and Gen 1 flashing/recovery. A user reported a successful dump. Physical diagnostics and programming are pending qualification. |
+| Mongoose-Plus ISO/CAN3 | Experimental diagnostics, logging, backups and Gen 1 and Gen 2 flashing and recovery. A user reported a successful dump. Physical programming tests are pending. |
+| Other compatible J2534 PassThru devices | Experimental diagnostics, logging, backups and Gen 1 and Gen 2 flashing and recovery. Offline tests cover driver selection. Individual hardware compatibility remains unverified. |
 
 ## OBDLink EX USB
 
@@ -41,14 +42,14 @@ before attempting a write.
 
 ## Mongoose-Plus ISO/CAN3
 
-The experimental option uses the J2534 reader/logger transport. Gen 1
+**Mongoose-Plus ISO/CAN3 (experimental)** uses the J2534 reader/logger transport. Gen 1 and Gen 2
 flashing and recovery use the dedicated J2534 programming path.
 
 1. Install the manufacturer's Mongoose-Plus ISO/CAN3 Windows driver, including
    its 32-bit J2534-1 04.04 component. Close other diagnostic applications.
-2. In the shared adapter dropdown, select **Mongoose-Plus ISO/CAN3 (experimental)**, then
-   **Refresh devices** and choose the registered Mongoose driver. No COM port
-   or serial baud selection is needed.
+2. In the shared adapter list, choose the registered Mongoose-Plus ISO/CAN3
+   device. Choose **Refresh devices** if it is missing. No COM port or serial
+   baud selection is needed.
 3. With ignition on and the engine stopped, select **Connect** in the shared top bar.
    Record the displayed adapter, firmware, driver/API versions and calibration.
 4. If identification succeeds, follow the [ROM-dump workflow](DUMP_A_ROM.md)
@@ -57,13 +58,12 @@ flashing and recovery use the dedicated J2534 programming path.
 5. Disconnect and reconnect before testing the [logger](LOGGER.md). Load the
    matching current ROM, start with **Essentials**, record a short CSV and note
    the measured scan rate and any rejected channels or interruptions.
-6. For Gen 1 programming, finish the current operation and open **Flash & Recovery** in the
-   top bar. Select the registered experimental Mongoose entry and follow the
-   [flashing guide](FLASHING.md).
+6. For programming, finish the current operation and open **Flash & Recovery**.
+   Confirm the selected device and follow the [Gen 1](FLASHING.md) or
+   [Gen 2](GEN2_FLASHING.md) guide.
 
-The picker accepts registered Mongoose-Plus ISO/CAN3 / ISO3 entries that advertise
-ISO15765. This adapter has its own list; Openport/Tactrix entries remain on their
-existing path. Connection records retain the actual driver name, experimental
+SpeedLink recognizes Mongoose-Plus ISO/CAN3 and ISO3 names when the driver advertises
+ISO 15765. Connection records retain the actual driver name, experimental
 status, firmware, DLL version and API version. SpeedLink loads registered
 manufacturer libraries, never a DLL supplied with a ROM file.
 
@@ -104,12 +104,33 @@ keep raw captures and the full backup private unless a private route is agreed.
 6. Obtain real-ECU reader/logger acceptance before describing that combination
    as vehicle validated. Adapter failures must not trigger automatic resends.
 
-Physical Mongoose logging, Gen 1 programming and recovery still need
-qualification. The experimental programming option covers the ISO/CAN3 or ISO3
-registration.
+Physical Mongoose logging, programming and recovery still need qualification
+for both generations.
 
 Manufacturer references: [driver downloads](https://opusivs-au.com/support/downloads/)
 and [J2534 driver discovery](https://opusivs-au.com/support/oem-customer-support/how-to-program-with-opus-ivss-passthru-sae-j2534-dll/discovery-of-the-dll/).
+
+## J2534 PassThru
+
+Select your device by name in the shared adapter list. SpeedLink uses the
+manufacturer's installed driver. It does not supply or copy a vendor DLL.
+
+1. Install the manufacturer's Windows driver and close other diagnostic applications.
+2. Open the shared adapter list. Each compatible PassThru driver appears once,
+   alongside vLinker FS and OBDLink EX.
+3. Choose **Refresh devices** after installing a driver. SpeedLink reads `PassThruSupport.04.04` in the
+   32-bit and 64-bit registry views. It checks for a 32-bit driver library
+   and an ISO 15765 capability flag. The native Openport 2.0 registration
+   using `op20pt32.dll` also works with older entries missing that flag.
+4. Select the device. SpeedLink loads that vendor's DLL from the `FunctionLibrary`
+   path the vendor registered. There is no second device dropdown.
+5. If nothing is listed, no compatible J2534 interface is installed. The message
+   says so. vLinker FS and OBDLink EX stay available. Install a driver and refresh.
+
+SpeedLink remembers the selected driver by its path. If it disappears, select
+a device explicitly or restore the driver and refresh. A listing means Windows
+has a compatible registration. It cannot confirm that the hardware is attached
+or has passed a flash test. Check the experimental label before programming.
 
 ## Reporting a problem
 
