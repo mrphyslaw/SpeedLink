@@ -20,8 +20,8 @@ public partial class MainWindow
         rememberedAdapter = null;
         LoadAdapterSelection();
         RefreshPortChoices(["COM_OTHER"]);
-        if (PortBox.Text.Length != 0 || !Equals(BaudBox.SelectedItem, 38400) || transport is not null)
-            throw new InvalidOperationException("A missing remembered port was replaced with a different device.");
+        if (PortBox.Text.Length != 0 || !Equals(BaudBox.SelectedItem, 115200) || transport is not null)
+            throw new InvalidOperationException("A missing remembered port was replaced, or vLinker kept a user-selected speed.");
         ConnectButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await MenuIdle();
         if (!SharedConnectionPopup.IsOpen || !ConnectionSetupText.IsVisible || transport is not null)
@@ -95,8 +95,8 @@ public partial class MainWindow
                     }
                 }
                 SharedConnectionPopup.IsOpen = true; await MenuIdle();
-                if (!AdapterBox.IsVisible || !PortBox.IsVisible || !BaudBox.IsVisible)
-                    throw new InvalidOperationException("The shared settings popup is missing adapter controls.");
+                if (!AdapterBox.IsVisible || !PortBox.IsVisible || BaudBox.IsVisible)
+                    throw new InvalidOperationException("vLinker FS should show the COM port and not a speed control.");
                 if (SharedConnectionPopup.Child is System.Windows.Controls.Border surface)
                     EditorWorkspace.SaveMenuImage(surface, Path.Combine(folder, "SharedConnection.png"));
             }

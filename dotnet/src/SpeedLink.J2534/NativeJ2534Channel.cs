@@ -68,7 +68,8 @@ public sealed class NativeJ2534Channel : IJ2534Channel
         this.programmingPermit = programmingPermit;
         diagnostics?.Record("driver.selected", new { driver.Name, driverFile = Path.GetFileName(libraryPath), processBits = IntPtr.Size * 8 });
         // Trust the registered installation, never a DLL supplied by a ROM or backup.
-        var registered = J2534Drivers.Discover(driver.Kind).FirstOrDefault(item => item.LibraryPath.Equals(libraryPath, StringComparison.OrdinalIgnoreCase));
+        var registered = J2534Drivers.Discover(J2534AdapterKind.Installed).FirstOrDefault(item =>
+            item.Kind == driver.Kind && item.LibraryPath.Equals(libraryPath, StringComparison.OrdinalIgnoreCase));
         if (registered is null)
             throw new TransportException("The selected J2534 driver is no longer registered for this adapter. Refresh devices.");
         AdapterName = registered.AdapterName;

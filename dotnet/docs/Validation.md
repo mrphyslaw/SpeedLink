@@ -1,5 +1,11 @@
 # C# validation
 
+## J2534 adapter selection — 0.8.0-alpha.27
+
+- Offline tests cover both registry views, 32-bit driver filtering, ISO 15765, duplicate entries, proxy labels and missing drivers before programming.
+- Desktop checks exercise one shared device list, refresh and reselection, experimental indicators, serial controls and Gen 2 adapter handoff.
+- These tests do not establish physical compatibility for Mongoose or other third-party J2534 interfaces.
+
 ## Shared maps and Gen 2 boost — 0.8.0-alpha.26
 
 - Synthetic editor checks cover all 13 ROM layouts. Both views show the other name for shared numeric ranges. The four affected Mazdaspeed3 definitions cover ten pairs and 156 cells.

@@ -31,8 +31,6 @@ public partial class MainWindow : Window
     private bool busy, closing;
     private CancellationTokenSource? stop;
     private Task? activeWork;
-    private readonly Dictionary<J2534AdapterKind, string> selectedDrivers = [];
-    private J2534AdapterKind SelectedDriverKind => AdapterBox.SelectedIndex == 2 ? J2534AdapterKind.MongoosePlusIsoCan3 : J2534AdapterKind.Tactrix;
     public MainWindow() : this(null) { }
     internal MainWindow(string? testVault, RomInspector? editorInspector = null, TuningCodeGuard? editorGuard = null)
     {
@@ -67,7 +65,6 @@ public partial class MainWindow : Window
         Title = $"SpeedLink · Alpha {Version}";
         BaudBox.ItemsSource = new[] { 115200, 38400, 57600, 230400, 500000, 1000000, 2000000 };
         BaudBox.SelectedItem = 115200;
-        AdapterBox.ItemsSource = new[] { "Vgate vLinker FS", "Tactrix Openport 2.0", "Mongoose-Plus ISO/CAN3 (experimental)", "OBDLink EX (experimental)" };
         LoadAdapterSelection();
         ReadFamilyBox.ItemsSource = new[] { "Gen 1 read protocol", "Gen 2 read protocol (experimental)" };
         ReadFamilyBox.SelectedIndex = 0;
@@ -115,7 +112,6 @@ public partial class MainWindow : Window
         RefreshHistoryButton.IsEnabled = idle;
         RefreshBackupActions(idle);
         AdapterBox.IsEnabled = idle && transport is null;
-        DriverBox.IsEnabled = AdapterBox.IsEnabled;
         LoggerControls(idle);
         DiagnosticControls(idle);
         ObdControls(idle);
@@ -156,8 +152,10 @@ public partial class MainWindow : Window
         bool passThruAdapter = UsePassThru;
         var serialModel = SelectedSerialModel;
         var name = PortBox.Text.Trim();
-        int baud = BaudBox.SelectedItem is int selectedBaud ? selectedBaud : 115200;
-        var driver = DriverBox.SelectedItem as J2534Driver;
+        int baud = serialModel == SerialAdapterModel.VLinkerFs
+            ? StnReadTransport.DefaultBaud
+            : BaudBox.SelectedItem is int selectedBaud ? selectedBaud : StnReadTransport.DefaultBaud;
+        var driver = SharedDriver;
         if (MissingAdapterSetup() is string setup)
         {
             StatusText.Text = setup;
@@ -243,7 +241,8 @@ public partial class MainWindow : Window
             var device = link is DiagnosticTransport traced ? traced.Inner : link;
             if (device is StnReadTransport elm)
             {
-                BaudBox.SelectedItem = elm.Baud;
+                if (SelectedSerialModel == SerialAdapterModel.ObdLinkEx)
+                    BaudBox.SelectedItem = elm.Baud;
                 if (elm.CloseWarning is not null)
                     Log("Adapter baud restore: " + elm.CloseWarning);
             }
@@ -297,38 +296,35 @@ public partial class MainWindow : Window
     private void RefreshPorts()
     {
         RefreshPortChoices(SerialConnection.GetPorts());
-        RefreshDrivers();
+        RefreshAdapterList();
         RefreshSharedConnection();
-    }
-    private void RefreshDrivers()
-    {
-        if (DriverBox.SelectedItem is J2534Driver selected)
-            selectedDrivers[selected.Kind] = selected.LibraryPath;
-        var kind = SelectedDriverKind;
-        selectedDrivers.TryGetValue(kind, out var selectedDriver);
-        var drivers = J2534Drivers.Discover(kind);
-        DriverBox.ItemsSource = drivers;
-        DriverBox.SelectedItem = selectedDriver is null
-            ? drivers.FirstOrDefault(item => Path.GetFileName(item.LibraryPath).Equals("op20pt32.dll", StringComparison.OrdinalIgnoreCase)) ?? drivers.FirstOrDefault()
-            : drivers.FirstOrDefault(item => item.LibraryPath.Equals(selectedDriver, StringComparison.OrdinalIgnoreCase));
     }
     private void Adapter_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (SerialPanel is null || TactrixPanel is null)
+        if (SerialPanel is null)
             return;
-        bool passThruAdapter = UsePassThru;
-        bool mongoose = AdapterBox.SelectedIndex == 2;
-        bool obdLinkEx = AdapterBox.SelectedIndex == ObdLinkExIndex;
-        SerialPanel.Visibility = passThruAdapter ? Visibility.Collapsed : Visibility.Visible;
-        TactrixPanel.Visibility = passThruAdapter ? Visibility.Visible : Visibility.Collapsed;
-        AdapterNote.Visibility = mongoose || obdLinkEx ? Visibility.Visible : Visibility.Collapsed;
-        AdapterNote.Text = obdLinkEx
-            ? "OBDLink EX support is experimental. Diagnostics, logging, backups, flashing and recovery have offline coverage. Physical testing is pending."
-            : "Mongoose supports experimental reading, logging and Gen 1 programming. Physical programming qualification is pending.";
-        RefreshDrivers();
-        StatusText.Text = mongoose ? "Experimental · select the installed Mongoose-Plus ISO/CAN3 driver"
-            : obdLinkEx ? "Experimental · select the OBDLink EX COM port"
-            : passThruAdapter ? "Ready · select the installed Tactrix driver" : "Ready · select your adapter COM port";
+        SerialPanel.Visibility = AdapterBox.SelectedItem is SerialAdapterChoice ? Visibility.Visible : Visibility.Collapsed;
+        if (BaudPanel is not null)
+            BaudPanel.Visibility = SelectedSerialModel == SerialAdapterModel.ObdLinkEx ? Visibility.Visible : Visibility.Collapsed;
+        RefreshAdapterNote();
+    }
+    private void RefreshAdapterNote()
+    {
+        if (AdapterNote is null || StatusText is null)
+            return;
+        bool obdLinkEx = AdapterBox.SelectedItem is SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx };
+        AdapterNote.Text = AdapterBox.SelectedItem switch
+        {
+            J2534Driver { Experimental: true } => "Experimental J2534 device. Gen 1 and Gen 2 flashing and recovery are available. Physical programming tests are pending.",
+            SerialAdapterChoice when obdLinkEx => "OBDLink EX support is experimental. Diagnostics, logging, backups, flashing and recovery have offline coverage. Physical testing is pending.",
+            SerialAdapterChoice when !AdapterBox.Items.OfType<J2534Driver>().Any() => J2534Drivers.NoneInstalledMessage,
+            _ => ""
+        };
+        AdapterNote.Visibility = AdapterNote.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        StatusText.Text = obdLinkEx ? "Experimental · select the OBDLink EX COM port"
+            : SharedDriver is { Experimental: true } driver ? $"Experimental · {driver.Name}"
+            : UsePassThru ? "Ready"
+            : AdapterBox.SelectedItem is null ? "Select an adapter" : "Ready · select your adapter COM port";
     }
     private void RefreshPorts_Click(object sender, RoutedEventArgs e) => RefreshPorts();
     private void LoadImage(string path)
@@ -490,41 +486,58 @@ public partial class MainWindow : Window
         if (Navigation.Children.OfType<RadioButton>().Count() != 4 || Pages.Items.Count != ObdPage + 1 || !ReferenceEquals(Pages.Items[ObdPage], ObdTab) || !ReferenceEquals(Pages.Items[FlashPage], FlashTab) ||
             transport is not null || image is not null || !ConnectButton.IsEnabled || ReadButton.IsEnabled || CorrectButton.IsEnabled)
             throw new InvalidOperationException("Unexpected startup state.");
-        if (AdapterBox.Items.Count != 4 || AdapterBox.SelectedIndex != 0 || typeof(ReadWorkflow).Assembly.GetType("SpeedLink.Core.Simulator") is not null)
+        if (AdapterBox.SelectedIndex != 0 || typeof(ReadWorkflow).Assembly.GetType("SpeedLink.Core.Simulator") is not null ||
+            AdapterBox.Items[0] is not SerialAdapterChoice { Model: SerialAdapterModel.VLinkerFs } ||
+            AdapterBox.Items[1] is not SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } ||
+            AdapterBox.Items.Cast<object>().Any(item => item.ToString() == "J2534") ||
+            BaudPanel.Visibility != Visibility.Collapsed)
             throw new InvalidOperationException("Unexpected connection modes.");
-        AdapterBox.SelectedIndex = 1;
-        UpdateLayout();
-        if (SerialPanel.Visibility != Visibility.Collapsed || TactrixPanel.Visibility != Visibility.Visible || ReadButton.IsEnabled)
-            throw new InvalidOperationException("Unexpected Tactrix selection state.");
-        if (DriverBox.Items.Count > 1)
+        var passThru = AdapterBox.Items.OfType<J2534Driver>().ToArray();
+        if (passThru.Any(d => d.Experimental != (d.Kind != J2534AdapterKind.Tactrix)))
+            throw new InvalidOperationException("Installed J2534 devices were classified incorrectly.");
+        // Exercise all three choices even on Windows runners without drivers.
+        var openport = new J2534Driver("Openport 2.0", "op20pt32.dll");
+        var mongoose = new J2534Driver("Mongoose-Plus ISO/CAN3", "mongoose.dll", J2534AdapterKind.MongoosePlusIsoCan3);
+        var other = new J2534Driver("Other PassThru", "other.dll", J2534AdapterKind.Installed);
+        SetAdapterList([openport, mongoose, other]);
+        foreach (var device in new[] { openport, mongoose, other })
         {
-            var originalDriver = DriverBox.SelectedItem as J2534Driver;
-            DriverBox.SelectedIndex = 0;
-            var selected = ((J2534Driver)DriverBox.SelectedItem).LibraryPath;
-            RefreshPorts();
-            if ((DriverBox.SelectedItem as J2534Driver)?.LibraryPath != selected)
-                throw new InvalidOperationException("Driver refresh lost the selected registered entry.");
-            DriverBox.SelectedItem = DriverBox.Items.Cast<J2534Driver>().First(item => item.LibraryPath == originalDriver!.LibraryPath);
+            AdapterBox.SelectedItem = device;
+            UpdateLayout();
+            bool experimental = device != openport;
+            if (SerialPanel.Visibility != Visibility.Collapsed || SharedDriver != device || SharedSerialPort is not null ||
+                (AdapterNote.Visibility == Visibility.Visible) != experimental || ReadButton.IsEnabled ||
+                ConnectionSettingsLabel.Text.Contains("(experimental)", StringComparison.Ordinal) != experimental ||
+                (device == other && AdapterNote.Text.Contains("Mongoose", StringComparison.Ordinal)))
+                throw new InvalidOperationException("Incorrect shared J2534 selection for " + device.Name);
         }
-        AdapterBox.SelectedIndex = 2; UpdateLayout();
-        if (SerialPanel.Visibility != Visibility.Collapsed || TactrixPanel.Visibility != Visibility.Visible || AdapterNote.Visibility != Visibility.Visible ||
-            !StatusText.Text.Contains("Experimental", StringComparison.Ordinal) || ReadButton.IsEnabled ||
-            DriverBox.Items.Cast<J2534Driver>().Any(d => d.Kind != J2534AdapterKind.MongoosePlusIsoCan3 || !d.Experimental))
-            throw new InvalidOperationException("Unexpected experimental Mongoose selection state.");
-        RefreshPorts();
-        AdapterBox.SelectedIndex = 1; UpdateLayout();
-        if (AdapterNote.Visibility != Visibility.Collapsed || DriverBox.Items.Cast<J2534Driver>().Any(d => d.Kind != J2534AdapterKind.Tactrix))
-            throw new InvalidOperationException("Experimental driver selection leaked into the Tactrix path.");
-        AdapterBox.SelectedIndex = ObdLinkExIndex;
+        SetAdapterList([other, openport]);
+        if (SharedDriver != other) throw new InvalidOperationException("Refresh lost the selected device.");
+        SetAdapterList([openport]);
+        if (SharedDriver is not null || SharedSerialPort is not null || MissingAdapterSetup() is null)
+            throw new InvalidOperationException("A missing device was silently replaced.");
+        SetAdapterList([openport, other]);
+        if (SharedDriver != other) throw new InvalidOperationException("The returning device was not restored.");
+        AdapterBox.SelectedIndex = 0;
+        SetAdapterList([]);
+        if (AdapterNote.Visibility != Visibility.Visible || AdapterNote.Text != J2534Drivers.NoneInstalledMessage)
+            throw new InvalidOperationException("An empty PassThru list did not explain driver requirements.");
+        preferredDriverPath = null;
+        SetAdapterList(passThru);
         UpdateLayout();
-        if (SerialPanel.Visibility != Visibility.Visible || TactrixPanel.Visibility != Visibility.Collapsed ||
-            AdapterNote.Visibility != Visibility.Visible || SelectedSerialModel != SerialAdapterModel.ObdLinkEx || SharedDriver is not null || ReadButton.IsEnabled)
+        if (SerialPanel.Visibility != Visibility.Visible || UsePassThru || SelectedSerialModel != SerialAdapterModel.VLinkerFs)
+            throw new InvalidOperationException("J2534 selection left vLinker FS unavailable.");
+        AdapterBox.SelectedItem = AdapterBox.Items.OfType<SerialAdapterChoice>().Single(choice => choice.Model == SerialAdapterModel.ObdLinkEx);
+        UpdateLayout();
+        if (SerialPanel.Visibility != Visibility.Visible || BaudPanel.Visibility != Visibility.Visible ||
+            AdapterNote.Visibility != Visibility.Visible || SelectedSerialModel != SerialAdapterModel.ObdLinkEx || SharedDriver is not null || UsePassThru || ReadButton.IsEnabled)
             throw new InvalidOperationException("Unexpected experimental OBDLink EX selection state.");
         AdapterBox.SelectedIndex = 0;
         VerifyLoggerSmoke(args);
         if (!Resource("SpeedLink.About.txt").Contains("{version}", StringComparison.Ordinal))
             throw new InvalidDataException("About resource missing.");
-        if (!Resource("SpeedLink.AdapterHelp.md").Contains("Mongoose-Plus ISO/CAN3 (experimental)", StringComparison.Ordinal))
+        if (!Resource("SpeedLink.AdapterHelp.md").Contains("Mongoose-Plus ISO/CAN3 (experimental)", StringComparison.Ordinal) ||
+            !Resource("SpeedLink.AdapterHelp.md").Contains("J2534 PassThru", StringComparison.Ordinal))
             throw new InvalidDataException("Adapter testing guide missing.");
         var help = HelpWindow();
         help.Show();
@@ -575,17 +588,18 @@ public partial class MainWindow : Window
                 processBits = IntPtr.Size * 8,
                 tactrixSelectionVerified = true,
                 mongooseSelectionVerified = true,
-                experimentalHardware = new[] { "Mongoose-Plus ISO/CAN3", "OBDLink EX" },
+                j2534SelectionVerified = true,
+                experimentalHardware = new[] { "Mongoose-Plus ISO/CAN3", "OBDLink EX", "Other compatible J2534 devices" },
                 obdLinkExSelectionVerified = true,
                 mongooseHardwareTested = false,
-                registeredDriverNames = DriverBox.Items.Cast<J2534Driver>().Select(item => item.Name).ToArray(),
+                registeredDriverNames = AdapterBox.Items.OfType<J2534Driver>().Select(item => item.Name).ToArray(),
                 simulatorAvailable = false,
                 liveProgrammingEnabled = true,
                 programmingFamily = "Gen1",
                 programmingFamilies = new[] { "Gen1", "Gen2" },
                 gen2ProgrammingTargets = new[] { "L3ECEA000", "L3CGEE000" },
                 gen2BenchTestedTargets = new[] { "L3ECEA000" },
-                experimentalProgrammingAdapters = new[] { "Mongoose-Plus ISO/CAN3", "OBDLink EX" },
+                experimentalProgrammingAdapters = new[] { "Mongoose-Plus ISO/CAN3", "OBDLink EX", "Other compatible J2534 devices" },
                 programmingTargets = RomInspector.KnownProfiles.Where(profile => BenchFlashWorkflow.IsNativeWriterVerified(profile.Calibration))
                     .Select(profile => profile.Calibration).ToArray(),
                 noRomBundled = true,

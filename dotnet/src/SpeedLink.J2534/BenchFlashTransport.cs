@@ -1,4 +1,4 @@
-// Dedicated Gen 1 programming transport. Other J2534 channels remain read-only.
+// Programming transport for a registered J2534 interface. The read channel stays read-only.
 using System.Diagnostics;
 using SpeedLink.Core;
 
@@ -19,8 +19,6 @@ public sealed class BenchFlashTransport : IBenchFlashTransport
     public int BatteryMillivolts => initialized && !faulted && !disposed ? voltage() : throw new TransportException("Reconnect before checking supply.");
     public static BenchFlashTransport Create(J2534Driver driver, bool gen2LocalTest = false)
     {
-        if (driver.Kind is not (J2534AdapterKind.Tactrix or J2534AdapterKind.MongoosePlusIsoCan3))
-            throw new TransportException("Select a registered Tactrix or Mongoose-Plus ISO/CAN3 driver.");
         var permit = gen2LocalTest ? BenchRequestPermit.ForGen2LocalTest() : new BenchRequestPermit();
         var channel = new NativeJ2534Channel(driver, diagnostics: null, programmingPermit: permit);
         return new(channel, permit, channel.ReadBatteryMillivolts);

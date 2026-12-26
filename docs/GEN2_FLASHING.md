@@ -1,16 +1,17 @@
 # Gen 2 flashing and recovery
 
 Gen 2 programming is available for **L3ECEA000** and **L3CGEE000** with
-**Tactrix Openport 2.0** or wired **vLinker FS**. **OBDLink EX** is also
-available experimentally, with offline validation and physical testing pending.
+**Tactrix Openport 2.0** or wired **vLinker FS**. **OBDLink EX**,
+**Mongoose-Plus ISO/CAN3** and other [compatible J2534 devices](ADAPTERS.md#j2534-passthru)
+are experimental for both writing and recovery. Physical programming tests
+with those devices are pending.
 L3ECEA000 passed stock writes
 and early/late interrupted recovery on an isolated bench. L3CGEE000 uses the
 same analyzed resident loader but has not been tested physically. Physical cold
 power-cycle recovery and in-vehicle Gen 2 programming remain untested.
 [Bench results and limits](GEN2_BENCH_TESTS.md)
 
-Gen 1 uses the existing controls in [Flash & Recovery](FLASHING.md). The
-experimental Mongoose Gen 1 option does not enable Gen 2 programming.
+For Gen 1 use the main [Flash & Recovery](FLASHING.md) controls.
 
 ## Prepare
 
@@ -27,8 +28,9 @@ experimental Mongoose Gen 1 option does not enable Gen 2 programming.
 1. Finish logging, reading or diagnostics. Open **Flash & Recovery → Gen 2
    flashing & recovery…**, or **Tools → Gen 2 flashing and recovery…**.
    An idle shared connection is released before the window opens.
-2. Choose the ROM to write. The window inherits a compatible selected adapter;
-   confirm Tactrix, vLinker FS, or experimental OBDLink EX in its Adapter field.
+2. Choose the ROM to write. Confirm the device in **Adapter**. The window
+   inherits your shared selection when available. If the field is empty,
+   choose your adapter explicitly. J2534 devices appear by name.
 3. Leave **Original verified backup** empty to find a matching saved original
    by live VIN/chassis identity and calibration, or browse to its `rom.bin`.
    **Find backup or interrupted run folder…** remembers an older SpeedLink data

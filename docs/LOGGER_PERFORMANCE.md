@@ -44,7 +44,7 @@ does not establish the ECU's internal sensor/calculation update rate.
   Gen 2 keeps its separately established enhanced-identifier path. A completed
   unsupported-batch rejection selects individual queries on the next scheduled
   scan; uncertain exchanges stop without fallback or resend.
-  The CX-7 L37JEF000 can combine all five aliases to poll 36 parameters in
+  The CX-7 L37JEF000 can combine all five aliases to poll 38 parameters in
   28 requests per scan. That count comes from the offline request plan.
   Physical CX-7 logging rates are pending.
 - A bounded display handoff separates polling and recording from screen redraws.
