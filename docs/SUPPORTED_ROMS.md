@@ -63,10 +63,12 @@ bundled definition and a verified original backup from the same ECU. They includ
 ten Mazdaspeed/MPS layouts and the Mazda CX-7 L37JEF000. CX-7 backup, write, and
 recovery paths have offline coverage. Physical CX-7 testing is pending.
 L3CGEE000 and L3ECEA000 support the [Gen 2 flashing and stock recovery workflow](GEN2_FLASHING.md)
-through Tactrix or vLinker FS. L3ECEA000 passed stock writing and early/late
-interrupted recovery on an isolated bench. L3CGEE000 physical qualification,
+with two mandatory readbacks. L3ECEA000 passed stock writing and early/late
+interrupted recovery on an isolated bench with Tactrix and vLinker FS. L3CGEE000 physical qualification,
 physical cold power-cycle recovery and in-vehicle Gen 2 testing are pending.
-[Flashing and recovery guide](FLASHING.md)
+The [Gen 1 workflow](FLASHING.md) and the [Gen 2 window](GEN2_FLASHING.md)
+both offer experimental OBDLink EX, Mongoose-Plus ISO/CAN3 and compatible
+third-party J2534 devices. Check [adapter test coverage](ADAPTERS.md).
 
 ## Validation limits
 

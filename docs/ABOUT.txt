@@ -49,7 +49,7 @@ L37JEF000 supports Mazda CX-7 2.3 DISI Turbo backup, editing with automatic chec
 CX-7 workflows have offline coverage. Physical ECU testing is pending.
 L3M6EG000 has 865 editor controls, mandatory checksum correction and 35 stock logger parameters.
 Per-ECU identification bytes preserved unchanged in ROM exports.
-Experimental Gen 2 L3CGEE000: 295 tuning entries, including six MAP controls, and 155 DTC reporting controls.
+Experimental Gen 2 L3CGEE000: 293 tuning entries, including six MAP controls, and 155 DTC reporting controls.
 Compatible unknown Gen 2 dumping uses a separate, bounded read protocol.
 Known short and complete ECU calibration IDs recognized for logging.
 Parameter selection, up to six synchronized charts, CSV and recorded-log viewer.
@@ -65,8 +65,8 @@ Both wired adapters passed sustained read-only logging on one L3M6EG000 bench EC
 Post-read reconnect guidance and recoverable display/recording input errors.
 Further ECU profiles, physical sensor accuracy and running-engine rates need validation.
 Flashing and stock recovery support eleven Gen 1 ROM layouts, including Mazda CX-7 L37JEF000.
-Gen 2 L3ECEA000/L3CGEE000 flashing and stock recovery through Tactrix and vLinker FS.
-L3ECEA000 has 295 tuning controls, 156 DTC controls and a 26-channel stock-ROM logger.
+Gen 2 flashing and stock recovery support L3ECEA000 and L3CGEE000 with two mandatory readbacks.
+L3ECEA000 has 293 tuning controls, 156 DTC controls and a 26-channel stock-ROM logger.
 Native logger checks passed; live query acceptance, sensor values and rates remain pending.
 L3ECEA000 stock writing and early/late interrupted recovery passed bench tests.
 L3CGEE000 physical programming and Gen 2 cold power-cycle recovery remain pending.

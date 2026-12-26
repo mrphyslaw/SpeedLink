@@ -58,8 +58,8 @@ read to return to normal diagnostic operation.
 
 This page addresses the engine ECU at CAN 7E0/7E8, 500 kbit/s. ABS, airbag and
 other module scans are outside this feature. Supported OBD services depend on
-the ECU and market variant. OBDLink EX uses its experimental USB serial path,
-and Mongoose and other third-party J2534 interfaces are experimental.
+the ECU and market variant. OBDLink EX uses USB serial. OBDLink EX, Mongoose
+and other third-party J2534 devices are [experimental](ADAPTERS.md).
 
 ## Protocol references
 
