@@ -18,6 +18,15 @@ public class TunerHelpTests
             Assert.DoesNotContain("UI label", t.Units);
         });
         TuningTable Map(string name) => definition.Tables.Single(t => t.Name == name);
+        Assert.Equal("cc", Map("Engine Displacement").Units);
+        Assert.Equal("Raw counts", Map("Injector Fuel Quantity Scale").Units);
+        Assert.Equal("ms", Map("Ignition Coil Dwell Time").Units);
+        Assert.Equal(4, Map("Per-Cylinder Ignition Timing Offset").Count);
+        Assert.Equal("Switch", Map("Per-Cylinder Ignition Timing Enable").Kind);
+        Assert.Equal(new[] { "Engine load", "Boost pressure" }, Map("BCS Correction Mode").States.Select(state => state.Name));
+        Assert.Equal(6, definition.Tables.Count(t => t.Name.StartsWith("LTFT Partition Hysteresis ", StringComparison.Ordinal)));
+        Assert.Contains(definition.Tables, t => t.Name == "BCS DC Accumulated Correction Reset - Threshold");
+        Assert.Contains(definition.Tables, t => t.Name == "BCS DC Accumulated Correction Reset - Hysteresis");
         if (calibration is "L3CGEE000" or "L3ECEA000")
         {
             Assert.Equal("ECU knock-signal units", Map("Knock Retard Additive").Units);

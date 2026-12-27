@@ -53,15 +53,6 @@ public sealed class TuningTable
 
 public sealed class TuningDefinition
 {
-    private static readonly Lazy<IReadOnlyDictionary<string, (string Units, string Description)>> gen2DisplayHelp = new(() =>
-    {
-        // Share the established Gen 2 explanations for the same native controls.
-        // Keep the imported XML, addresses, dimensions and scaling intact.
-        using var stream = typeof(TuningDefinition).Assembly.GetManifestResourceStream("SpeedLink.Core.Tuning.L3CGEE000.xml")!;
-        return XDocument.Load(stream).Root!.Element("rom")!.Elements("table")
-            .Where(t => (string?)t.Attribute("name") is "Knock Retard Additive" or "Knock Retard Multiplier" or "Injector Base Pulsewidth - 1" or "Injector Base Pulsewidth - 2")
-            .ToDictionary(t => (string)t.Attribute("name")!, t => ((string)t.Element("scaling")!.Attribute("units")!, t.Element("description")!.Value));
-    });
     public required string Calibration { get; init; }
     public required string Model { get; init; }
     public required string Version { get; init; }
@@ -78,10 +69,11 @@ public sealed class TuningDefinition
         return Array.AsReadOnly(assembly.GetManifestResourceNames().Where(n => n.StartsWith("SpeedLink.Core.Tuning.", StringComparison.Ordinal)).Order().Select(n =>
         {
             using var stream = assembly.GetManifestResourceStream(n)!;
-            return Parse(stream);
+            return Parse(stream, bundled: true);
         }).ToArray());
     }
-    public static TuningDefinition Parse(Stream input)
+    public static TuningDefinition Parse(Stream input) => Parse(input, bundled: false);
+    internal static TuningDefinition Parse(Stream input, bool bundled)
     {
         using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8_000_000 });
         var root = XDocument.Load(reader).Root;
@@ -106,7 +98,12 @@ public sealed class TuningDefinition
         }
         var nodes = rom.Elements("table").ToArray();
         if (nodes.Length is < 1 or > 4096) throw new InvalidDataException("Unexpected table count.");
-        var aliases = MazdaSharedMaps.Consolidate(Text("internalidstring"), nodes);
+        var identity = Text("internalidstring");
+        if (identity.Length is < 9 or > 128 || identity.Any(c => c < 32 || c > 126) ||
+            identity[..9].Any(c => !"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".Contains(c)))
+            throw new InvalidDataException("Invalid ROM identity.");
+        if (bundled) BundledMapHelp.Apply(identity[..9], nodes);
+        var aliases = MazdaSharedMaps.Consolidate(identity, nodes);
         var tables = rom.Elements("table").Select(node =>
         {
             var kind = Attr(node, "type");
@@ -122,8 +119,6 @@ public sealed class TuningDefinition
             if (endian is not ("big" or "little")) throw new InvalidDataException("Invalid byte order.");
             string units = ((string?)scaling.Attribute("units") ?? "").Replace(" (UI label)", "", StringComparison.Ordinal);
             string description = node.Element("description")?.Value ?? "";
-            if (Text("internalidstring") == "L3ECEA000L3T6020" && gen2DisplayHelp.Value.TryGetValue(Attr(node, "name"), out var help))
-            { units = help.Units; description = help.Description; }
             var result = new TuningTable
             {
                 FormerNames = aliases.GetValueOrDefault(node) ?? [],
@@ -152,11 +147,8 @@ public sealed class TuningDefinition
             var names = group.Select(t => t.Name).ToArray();
             foreach (var table in group) table.StorageGroup = names;
         }
-        var identity = Text("internalidstring");
-        if (identity.Length is < 9 or > 128 || identity.Any(c => c < 32 || c > 126) ||
-            identity[..9].Any(c => !"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".Contains(c)) ||
-            tables.Sum(t => (long)t.Count) > 1_000_000)
-            throw new InvalidDataException("Invalid ROM identity or table size.");
+        if (tables.Sum(t => (long)t.Count) > 1_000_000)
+            throw new InvalidDataException("Invalid table size.");
         return new() { Calibration = identity[..9], Identity = identity, IdentityAddress = Address(Text("internalidaddress")), Model = Text("model"), Version = Text("version"), Tables = Array.AsReadOnly(tables) };
     }
 }

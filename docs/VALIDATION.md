@@ -1,5 +1,19 @@
 # Alpha validation scope
 
+## MazdaSpeedDefs update — 0.8.0-alpha.28
+
+- All 13 bundled XML files match MazdaSpeedDefs commit `909c769`. The
+  independent SpeedLink reference-ROM audit compared 332,990 logical cells
+  across 11,261 controls. It checked edit boundaries, exact undo, unchanged
+  exports, checksum repair and original-file preservation.
+- The RomRaider audit covered 24,053 saves, 10,092 automatic corrections
+  and 60 disk round trips. All 13 validation-only replacements failed as
+  expected. Both Gen 2 program fingerprints were recomputed for the expanded
+  editable ranges after reproducing the earlier fingerprints.
+- Regression coverage includes the six independent Gen 1 transition curves,
+  legacy imports and saved layouts, and the two shared Gen 2 enrichment pairs.
+  These were offline tests. No ECU was programmed for this release.
+
 ## J2534 adapter selection — 0.8.0-alpha.27
 
 - Offline tests cover both registry views, 32-bit driver filtering, ISO 15765, duplicate entries, proxy labels and missing drivers before programming.

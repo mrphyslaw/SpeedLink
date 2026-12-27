@@ -4,12 +4,17 @@ SpeedLink is a free, open-source Windows app for Mazdaspeed and Mazda MPS
 ECUs. Read and back up a ROM, edit maps, log live data, diagnose engine codes,
 and flash or recover a supported ECU.
 
-**[Download SpeedLink v0.8.0-alpha.27 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.27/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.27) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+**[Download SpeedLink v0.8.0-alpha.28 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.28/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.28) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 Save the portable EXE in a writable folder. The .NET runtime is included.
 **Updating an existing installation?** Replace the EXE and keep the `data`
 folder beside it. This preserves your backups, settings, recordings and
 imported definitions.
+
+**New in alpha.28** · All 13 [MazdaSpeedDefs snapshots](definitions/tuning/README.md)
+are updated, adding 631 controls. If you edited fuel transitions on L33XEH000,
+L35HEH000 or L37JEF000, [review the corrected thresholds](docs/EDITOR.md#fuel-transition-maps-in-alpha28)
+before reusing your tune.
 
 ## Start here
 
@@ -47,7 +52,7 @@ list in the top bar. Use **Refresh devices** after installing a driver.
 | OBDLink EX USB · experimental | Select its COM port and start at 115200 baud. |
 | Mongoose-Plus ISO/CAN3 and other compatible J2534 devices · experimental | Choose the device directly by name. A 32-bit J2534 04.04 driver advertising ISO 15765 is required. |
 
-**New in alpha.27** · Each compatible PassThru driver has its own entry.
+Each compatible PassThru driver has its own entry.
 SpeedLink remembers the last device. If that driver disappears, restore it
 and refresh or choose another device explicitly. See [adapter requirements and test coverage](docs/ADAPTERS.md)
 before programming with an experimental adapter.

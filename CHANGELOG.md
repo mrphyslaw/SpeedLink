@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-alpha.28
+
+- **Review previous fuel-transition edits on L33XEH000, L35HEH000 and L37JEF000.** Older definitions placed APP thresholds 2 and 3 at the addresses of 4 and 5, and Closed Loop Load Limit 2 at Open Loop Load Threshold 3. These are six independent curves. Compare older tunes with your original backup before reuse. SpeedLink does not move existing values. [Upgrade notes](https://github.com/mrphyslaw/SpeedLink/blob/v0.8.0-alpha.28/docs/EDITOR.md#fuel-transition-maps-in-alpha28)
+- Bundle all 13 [MazdaSpeedDefs XML files](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/909c769b13b55d142acd9d181c8aa24df1abe9ef) with 11,261 controls, up 631. New coverage includes coil dwell, per-cylinder ignition offsets, engine displacement, injector fuel quantity scaling, trim hysteresis, hot-start fueling, wastegate correction reset, load compensation and additional fan and idle controls. Gen 2 gains alternate and priority pedal maps and idle spark controls.
+- Preserve SpeedLink help and unit labels separately from the original XML. Saved threshold panes reopen the same ROM addresses. Known obsolete fuel-transition imports fall back to the bundled copy. Other compatible imports remain active. Choose **Tools → Manage definitions… → Use bundled copy** to switch back.
+- Validate all 13 profiles offline against reference ROMs. ECU communication, flashing and recovery procedures are unchanged.
+
 ## 0.8.0-alpha.27
 
 - Choose a compatible installed J2534 PassThru device directly in the shared adapter list. SpeedLink remembers the driver and asks you to select a device if it disappears.

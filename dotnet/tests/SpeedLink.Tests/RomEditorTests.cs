@@ -16,10 +16,17 @@ public sealed class RomEditorTests
     public void DefinitionsAreCompleteAndNaturallySorted()
     {
         Assert.Equal(13, TuningDefinition.Known.Count);
-        Assert.Equal(10630, TuningDefinition.Known.Sum(d => d.Tables.Count));
+        Assert.Equal(11261, TuningDefinition.Known.Sum(d => d.Tables.Count));
         foreach (var d in TuningDefinition.Known)
         {
-            Assert.Equal(d.Calibration switch { "L3ECEA000" => 449, "L3CGEE000" => 448, "L3M6EG000" or "L3M7EF000" => 865, "L3P4EM000" => 897, "L33XEH000" or "L35HEH000" => 886, _ => 889 }, d.Tables.Count);
+            Assert.Equal(d.Calibration switch
+            {
+                "L3ECEA000" => 492, "L3CGEE000" => 491,
+                "L3M6EG000" or "L3M7EF000" => 921, "L3P4EM000" => 952,
+                "L38KEG000" or "L38KEH000" => 946, "L37JEF000" => 937,
+                "L33XEH000" or "L35HEH000" or "L39SED000" or "L39SEE000" or "L39SEF000" => 931,
+                _ => throw new InvalidOperationException("Add coverage for " + d.Calibration)
+            }, d.Tables.Count);
             Assert.All(d.Tables, t => { Assert.Equal(t.Columns, t.X.Values.Length); Assert.Equal(t.Rows, t.Y.Values.Length); Assert.InRange(t.End, 0x8000, RomInspector.RomSize - 2); });
             foreach (var group in d.Tables.GroupBy(t => t.Category)) Assert.Equal(group.OrderBy(t => t.Name, NaturalOrder.Instance), group);
         }
@@ -32,7 +39,6 @@ public sealed class RomEditorTests
         {
             int expected = definition.Calibration switch
             {
-                "L33XEH000" or "L35HEH000" or "L37JEF000" => 3,
                 "L3CGEE000" or "L3ECEA000" => 2,
                 _ => 0
             };
@@ -42,15 +48,37 @@ public sealed class RomEditorTests
     }
 
     [Theory]
-    [InlineData("L33XEH000", 0xA718, 0xA590, 0xD418)]
-    [InlineData("L35HEH000", 0xA718, 0xA590, 0xD418)]
-    [InlineData("L37JEF000", 0xA714, 0xA58C, 0xD414)]
-    public void Gen1SharedThresholdsFollowEachLayout(string calibration, int app2, int app3, int load)
+    [InlineData("L33XEH000", 0xA6E0, 0xA718, 0xA558, 0xA590, 0xD3E0, 0xD418)]
+    [InlineData("L35HEH000", 0xA6E0, 0xA718, 0xA558, 0xA590, 0xD3E0, 0xD418)]
+    [InlineData("L37JEF000", 0xA6DC, 0xA714, 0xA554, 0xA58C, 0xD3DC, 0xD414)]
+    public void Gen1TransitionBanksAreIndependentlyEditable(string calibration, int app2, int app4,
+        int app3, int app5, int limit2, int load3)
     {
         var doc = Open(calibration);
-        CheckPair(doc, app2, "Closed Loop Open Loop APP Threshold 2", "Closed Loop Open Loop APP Threshold 4");
-        CheckPair(doc, app3, "Closed Loop Open Loop APP Threshold 3", "Closed Loop Open Loop APP Threshold 5");
-        CheckPair(doc, load, "Closed Loop Load Limit 2", "Closed Loop Open Loop Load Threshold 3");
+        var original = doc.Snapshot();
+        using var temp = new TempFolder();
+        var curves = new (string Name, int Address)[]
+        {
+            ("Closed Loop Open Loop APP Threshold 2", app2), ("Closed Loop Open Loop APP Threshold 4", app4),
+            ("Closed Loop Open Loop APP Threshold 3", app3), ("Closed Loop Open Loop APP Threshold 5", app5),
+            ("Closed Loop Load Limit 2", limit2), ("Closed Loop Open Loop Load Threshold 3", load3)
+        };
+        foreach (var (name, address) in curves)
+        {
+            var table = Assert.Single(doc.Definition.Tables, t => t.Name == name);
+            Assert.Equal(address, table.Address);
+            Assert.Equal(14, table.Count);
+            doc.Apply(Enumerable.Range(0, 14).Select(i => new CellEdit(table, i, 1.25 + i)), "Independent curve");
+            var path = Path.Combine(temp.Path, $"{address:X}.bin");
+            doc.SaveNew(path);
+            var saved = File.ReadAllBytes(path);
+            Assert.True(original.AsSpan(0, address).SequenceEqual(saved.AsSpan(0, address)));
+            Assert.True(original.AsSpan(address + 56).SequenceEqual(saved.AsSpan(address + 56)));
+            for (int i = 0; i < 14; i++)
+                Assert.Equal(1.25 + i, BinaryPrimitives.ReadSingleBigEndian(saved.AsSpan(address + 4 * i)));
+            doc.Undo();
+            Assert.Equal(original, doc.Snapshot());
+        }
     }
 
     [Theory]
@@ -89,19 +117,19 @@ public sealed class RomEditorTests
     [Fact]
     public void PreviousNamesCombineOnlyWithTheReviewedLayout()
     {
-        using var source = typeof(TuningDefinition).Assembly.GetManifestResourceStream("SpeedLink.Core.Tuning.L33XEH000.xml")!;
+        using var source = typeof(TuningDefinition).Assembly.GetManifestResourceStream("SpeedLink.Core.Tuning.L3CGEE000.xml")!;
         var xml = System.Xml.Linq.XDocument.Load(source);
         var rom = xml.Root!.Element("rom")!;
-        var first = rom.Elements("table").Single(t => (string?)t.Attribute("storageaddress") == "0xa718");
+        var first = rom.Elements("table").Single(t => string.Equals((string?)t.Attribute("storageaddress"), "0xd1970", StringComparison.OrdinalIgnoreCase));
         var second = new System.Xml.Linq.XElement(first);
-        first.SetAttributeValue("name", "Closed Loop Open Loop APP Threshold 2");
-        second.SetAttributeValue("name", "Closed Loop Open Loop APP Threshold 4");
-        first.SetElementValue("description", "Shares ROM storage with Closed Loop Open Loop APP Threshold 4. Editing either table changes both. Original help.");
+        first.SetAttributeValue("name", "Enrichment Multiplier - Cold Start and Warmup");
+        second.SetAttributeValue("name", "Enrichment Multiplier - Supplemental");
+        first.SetElementValue("description", "Shares ROM storage with Enrichment Multiplier - Supplemental. Editing either table changes both. Original help.");
         rom.Add(second);
         TuningTable[] ReadPair()
         {
             using var buffer = new MemoryStream(Encoding.UTF8.GetBytes(xml.ToString()));
-            return TuningDefinition.Parse(buffer).Tables.Where(t => t.Address == 0xA718).ToArray();
+            return TuningDefinition.Parse(buffer).Tables.Where(t => t.Address == 0xD1970).ToArray();
         }
         var combined = Assert.Single(ReadPair());
         Assert.Equal(combined.SharedEditNotice + " Original help.", combined.Description);

@@ -2,7 +2,7 @@
 
 SpeedLink application and test code is GPL-3.0-or-later, copyright (C) 2026 SpeedLink contributors. The repository LICENSE contains the full terms.
 
-Known-ROM identity, checksum-layout metadata and the seven bundled tuning XML definitions follow [MazdaSpeedDefs](https://github.com/mrphyslaw/MazdaSpeedDefs), copyright (c) 2026 mrphyslaw, under MIT. The notice is retained in `third_party/MazdaSpeedDefs-LICENSE.txt` and `../definitions/tuning/LICENSE`.
+Known-ROM identity, checksum-layout metadata and the thirteen bundled tuning XML definitions follow [MazdaSpeedDefs](https://github.com/mrphyslaw/MazdaSpeedDefs), copyright (c) 2026 mrphyslaw, under MIT. The notice is retained in `third_party/MazdaSpeedDefs-LICENSE.txt` and `../definitions/tuning/LICENSE`.
 
 The Windows executable bundles .NET 10 and WPF from Microsoft under their applicable MIT and third-party terms. Notices copied from the exact runtime/dependency packages are in `third_party/` and embedded under Help & licenses.
 

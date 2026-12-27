@@ -257,23 +257,41 @@ guide topic, the popup links directly to it. Imported definitions supply their
 own descriptions and units. See the [tuning guide](TUNING_HELP.md) for examples
 of interpreting corrections and coefficients.
 
+### Fuel transition maps in alpha.28
+
+**Review prior edits to L33XEH000, L35HEH000 and L37JEF000 before writing.**
+Older definitions pointed three names at the wrong curves. MazdaSpeedDefs
+0.26 combined the pairs. The updated definitions expose all six independently.
+
+| Earlier selection | Curve whose bytes were edited | Newly separate curve |
+| --- | --- | --- |
+| APP thresholds 2 and 4 | APP threshold 4 | APP threshold 2 |
+| APP thresholds 3 and 5 | APP threshold 5 | APP threshold 3 |
+| Closed Loop Load Limit 2 / Open Loop Load Threshold 3 | Open Loop Load Threshold 3 | Closed Loop Load Limit 2 |
+
+1. Open the older tune and compare these six curves against your original
+   backup from the same ECU. A saved pane follows the address it previously
+   displayed, so the name can change.
+2. Review which bank you intended to change. If necessary, restore unintended
+   changes from the backup and edit the intended curve separately.
+3. Save a new copy and review the comparison again. SpeedLink never transfers
+   edits between banks automatically.
+
+An imported XML with the known obsolete mappings triggers a warning and a
+fallback to the bundled copy. The imported file stays on disk. For other
+imports, see [managing definitions](DEFINITIONS.md).
+
 ### Maps that share ROM bytes
 
-On L33XEH000, APP thresholds 2 and 4 use the same 14 values at `0xA718`.
-You will see **Closed Loop Open Loop APP Thresholds 2 and 4** once. Searching
-for either former name finds that table. The notice above the values and F1
-help list both names. Editing one cell changes it for both names. One Undo
-restores the value. Older workspaces that opened both entries reopen one pane.
+On L3CGEE000 and L3ECEA000, two pairs of enrichment names still refer to
+shared curves. Cold-start/warmup and supplemental enrichment use one curve.
+Alternate load multiplier 1 and load multiplier 2 use another. Search by
+either former name. The notice above the values and F1 help identify both.
+One edit affects both uses and one Undo restores the previous value.
 
-- L33XEH000, L35HEH000 and L37JEF000 combine APP thresholds 2 and 4,
-  APP thresholds 3 and 5, and load limit 2 with open-loop load threshold 3.
-- L3CGEE000 and L3ECEA000 combine the cold-start/warmup and supplemental
-  enrichment multipliers, plus alternate load multiplier 1 and load multiplier 2.
-
-Older imports keep their files on disk. If two numeric maps use the same
-byte range but their layouts differ, they stay separate with a warning.
-Independent switch bits stay separate. The shared storage alone cannot tell
-us which operating conditions use a given value.
+When two imported numeric maps cover the same range with different layouts,
+SpeedLink keeps them separate and shows a warning. Independent switch bits
+stay separate.
 
 ## Save a revision
 

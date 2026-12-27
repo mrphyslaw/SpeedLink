@@ -175,6 +175,20 @@ public partial class EditorWorkspace
         Check(OpenCount() == 1 && ReferenceEquals(table, period) && beforeClose.AsSpan().SequenceEqual(reopened.Snapshot()),
             "Close other maps keeps the active view even when it must take the first pane");
         reopened.Undo();
+        if (reopened.Definition.Calibration is "L33XEH000" or "L35HEH000" or "L37JEF000")
+        {
+            var fourth = reopened.Definition.Tables.Single(t => t.Name == "Closed Loop Open Loop APP Threshold 4");
+            string combined = $"{fourth.Address:X}:Closed Loop Open Loop APP Thresholds 2 and 4";
+            string oldSecond = $"{fourth.Address:X}:Closed Loop Open Loop APP Threshold 2";
+            workspacePages[0] = workspacePages[0] with
+            {
+                Maps = [new() { Key = combined, Pinned = true }, new() { Key = oldSecond }],
+                Active = oldSecond, Expanded = combined
+            };
+            ShowWorkspace(0); await Idle();
+            Check(OpenCount() == 1 && Slot(fourth).Pinned && ReferenceEquals(activeMap?.table, fourth) &&
+                ReferenceEquals(expandedMap?.Editor.table, fourth), "Old threshold panes reopen the saved address in the correct bank");
+        }
         foreach (var shared in reopened.Definition.Tables.Where(t => t.FormerNames.Count == 2))
         {
             string first = $"{shared.Address:X}:{shared.FormerNames[0]}", second = $"{shared.Address:X}:{shared.FormerNames[1]}";
