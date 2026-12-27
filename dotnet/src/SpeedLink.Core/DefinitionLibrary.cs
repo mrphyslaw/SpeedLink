@@ -101,7 +101,9 @@ public sealed class DefinitionLibrary
             }
             if (kind == DefinitionKind.Editor)
             {
-                using var stream = new MemoryStream(bytes, writable: false); var definition = TuningDefinition.Parse(stream); editors.Add(definition);
+                using var stream = new MemoryStream(bytes, writable: false);
+                var definition = TuningDefinition.Parse(stream, bundled: !imported);
+                editors.Add(definition);
                 entries.Add(new(kind, calibration, definition.Version, definition.Tables.Count, RomInspector.Hash(bytes), imported, installedHash, problem));
             }
             else
@@ -175,6 +177,8 @@ internal static class DefinitionPolicy
         foreach (var table in canonical.Tables) AddMask(allowed, table);
         foreach (var table in definition.Tables)
         {
+            if (MazdaSharedMaps.ObsoleteThreshold(definition.Calibration, table))
+                throw new InvalidDataException("This definition combines independent fuel-transition thresholds. Use the bundled copy or an updated XML from MazdaSpeedDefs 0.27 or later.");
             if (string.IsNullOrWhiteSpace(table.Name) || string.IsNullOrWhiteSpace(table.Category) ||
                 Overlaps(table, 0x8000, 4) ||
                 Overlaps(table, profile.IdentityOffset, profile.Identity.Length) || profile.CorrectionAddress >= 0 && Overlaps(table, profile.CorrectionAddress, 4) ||

@@ -5,6 +5,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Profiles.json" />
     <EmbeddedResource Include="TuningCode.json" />
+    <EmbeddedResource Include="../../../definitions/tuning/DisplayHelp.json" LogicalName="SpeedLink.Core.DisplayHelp.json" />
     <EmbeddedResource Include="../../../definitions/tuning/*.xml" LogicalName="SpeedLink.Core.Tuning.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../definitions/logging/*.logger.json" LogicalName="SpeedLink.Core.Logging.%(Filename)%(Extension)" />
   </ItemGroup>

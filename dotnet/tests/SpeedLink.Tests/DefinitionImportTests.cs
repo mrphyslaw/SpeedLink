@@ -40,6 +40,57 @@ public sealed class DefinitionImportTests
         Assert.False(library.Load().Entries.Single(e => e.Kind == DefinitionKind.Editor && e.Calibration == calibration).Imported);
         Assert.Equal("import-test", editor.Definition.Version);
     }
+    [Theory]
+    [InlineData("L33XEH000", "Closed Loop Open Loop APP Threshold 2", "Closed Loop Open Loop APP Threshold 4", "Closed Loop Open Loop APP Thresholds 2 and 4")]
+    [InlineData("L35HEH000", "Closed Loop Open Loop APP Threshold 3", "Closed Loop Open Loop APP Threshold 5", "Closed Loop Open Loop APP Thresholds 3 and 5")]
+    [InlineData("L37JEF000", "Closed Loop Load Limit 2", "Closed Loop Open Loop Load Threshold 3", "Closed Loop Load Limit 2 / Open Loop Load Threshold 3")]
+    public void StaleThresholdImportsFallBackWithoutOverwritingUserFiles(string calibration, string first, string second, string combined)
+    {
+        using var folder = new TempFolder();
+        var library = new DefinitionLibrary(folder.Path);
+        foreach (bool merged in new[] { false, true })
+        {
+            string path = WriteEditor(folder, calibration, xml =>
+            {
+                XElement Table(string name) => xml.Root!.Element("rom")!.Elements("table").Single(t => (string?)t.Attribute("name") == name);
+                var a = Table(first);
+                var b = Table(second);
+                if (merged) { a.Remove(); b.SetAttributeValue("name", combined); }
+                else a.SetAttributeValue("storageaddress", b.Attribute("storageaddress")!.Value);
+            });
+            Assert.Contains("independent fuel-transition", Assert.Throws<InvalidDataException>(() => library.Preview(path)).Message);
+            string target = Path.Combine(folder.Path, calibration + ".xml");
+            File.Copy(path, target, true);
+            var snapshot = library.Load();
+            var entry = snapshot.Entries.Single(e => e.Kind == DefinitionKind.Editor && e.Calibration == calibration);
+            Assert.False(entry.Imported);
+            Assert.Contains("independent fuel-transition", entry.Problem);
+            Assert.Equal(File.ReadAllBytes(path), File.ReadAllBytes(target));
+            var tables = snapshot.Editors.Single(d => d.Calibration == calibration).Tables;
+            Assert.NotEqual(tables.Single(t => t.Name == first).Address, tables.Single(t => t.Name == second).Address);
+        }
+    }
+
+    [Fact]
+    public void BundledHelpLeavesSourceXmlAndImportedDescriptionsIntact()
+    {
+        using var folder = new TempFolder();
+        var library = new DefinitionLibrary(folder.Path);
+        const string calibration = "L3ECEA000";
+        TuningTable Offset() => library.Load().Editors.Single(d => d.Calibration == calibration).Tables.Single(t => t.Name == "Knock Retard Additive");
+        Assert.Equal("ECU knock-signal units", Offset().Units);
+        var path = WriteEditor(folder, calibration, xml =>
+        {
+            var table = xml.Descendants("table").Single(t => (string?)t.Attribute("name") == "Knock Retard Additive");
+            table.SetElementValue("description", "Custom explanation");
+            table.Element("scaling")!.SetAttributeValue("units", "Custom units");
+        });
+        library.Install(library.Preview(path), null);
+        var imported = Offset();
+        Assert.Equal("Custom units", imported.Units);
+        Assert.Equal("Custom explanation", imported.Description);
+    }
+
     [Theory, MemberData(nameof(LoggerProfiles))]
     public void LoggerImportOverridesDecoderAndPreservesBundledFallback(string calibration)
     {

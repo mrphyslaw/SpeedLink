@@ -5,8 +5,8 @@ Both supported Gen 2 layouts use their own read protocol and a separate
 
 | Calibration | Tuning entries | DTC controls | Logger channels | Physical write and recovery tests |
 | --- | ---: | ---: | ---: | --- |
-| L3CGEE000 | 293 | 155 | 24 | Pending |
-| L3ECEA000 | 293 | 156 | 26 | Passed on a bench ECU with Tactrix and vLinker FS |
+| L3CGEE000 | 336 | 155 | 24 | Pending |
+| L3ECEA000 | 336 | 156 | 26 | Passed on a bench ECU with Tactrix and vLinker FS |
 
 Select **Flash & Recovery → Gen 2 flashing & recovery…**. Both layouts
 require a verified original backup from the same ECU and two full readbacks
@@ -47,7 +47,12 @@ logging addresses or checksum rules from L3CGEE000.
 
 ## Editor and integrity
 
-The L3CGEE000 definition has 293 tuning entries and 155 DTC reporting controls.
+The L3CGEE000 definition has 336 tuning entries and 155 DTC reporting controls.
+Both profiles now include **APP Mapping Alternate** and **APP Mapping Priority**.
+The priority request overrides alternate and gear maps. Under **Idle**, four
+coolant-based spark curves and two RPM multipliers cover factory-selected modes.
+The normal and alternate hot-start enrichment tables are separate.
+
 Six MAP scaling controls cover the shared control and diagnostic conversion and
 the separate logging conversion. Both use sensor voltage times two multipliers,
 then subtract the offset in kPa. Keep the corresponding values matched. The

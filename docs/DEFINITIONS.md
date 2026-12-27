@@ -28,6 +28,13 @@ Select a row and choose **Use bundled copy** to remove its override. An earlier
 import is retained as a `.previous` backup. If an imported file becomes invalid,
 SpeedLink uses its bundled copy and reports the problem in Definitions.
 
+For L33XEH000, L35HEH000 and L37JEF000, SpeedLink also rejects the old XML
+mappings that merged separate fuel-transition thresholds. The file stays
+on disk. Select **Use bundled copy** to retire it. See the
+[editor upgrade notes](EDITOR.md#fuel-transition-maps-in-alpha28) before
+reusing earlier edits. Other compatible imports continue to take priority
+over bundled updates.
+
 ## Supported updates
 
 The importer accepts the standalone, one-ROM editor XML format used by this

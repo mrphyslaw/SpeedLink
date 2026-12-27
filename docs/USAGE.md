@@ -187,8 +187,8 @@ before sharing.
 
 ## Experimental Gen 2
 
-L3CGEE000 has a 448-control editor and 24-parameter stock logger. L3ECEA000
-has a 449-control editor and 26-channel stock logger, with independent native
+L3CGEE000 has a 491-control editor and 24-parameter stock logger. L3ECEA000
+has a 492-control editor and 26-channel stock logger, with independent native
 identifier and encoder checks. Physical Gen 2 logger validation is pending. Known ROMs
 choose their reader automatically. For an unknown compatible Gen 2 ECU, select
 **Gen 2 read protocol (experimental)** under **ECU → Read backup**. Both read passes must match.
@@ -198,7 +198,7 @@ for the programming workflow or see [Gen 2 coverage](GEN2.md) for limitations.
 
 ## L3M6EG000
 
-L3M6EG000 / L3M6EG000L3T60A1 includes 865 editor controls and a 35-parameter
+L3M6EG000 / L3M6EG000L3T60A1 includes 921 editor controls and a 35-parameter
 stock-ROM logger. Open your complete 1 MiB backup; its filename does not select
 the definition. Every editor save corrects and verifies the native program sum.
 The vehicle-specific identification record remains unchanged.

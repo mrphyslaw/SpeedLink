@@ -12,7 +12,7 @@
       <memmodel>PowerPC VLE</memmodel>
       <filesize>1024kb</filesize>
       <author>mrphyslaw</author>
-      <version>0.24 experimental</version>
+      <version>0.27 experimental</version>
       <noramoffset />
     </romid>
     <checksum type="MAZDAL3CG" />
@@ -349,7 +349,7 @@
         <data>14.709727095</data>
         <data>15.8584257123</data>
       </table>
-      <description>Manifold pressure threshold for protective fuel cut by RPM and barometric pressure. The pressure is absolute. The protection delay and RPM qualification still apply.</description>
+      <description>Manifold pressure threshold for protective fuel cut, by engine speed and barometric pressure. The protection delay and RPM qualification still apply.</description>
     </table>
     <table type="3D" name="Overload Protection Fuel Cut" category="Absolute Limits" storageaddress="0xcdc94" storagetype="float" endian="big" sizex="14" userlevel="1" sizey="8">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -379,7 +379,7 @@
         <data>176</data>
         <data>212</data>
       </table>
-      <description>Relative engine-load threshold for protective fuel cut by RPM and intake-air temperature. The protection delay and RPM qualification still apply.</description>
+      <description>Load threshold for protective fuel cut, by engine speed and intake-air temperature. The protection delay and RPM qualification still apply.</description>
     </table>
     <table type="2D" name="Overload Timing Mode - Load Threshold" category="Absolute Limits" storageaddress="0xe181c" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -403,7 +403,7 @@
     </table>
     <table type="1D" name="Rev Limiter Normal" category="Absolute Limits" storageaddress="0xcd944" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Sets the fuel-cut RPM threshold for normal operation.</description>
+      <description>Normal-condition maximum engine RPM before fuel cut.</description>
     </table>
     <table type="1D" name="RPM Range Upper Limit Check" category="Absolute Limits" storageaddress="0xf8240" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -633,6 +633,56 @@
       </table>
       <description>Remaps accelerator-pedal demand in reverse. Factory priority and alternate pedal modes can override this bank.</description>
     </table>
+    <table type="2D" name="APP Mapping Alternate" category="Accelerator Pedal Calibration" storageaddress="0xF27EC" storagetype="uint16" endian="big" sizex="20" userlevel="1">
+      <scaling units="%" expression="x*0.0048828125+(0)" to_byte="(x-(0))/0.0048828125" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+      <table type="Static X Axis" name="Actual Accelerator Pedal Position (%)" sizex="20">
+        <data>0</data>
+        <data>2.5</data>
+        <data>5</data>
+        <data>7.5</data>
+        <data>10</data>
+        <data>12.5</data>
+        <data>15</data>
+        <data>17.5</data>
+        <data>20</data>
+        <data>25</data>
+        <data>30</data>
+        <data>35</data>
+        <data>40</data>
+        <data>45</data>
+        <data>50</data>
+        <data>60</data>
+        <data>70</data>
+        <data>80</data>
+        <data>90</data>
+        <data>100</data>
+      </table>
+      <description>Overrides the gear maps when the ECU selects the alternate pedal mode. The priority map takes precedence.</description>
+    </table>
+    <table type="2D" name="APP Mapping Priority" category="Accelerator Pedal Calibration" storageaddress="0xF283C" storagetype="uint16" endian="big" sizex="18" userlevel="1">
+      <scaling units="%" expression="x*0.0048828125+(0)" to_byte="(x-(0))/0.0048828125" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+      <table type="Static X Axis" name="Actual Accelerator Pedal Position (%)" sizex="18">
+        <data>0</data>
+        <data>2.5</data>
+        <data>5</data>
+        <data>7.5</data>
+        <data>10</data>
+        <data>15</data>
+        <data>20</data>
+        <data>25</data>
+        <data>30</data>
+        <data>35</data>
+        <data>40</data>
+        <data>45</data>
+        <data>50</data>
+        <data>60</data>
+        <data>70</data>
+        <data>80</data>
+        <data>90</data>
+        <data>100</data>
+      </table>
+      <description>Overrides the alternate and gear maps when the priority request is active. Only the distinct pedal positions through 100% are shown; the factory keeps two additional above-range endpoints at 100%.</description>
+    </table>
     <table type="3D" name="APP Multiplier Speed Adjustment" category="Accelerator Pedal Calibration" storageaddress="0xf28a4" storagetype="float" endian="big" sizex="15" userlevel="1" sizey="15">
       <scaling units="multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Mapped Accelerator Pedal (%)" sizex="15">
@@ -672,10 +722,10 @@
       </table>
     </table>
     <table type="Switch" name="BCS Correction Mode" category="Boost Control" storageaddress="0xe7ee4" storagetype="uint8" endian="big" sizex="1" userlevel="1">
-      <state name="Engine load" data="00" />
-      <state name="Boost pressure" data="01" />
+      <state name="Load error" data="00" />
+      <state name="Pressure error" data="01" />
       <scaling units="Mode" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="1" />
-      <description>Chooses the error used to accumulate boost-control solenoid duty correction. Engine load (0) uses actual minus target load and switches to the overboost correction when it is latched. Boost pressure (1) uses actual minus target manifold pressure. Both modes use load error for the initial duty correction.</description>
+      <description>0 selects load-error correction, with overboost correction when its pressure limit is exceeded. Any nonzero value selects pressure-error correction. This selection does not enable the separate alternate targeting strategy.</description>
     </table>
     <table type="1D" name="BCS DC Accumulated Correction Limit - Decrease" category="Boost Control" storageaddress="0xe7edc" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0" fineincrement="0.1" coarseincrement="1" />
@@ -684,6 +734,46 @@
     <table type="1D" name="BCS DC Accumulated Correction Limit - Increase" category="Boost Control" storageaddress="0xe7ee0" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0" fineincrement="0.1" coarseincrement="1" />
       <description>Limits accumulated duty increase. Raising this value allows more accumulated positive correction. Overall correction and final duty limits still apply.</description>
+    </table>
+    <table type="2D" name="BCS DC Accumulated Correction Reset - Threshold" category="Boost Control" storageaddress="0xE80CC" storagetype="float" endian="big" sizex="14" userlevel="1">
+      <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
+        <data>1000</data>
+        <data>1500</data>
+        <data>2000</data>
+        <data>2250</data>
+        <data>2500</data>
+        <data>3000</data>
+        <data>3500</data>
+        <data>4000</data>
+        <data>4500</data>
+        <data>5000</data>
+        <data>5500</data>
+        <data>6000</data>
+        <data>6500</data>
+        <data>7000</data>
+      </table>
+      <description>Sets the RPM-indexed threshold used by the accumulated wastegate-correction reset latch. The separate reset enable and hysteresis setting still control whether the correction can clear.</description>
+    </table>
+    <table type="2D" name="BCS DC Accumulated Correction Reset - Hysteresis" category="Boost Control" storageaddress="0xE8104" storagetype="float" endian="big" sizex="14" userlevel="1">
+      <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
+        <data>1000</data>
+        <data>1500</data>
+        <data>2000</data>
+        <data>2250</data>
+        <data>2500</data>
+        <data>3000</data>
+        <data>3500</data>
+        <data>4000</data>
+        <data>4500</data>
+        <data>5000</data>
+        <data>5500</data>
+        <data>6000</data>
+        <data>6500</data>
+        <data>7000</data>
+      </table>
+      <description>Sets the RPM-indexed return margin for the accumulated wastegate-correction reset latch. It prevents the reset state from chattering around the threshold.</description>
     </table>
     <table type="2D" name="BCS DC Adjustment - Boost Limit Exceeded" category="Boost Control" storageaddress="0xe7fb0" storagetype="float" endian="big" sizex="6" userlevel="1">
       <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -695,7 +785,7 @@
         <data>1.01526416411</data>
         <data>1.30533963957</data>
       </table>
-      <description>Adds duty percentage points to the accumulated correction while overboost is latched in load mode. The input is how far manifold pressure is above the overboost limit. Negative values reduce duty.</description>
+      <description>Added to accumulated duty correction each update while overboost is latched in load-error mode. Positive values add duty; negative values subtract duty. Correction limits apply. Uses nearest edge outside axes.</description>
     </table>
     <table type="2D" name="BCS DC Adjustment Barometer" category="Boost Control" storageaddress="0xe8040" storagetype="float" endian="big" sizex="8" userlevel="1">
       <scaling units="% of base" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -741,7 +831,7 @@
         <data>1.01526416411</data>
         <data>1.30533963957</data>
       </table>
-      <description>Adds duty percentage points to the accumulated correction each update in pressure mode, using actual minus target manifold pressure. The accumulated correction and the final duty request have separate limits.</description>
+      <description>Accumulated duty-point correction from actual pressure minus target pressure. Used when BCS Correction Mode is nonzero. Positive values add duty; negative values subtract duty. Correction and final-duty limits apply. Uses nearest edge outside axes.</description>
     </table>
     <table type="2D" name="BCS DC Adjustment IAT" category="Boost Control" storageaddress="0xe8020" storagetype="float" endian="big" sizex="8" userlevel="1">
       <scaling units="% of base" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -931,6 +1021,50 @@
         <data>18</data>
       </table>
       <description>Scales the normal fan-output requests for battery voltage. A value of 1 leaves them unchanged. Each output retains its factory ceiling; override modes can bypass this multiplier.</description>
+    </table>
+    <table type="3D" name="Fan Duty Minimum - A/C 1" category="Fan Control" storageaddress="0xE6F34" storagetype="float" endian="big" sizex="4" sizey="10" userlevel="1">
+      <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="1" coarseincrement="5" />
+      <table type="Static X Axis" name="A/C Pressure (ECU units)" sizex="4">
+        <data>1000</data>
+        <data>1180</data>
+        <data>1960</data>
+        <data>2000</data>
+      </table>
+      <table type="Static Y Axis" name="Vehicle Speed (mph)" sizey="10">
+        <data>0.0</data>
+        <data>18.64</data>
+        <data>24.85</data>
+        <data>31.07</data>
+        <data>37.28</data>
+        <data>43.5</data>
+        <data>49.71</data>
+        <data>55.92</data>
+        <data>62.14</data>
+        <data>68.35</data>
+      </table>
+      <description>Minimum duty for output 1 while the A/C fan request is active. Pressure uses the factory scale. A higher coolant request takes priority. Voltage correction and output limits still apply.</description>
+    </table>
+    <table type="3D" name="Fan Duty Minimum - A/C 2" category="Fan Control" storageaddress="0xE700C" storagetype="float" endian="big" sizex="4" sizey="10" userlevel="1">
+      <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="1" coarseincrement="5" />
+      <table type="Static X Axis" name="A/C Pressure (ECU units)" sizex="4">
+        <data>1000</data>
+        <data>1180</data>
+        <data>1960</data>
+        <data>2000</data>
+      </table>
+      <table type="Static Y Axis" name="Vehicle Speed (mph)" sizey="10">
+        <data>0.0</data>
+        <data>18.64</data>
+        <data>24.85</data>
+        <data>31.07</data>
+        <data>37.28</data>
+        <data>43.5</data>
+        <data>49.71</data>
+        <data>55.92</data>
+        <data>62.14</data>
+        <data>68.35</data>
+      </table>
+      <description>Minimum duty for output 2 while the A/C fan request is active. Pressure uses the factory scale. A higher coolant request takes priority. Voltage correction and output limits still apply.</description>
     </table>
     <table type="3D" name="Closed Loop AFR Target" category="Fueling" storageaddress="0xd6dcc" storagetype="float" endian="big" sizex="10" userlevel="1" sizey="31">
       <scaling units="lambda" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -1269,7 +1403,111 @@
         <data>140</data>
         <data>176</data>
       </table>
-      <description>One edit changes both Enrichment Multiplier - Cold Start and Warmup and Enrichment Multiplier - Supplemental. Scales supplemental enrichment by coolant temperature. A multiplier of 1 leaves the base value unchanged.</description>
+      <description>One edit changes both Enrichment Multiplier - Cold Start and Warmup and Enrichment Multiplier - Supplemental. Scales supplemental enrichment by coolant temperature when enabled. A value of 1 leaves the request unchanged. This is separate from the cranking and warmup amounts.</description>
+    </table>
+    <table type="3D" name="Hot Start - Cranking Enrichment" category="Fueling" storageaddress="0xD102C" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Starting amount for the cranking state. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Cranking Enrichment - Alternate Mode" category="Fueling" storageaddress="0xD1044" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Starting amount for the cranking state. Alternate mode only. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Cranking Enrichment Decrement" category="Fueling" storageaddress="0xD108C" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment/engine cycle" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Amount removed from the cranking state each engine cycle after cranking. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Cranking Enrichment Decrement - Alternate Mode" category="Fueling" storageaddress="0xD10A4" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment/engine cycle" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Amount removed from the cranking state each engine cycle after cranking. Alternate mode only. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Warmup Enrichment" category="Fueling" storageaddress="0xD105C" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Starting amount for the warmup state. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Warmup Enrichment - Alternate Mode" category="Fueling" storageaddress="0xD1074" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Starting amount for the warmup state. Alternate mode only. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Warmup Enrichment Decrement" category="Fueling" storageaddress="0xD10BC" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment/engine cycle" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Amount removed from the warmup state each engine cycle after cranking. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
+    </table>
+    <table type="3D" name="Hot Start - Warmup Enrichment Decrement - Alternate Mode" category="Fueling" storageaddress="0xD10D4" storagetype="float" endian="big" sizex="3" sizey="2" userlevel="1">
+      <scaling units="Enrichment/engine cycle" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.001" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature Band" sizex="3">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+      </table>
+      <table type="Static Y Axis" name="Minimum Coolant Temperature (degF)" sizey="2">
+        <data>203</data>
+        <data>226.4</data>
+      </table>
+      <description>Amount removed from the warmup state each engine cycle after cranking. Alternate mode only. At 203 degF coolant and above, the ECU selects one cell without blending. Intake air band 1 is below 165.2 degF, band 2 starts at 165.2 degF and band 3 starts at 177.8 degF.</description>
     </table>
     <table type="1D" name="Fuel Correction Ramp - Maximum RPM" category="Fueling" storageaddress="0xd20b0" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -1312,8 +1550,7 @@
         <data>271.359985352</data>
       </table>
       <description>Sets the strength of front wideband fuel correction by airflow. Higher values increase correction. Also applies during enrichment when front sensor feedback is active.</description>
-    </table>
-    <table type="2D" name="Fuel Feedback - Primary Wideband Response Period" category="Fueling" storageaddress="0xd7634" storagetype="float" endian="big" sizex="28" userlevel="1">
+    </table>    <table type="2D" name="Fuel Feedback - Primary Wideband Response Period" category="Fueling" storageaddress="0xd7634" storagetype="float" endian="big" sizex="28" userlevel="1">
       <scaling units="s" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Airflow (g/s)" sizex="28">
         <data>1</data>
@@ -1346,8 +1583,7 @@
         <data>271.359985352</data>
       </table>
       <description>Sets how quickly the front wideband builds correction for a sustained error. A shorter period builds correction faster and reduces derivative action. Use positive values.</description>
-    </table>
-    <table type="2D" name="Fuel Feedback - Rear O2 Gain" category="Fueling" storageaddress="0xd7c4c" storagetype="float" endian="big" sizex="28" userlevel="1">
+    </table>    <table type="2D" name="Fuel Feedback - Rear O2 Gain" category="Fueling" storageaddress="0xd7c4c" storagetype="float" endian="big" sizex="28" userlevel="1">
       <scaling units="Ratio" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Airflow (g/s)" sizex="28">
         <data>1</data>
@@ -1380,8 +1616,7 @@
         <data>271.359985352</data>
       </table>
       <description>Sets the strength of rear oxygen sensor fuel correction by airflow.</description>
-    </table>
-    <table type="2D" name="Fuel Feedback - Rear O2 Response Period" category="Fueling" storageaddress="0xd7bdc" storagetype="float" endian="big" sizex="28" userlevel="1">
+    </table>    <table type="2D" name="Fuel Feedback - Rear O2 Response Period" category="Fueling" storageaddress="0xd7bdc" storagetype="float" endian="big" sizex="28" userlevel="1">
       <scaling units="s" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Airflow (g/s)" sizex="28">
         <data>1</data>
@@ -1414,9 +1649,8 @@
         <data>271.359985352</data>
       </table>
       <description>Sets how quickly rear oxygen sensor correction builds. A shorter period builds correction faster and reduces derivative action. Use positive values.</description>
-    </table>
-    <table type="1D" name="Fuel Specific Gravity" category="Fueling" storageaddress="0xce29c" storagetype="float" endian="big" sizex="1" userlevel="1">
-      <scaling units="kg/L" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+    </table>    <table type="1D" name="Fuel Specific Gravity" category="Fueling" storageaddress="0xce29c" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="kg/l (UI label)" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <description>Fuel density used for fuel-mass and volume calculations. Keep it consistent with the fuel being used. Use a positive value.</description>
     </table>
     <table type="2D" name="Load Change Fuel Correction - Drop Amount" category="Fueling" storageaddress="0xd1cf4" storagetype="float" endian="big" sizex="8" userlevel="1">
@@ -1470,30 +1704,62 @@
     </table>
     <table type="1D" name="LTFT Partition 1" category="Fueling" storageaddress="0xd7e04" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Airflow boundary for long-term fuel-trim learning ranges. Factory hysteresis and operating conditions also affect range selection. Keep the boundaries in ascending order; matching upper boundaries leave those ranges inactive.</description>
+      <description>Airflow at which long-term fuel trim moves to the higher learning range. The matching hysteresis sets the return point.</description>
     </table>
     <table type="1D" name="LTFT Partition 2" category="Fueling" storageaddress="0xd7e0c" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Airflow boundary for long-term fuel-trim learning ranges. Factory hysteresis and operating conditions also affect range selection. Keep the boundaries in ascending order; matching upper boundaries leave those ranges inactive.</description>
+      <description>Airflow at which long-term fuel trim moves to the higher learning range. The matching hysteresis sets the return point.</description>
     </table>
     <table type="1D" name="LTFT Partition 3" category="Fueling" storageaddress="0xd7e14" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Airflow boundary for long-term fuel-trim learning ranges. Factory hysteresis and operating conditions also affect range selection. Keep the boundaries in ascending order; matching upper boundaries leave those ranges inactive.</description>
+      <description>Airflow at which long-term fuel trim moves to the higher learning range. The matching hysteresis sets the return point.</description>
     </table>
     <table type="1D" name="LTFT Partition 4" category="Fueling" storageaddress="0xd7e1c" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Airflow boundary for long-term fuel-trim learning ranges. Factory hysteresis and operating conditions also affect range selection. Keep the boundaries in ascending order; matching upper boundaries leave those ranges inactive.</description>
+      <description>Airflow at which long-term fuel trim moves to the higher learning range. The matching hysteresis sets the return point.</description>
     </table>
     <table type="1D" name="LTFT Partition 5" category="Fueling" storageaddress="0xd7e24" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Airflow boundary for long-term fuel-trim learning ranges. Factory hysteresis and operating conditions also affect range selection. Keep the boundaries in ascending order; matching upper boundaries leave those ranges inactive.</description>
+      <description>Airflow at which long-term fuel trim moves to the higher learning range. The matching hysteresis sets the return point.</description>
     </table>
     <table type="1D" name="LTFT Partition 6" category="Fueling" storageaddress="0xd7e2c" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="1" />
-      <description>Airflow boundary for long-term fuel-trim learning ranges. Factory hysteresis and operating conditions also affect range selection. Keep the boundaries in ascending order; matching upper boundaries leave those ranges inactive.</description>
+      <description>Airflow at which long-term fuel trim moves to the higher learning range. The matching hysteresis sets the return point.</description>
+    </table>
+    <table type="1D" name="LTFT Partition Hysteresis 1" category="Fueling" storageaddress="0xD7E08" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
+      <description>Amount subtracted from LTFT Partition 1 to set the return point. Airflow must fall below that point to switch back to the lower range.</description>
+    </table>
+    <table type="1D" name="LTFT Partition Hysteresis 2" category="Fueling" storageaddress="0xD7E10" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
+      <description>Amount subtracted from LTFT Partition 2 to set the return point. Airflow must fall below that point to switch back to the lower range.</description>
+    </table>
+    <table type="1D" name="LTFT Partition Hysteresis 3" category="Fueling" storageaddress="0xD7E18" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
+      <description>Amount subtracted from LTFT Partition 3 to set the return point. Airflow must fall below that point to switch back to the lower range.</description>
+    </table>
+    <table type="1D" name="LTFT Partition Hysteresis 4" category="Fueling" storageaddress="0xD7E20" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
+      <description>Amount subtracted from LTFT Partition 4 to set the return point. Airflow must fall below that point to switch back to the lower range.</description>
+    </table>
+    <table type="1D" name="LTFT Partition Hysteresis 5" category="Fueling" storageaddress="0xD7E28" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
+      <description>Amount subtracted from LTFT Partition 5 to set the return point. Airflow must fall below that point to switch back to the lower range.</description>
+    </table>
+    <table type="1D" name="LTFT Partition Hysteresis 6" category="Fueling" storageaddress="0xD7E30" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="lb/min" expression="x*0.13227735731092655+(0)" to_byte="(x-(0))/0.13227735731092655" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
+      <description>Amount subtracted from LTFT Partition 6 to set the return point. Airflow must fall below that point to switch back to the lower range.</description>
+    </table>
+    <table type="1D" name="LTFT Load Threshold" category="Fueling" storageaddress="0xD7DFC" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="Load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00000" fineincrement="0.001" coarseincrement="0.01" />
+      <description>Selects the second fuel-trim learning row when load reaches this value. The airflow partitions still select the range.</description>
+    </table>
+    <table type="1D" name="LTFT Load Hysteresis" category="Fueling" storageaddress="0xD7E00" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="Load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00000" fineincrement="0.001" coarseincrement="0.01" />
+      <description>Amount subtracted from LTFT Load Threshold to set the return point. Load must fall below that point to return to the first learning row.</description>
     </table>
     <table type="3D" name="Open Loop Part Throttle AFR Target Knock Present" category="Fueling" storageaddress="0xd55ec" storagetype="float" endian="big" sizex="14" userlevel="1" sizey="29">
-      <scaling units="lambda" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+      <scaling units="AFR (14.7:1 equivalent)" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
         <data>500</data>
         <data>1000</data>
@@ -1544,7 +1810,7 @@
       <description>Knock-related-mode open-loop lambda target by RPM and load. Overload takes priority over knock-related mode. Used when the WOT curve is not selected. Lower values command richer fueling. Uses nearest edge outside axes.</description>
     </table>
     <table type="3D" name="Open Loop Part Throttle AFR Target Normal" category="Fueling" storageaddress="0xd4f94" storagetype="float" endian="big" sizex="14" userlevel="1" sizey="29">
-      <scaling units="lambda" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+      <scaling units="AFR (14.7:1 equivalent)" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
         <data>500</data>
         <data>1000</data>
@@ -1595,7 +1861,7 @@
       <description>Normal-mode open-loop lambda target by RPM and load. Overload takes priority over knock-related mode. Used when the WOT curve is not selected. Lower values command richer fueling. Uses nearest edge outside axes.</description>
     </table>
     <table type="3D" name="Open Loop Part Throttle AFR Target Overload" category="Fueling" storageaddress="0xd5c44" storagetype="float" endian="big" sizex="14" userlevel="1" sizey="29">
-      <scaling units="lambda" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+      <scaling units="AFR (14.7:1 equivalent)" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
         <data>500</data>
         <data>1000</data>
@@ -1868,7 +2134,7 @@
         <data>1.9375</data>
         <data>2</data>
       </table>
-      <description>Scales base supplemental enrichment with load in this factory-selected mode. A value of 1 leaves it unchanged. The two mode banks share the same load axis.</description>
+      <description>Scales base supplemental enrichment by load. The ECU selects this curve with Additional Multiplier 1. A value of 1 leaves the base amount unchanged.</description>
     </table>
     <table type="2D" name="Supplemental Fuel Enrichment - Load Multipliers 1 (Alternate) and 2" category="Fueling" storageaddress="0xd11a8" storagetype="float" endian="big" sizex="29" userlevel="1">
       <scaling units="multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -1903,7 +2169,7 @@
         <data>1.9375</data>
         <data>2</data>
       </table>
-      <description>One edit changes both Supplemental Fuel Enrichment - Load Multiplier 1 - Alternate Mode and Supplemental Fuel Enrichment - Load Multiplier 2. Scales supplemental enrichment by engine load. A multiplier of 1 leaves the base value unchanged.</description>
+      <description>One edit changes both Supplemental Fuel Enrichment - Load Multiplier 1 - Alternate Mode and Supplemental Fuel Enrichment - Load Multiplier 2. Scales base supplemental enrichment by load. The ECU selects this curve with Additional Multiplier 2. A value of 1 leaves the base amount unchanged.</description>
     </table>
     <table type="2D" name="Timed Fuel Correction - Amount" category="Fueling" storageaddress="0xd1d84" storagetype="float" endian="big" sizex="8" userlevel="1">
       <scaling units="%" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -3099,7 +3365,7 @@
       <description>Earliest allowed injection start. A longer pulse moves injection end later once this limit is reached. Measured before compression TDC; larger values are earlier.</description>
     </table>
     <table type="2D" name="Injector Base Pulsewidth - 1" category="Fueling / Injector Characterization" storageaddress="0xd013a" storagetype="uint16" endian="big" sizex="17" userlevel="1">
-      <scaling units="encoded pulse coefficient" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="10" />
+      <scaling units="coefficient" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="10" />
       <table type="Static X Axis" name="Fuel Pressure (psi)" sizex="17">
         <data>23.7952538464</data>
         <data>33.709942949</data>
@@ -3119,10 +3385,10 @@
         <data>1741.51514088</data>
         <data>1885.27813287</data>
       </table>
-      <description>Increase to lengthen the calculated injector pulse at the same fuel quantity. Used by the alternate selector. Values are encoded coefficients, not milliseconds.</description>
+      <description>Increase to lengthen the calculated injector pulse at the same fuel quantity. Used by the alternate selector.</description>
     </table>
     <table type="2D" name="Injector Base Pulsewidth - 2" category="Fueling / Injector Characterization" storageaddress="0xd0112" storagetype="uint16" endian="big" sizex="17" userlevel="1">
-      <scaling units="encoded pulse coefficient" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="10" />
+      <scaling units="coefficient" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="10" />
       <table type="Static X Axis" name="Fuel Pressure (psi)" sizex="17">
         <data>23.7952538464</data>
         <data>33.709942949</data>
@@ -3196,6 +3462,10 @@
         <data>1667.9339839</data>
       </table>
       <description>Corrects base pulse width for injector nonlinearity. Values above one lengthen the pulse.</description>
+    </table>
+    <table type="1D" name="Injector Fuel Quantity Scale" category="Fueling / Injector Characterization" storageaddress="0xCE2A0" storagetype="uint8" endian="big" sizex="1" userlevel="1">
+      <scaling units="Raw counts" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="5" />
+      <description>Higher values increase calculated fuel volume for the same request and lower the injector capacity load limit. Other fuel calculations share this scale. Zero causes division by zero in the capacity calculation.</description>
     </table>
     <table type="2D" name="Closed Loop Open Loop Load Threshold 1" category="Fueling / Transition" storageaddress="0xcdfe4" storagetype="float" endian="big" sizex="14" userlevel="1">
       <scaling units="load" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -3428,6 +3698,92 @@
       </table>
       <description>Minimum idle spark correction by coolant temperature, before other timing limits.</description>
     </table>
+    <table type="2D" name="Idle Spark Compensation - Mode 1" category="Idle" storageaddress="0xE055C" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Coolant Temperature (°C)" sizex="7">
+        <data>-40</data>
+        <data>-20</data>
+        <data>0</data>
+        <data>20</data>
+        <data>40</data>
+        <data>60</data>
+        <data>80</data>
+      </table>
+      <description>Idle and transition spark request for one factory-selected state. The ECU chooses this coolant-indexed curve from internal mode and temperature flags; the map is not a direct clutch switch.</description>
+    </table>
+    <table type="2D" name="Idle Spark Compensation - Mode 2" category="Idle" storageaddress="0xE0578" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Coolant Temperature (°C)" sizex="7">
+        <data>-40</data>
+        <data>-20</data>
+        <data>0</data>
+        <data>20</data>
+        <data>40</data>
+        <data>60</data>
+        <data>80</data>
+      </table>
+      <description>Idle and transition spark request for one factory-selected state. The ECU chooses this coolant-indexed curve from internal mode and temperature flags; the map is not a direct clutch switch.</description>
+    </table>
+    <table type="2D" name="Idle Spark Compensation - Mode 3" category="Idle" storageaddress="0xE0594" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Coolant Temperature (°C)" sizex="7">
+        <data>-40</data>
+        <data>-20</data>
+        <data>0</data>
+        <data>20</data>
+        <data>40</data>
+        <data>60</data>
+        <data>80</data>
+      </table>
+      <description>Idle and transition spark request for one factory-selected state. The ECU chooses this coolant-indexed curve from internal mode and temperature flags; the map is not a direct clutch switch.</description>
+    </table>
+    <table type="2D" name="Idle Spark Compensation - Mode 4" category="Idle" storageaddress="0xE05B0" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Coolant Temperature (°C)" sizex="7">
+        <data>-40</data>
+        <data>-20</data>
+        <data>0</data>
+        <data>20</data>
+        <data>40</data>
+        <data>60</data>
+        <data>80</data>
+      </table>
+      <description>Idle and transition spark request for one factory-selected state. The ECU chooses this coolant-indexed curve from internal mode and temperature flags; the map is not a direct clutch switch.</description>
+    </table>
+    <table type="2D" name="Idle Spark Compensation - RPM Multiplier 1" category="Idle" storageaddress="0xE05CC" storagetype="float" endian="big" sizex="11" userlevel="1">
+      <scaling units="Multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.000" fineincrement="0.01" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Engine Speed (RPM)" sizex="11">
+        <data>500</data>
+        <data>600</data>
+        <data>700</data>
+        <data>800</data>
+        <data>900</data>
+        <data>1000</data>
+        <data>1100</data>
+        <data>1200</data>
+        <data>1300</data>
+        <data>1400</data>
+        <data>1500</data>
+      </table>
+      <description>Scales the idle spark request by engine speed when the ECU selects this curve. A value of 1 leaves the request unchanged. RPM above the idle target also affects the result.</description>
+    </table>
+    <table type="2D" name="Idle Spark Compensation - RPM Multiplier 2" category="Idle" storageaddress="0xE05F8" storagetype="float" endian="big" sizex="11" userlevel="1">
+      <scaling units="Multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.000" fineincrement="0.01" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Engine Speed (RPM)" sizex="11">
+        <data>500</data>
+        <data>600</data>
+        <data>700</data>
+        <data>800</data>
+        <data>900</data>
+        <data>1000</data>
+        <data>1100</data>
+        <data>1200</data>
+        <data>1300</data>
+        <data>1400</data>
+        <data>1500</data>
+      </table>
+      <description>Scales the idle spark request by engine speed when the ECU selects this curve. A value of 1 leaves the request unchanged. RPM above the idle target also affects the result.</description>
+    </table>
     <table type="2D" name="Idle RPM - AC ON - In Gear" category="Idle" storageaddress="0xc1eac" storagetype="float" endian="big" sizex="8" userlevel="1">
       <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Barometric Pressure (psi)" sizex="8">
@@ -3501,6 +3857,74 @@
         <data>23</data>
         <data>32</data>
       </table>
+    </table>
+    <table type="2D" name="After-Start Idle RPM Increase - In Gear Fast" category="Idle" storageaddress="0xC1D94" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="1" coarseincrement="10" />
+      <table type="Static X Axis" name="Engine Coolant Temperature (degF)" sizex="7">
+        <data>32</data>
+        <data>50</data>
+        <data>68</data>
+        <data>86</data>
+        <data>104</data>
+        <data>122</data>
+        <data>140</data>
+      </table>
+      <description>Initial in-gear fast RPM increase by coolant temperature at startup. The ECU selects the larger scaled increase in normal operation. Other idle targets can override it.</description>
+    </table>
+    <table type="2D" name="After-Start Idle RPM Increase - In Gear Slow" category="Idle" storageaddress="0xC1DCC" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="1" coarseincrement="10" />
+      <table type="Static X Axis" name="Engine Coolant Temperature (degF)" sizex="7">
+        <data>32</data>
+        <data>50</data>
+        <data>68</data>
+        <data>86</data>
+        <data>104</data>
+        <data>122</data>
+        <data>140</data>
+      </table>
+      <description>Initial in-gear slow RPM increase by coolant temperature at startup. The ECU selects the larger scaled increase in normal operation. Other idle targets can override it.</description>
+    </table>
+    <table type="2D" name="After-Start Idle RPM Increase - Neutral Fast" category="Idle" storageaddress="0xC1DB0" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="1" coarseincrement="10" />
+      <table type="Static X Axis" name="Engine Coolant Temperature (degF)" sizex="7">
+        <data>32</data>
+        <data>50</data>
+        <data>68</data>
+        <data>86</data>
+        <data>104</data>
+        <data>122</data>
+        <data>140</data>
+      </table>
+      <description>Initial neutral fast RPM increase by coolant temperature at startup. The ECU selects the larger scaled increase in normal operation. Other idle targets can override it.</description>
+    </table>
+    <table type="2D" name="After-Start Idle RPM Increase - Neutral Slow" category="Idle" storageaddress="0xC1DE8" storagetype="float" endian="big" sizex="7" userlevel="1">
+      <scaling units="RPM" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="1" coarseincrement="10" />
+      <table type="Static X Axis" name="Engine Coolant Temperature (degF)" sizex="7">
+        <data>32</data>
+        <data>50</data>
+        <data>68</data>
+        <data>86</data>
+        <data>104</data>
+        <data>122</data>
+        <data>140</data>
+      </table>
+      <description>Initial neutral slow RPM increase by coolant temperature at startup. The ECU selects the larger scaled increase in normal operation. Other idle targets can override it.</description>
+    </table>
+    <table type="1D" name="After-Start Idle RPM Decay - In Gear Fast" category="Idle" storageaddress="0xC1A94" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="RPM/s" expression="x*10+(0)" to_byte="(x-(0))/10" format="0.0000" fineincrement="0.1" coarseincrement="10" />
+      <description>Rate at which the in-gear fast RPM increase drops toward zero. The ECU removes one tenth of this amount each time the 100 ms update is enabled.</description>
+    </table>
+    <table type="1D" name="After-Start Idle RPM Decay - In Gear Slow" category="Idle" storageaddress="0xC1A9C" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="RPM/s" expression="x*10+(0)" to_byte="(x-(0))/10" format="0.0000" fineincrement="0.1" coarseincrement="10" />
+      <description>Rate at which the in-gear slow RPM increase drops toward zero. The ECU removes one tenth of this amount each time the 100 ms update is enabled.</description>
+    </table>
+    <table type="1D" name="After-Start Idle RPM Decay - Neutral Fast" category="Idle" storageaddress="0xC1A98" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="RPM/s" expression="x*10+(0)" to_byte="(x-(0))/10" format="0.0000" fineincrement="0.1" coarseincrement="10" />
+      <description>Rate at which the neutral fast RPM increase drops toward zero. The ECU removes one tenth of this amount each time the 100 ms update is enabled.</description>
+    </table>
+    <table type="1D" name="After-Start Idle RPM Decay - Neutral Slow" category="Idle" storageaddress="0xC1AA0" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="RPM/s" expression="x*10+(0)" to_byte="(x-(0))/10" format="0.0000" fineincrement="0.1" coarseincrement="10" />
+      <description>Rate at which the neutral slow RPM increase drops toward zero. The ECU removes one tenth of this amount each time the 100 ms update is enabled.</description>
     </table>
     <table type="2D" name="Idle Transition Spark Retard - Base" category="Idle" storageaddress="0xe0834" storagetype="float" endian="big" sizex="10" userlevel="1">
       <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -4028,8 +4452,39 @@
       </table>
       <description>Temporary coolant-based ignition correction after a qualifying mode change. Positive values add timing advance. The factory hold and recovery still apply; final timing limits remain active.</description>
     </table>
+    <table type="3D" name="Ignition Coil Dwell Time" category="Ignition" storageaddress="0xD81DC" storagetype="float" endian="big" sizex="14" sizey="9" userlevel="1">
+      <scaling units="ms" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.000" fineincrement="0.064" coarseincrement="0.32" />
+      <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
+        <data>500</data>
+        <data>1000</data>
+        <data>1500</data>
+        <data>2000</data>
+        <data>2500</data>
+        <data>3000</data>
+        <data>3500</data>
+        <data>4000</data>
+        <data>4500</data>
+        <data>5000</data>
+        <data>5500</data>
+        <data>6000</data>
+        <data>6500</data>
+        <data>7000</data>
+      </table>
+      <table type="Static Y Axis" name="Battery Voltage (V)" sizey="9">
+        <data>6.5</data>
+        <data>7.75</data>
+        <data>9.0</data>
+        <data>10.25</data>
+        <data>11.5</data>
+        <data>12.75</data>
+        <data>14.0</data>
+        <data>15.25</data>
+        <data>16.5</data>
+      </table>
+      <description>Requested ignition coil charge time by RPM and battery voltage. The ECU converts the request to 0.064 ms steps before later limits. Excessive dwell can overheat the coils.</description>
+    </table>
     <table type="3D" name="Knock Retard Additive" category="Ignition" storageaddress="0xe098c" storagetype="float" endian="big" sizex="14" userlevel="1" sizey="27">
-      <scaling units="ECU knock-signal units" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
+      <scaling units="° retard" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Engine Speed (RPM)" sizex="14">
         <data>500</data>
         <data>1000</data>
@@ -4075,7 +4530,7 @@
         <data>1.9375</data>
         <data>2</data>
       </table>
-      <description>Offset added to the knock-detection reference: base reference × Knock Retard Multiplier + this offset. This is in ECU knock-signal units and does not directly remove degrees of ignition timing. A qualified factory mode halves this offset. Uses nearest edge outside axes.</description>
+      <description>Additional retard applied to knock retard by engine-speed and load point. Uses nearest edge outside axes.</description>
     </table>
     <table type="1D" name="Knock Retard Decrement Step Size 3" category="Ignition" storageaddress="0xe08f0" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="° decrement" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -4152,7 +4607,7 @@
         <data>1.9375</data>
         <data>2</data>
       </table>
-      <description>Multiplier for the knock-detection reference, not accumulated spark retard. The reference is base reference × this multiplier + Knock Retard Additive. Uses nearest edge outside axes.</description>
+      <description>Multiplier applied to knock retard by load and engine speed. Uses nearest edge outside axes.</description>
     </table>
     <table type="1D" name="Knock Retard Recovery Interval - 1" category="Ignition" storageaddress="0xe0954" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="s" expression="x*0.001+(0)" to_byte="(x-(0))/0.001" format="0.0000" fineincrement="0.01" coarseincrement="0.1" />
@@ -4732,6 +5187,22 @@
       </table>
       <description>Positive values remove timing; negative values add timing while this correction is enabled. Uses nearest edge outside axes.</description>
     </table>
+    <table type="Switch" name="Per-Cylinder Ignition Timing Enable" category="Ignition" storageaddress="0xF9327" storagetype="uint8" endian="big" sizex="1" userlevel="1">
+      <state name="Disabled" data="00" />
+      <state name="Enabled" data="01" />
+      <scaling units="enabled" expression="x*1+(0)" to_byte="(x-(0))/1" format="0" fineincrement="1" coarseincrement="1" />
+      <description>Enables the individual ignition timing offsets. Disabled in the reference calibration. Check all four offsets before enabling.</description>
+    </table>
+    <table type="2D" name="Per-Cylinder Ignition Timing Offset" category="Ignition" storageaddress="0xF932C" storagetype="float" endian="big" sizex="4" userlevel="1">
+      <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.00" fineincrement="0.1" coarseincrement="1" />
+      <table type="Static X Axis" name="Cylinder" sizex="4">
+        <data>1</data>
+        <data>2</data>
+        <data>3</data>
+        <data>4</data>
+      </table>
+      <description>Timing added to each cylinder just before the spark command is encoded. Positive values advance timing and negative values retard it. This adjustment follows the main timing limits. Requires Per-Cylinder Ignition Timing Enable.</description>
+    </table>
     <table type="2D" name="Supplemental Spark Retard - Load" category="Ignition" storageaddress="0xd85a4" storagetype="float" endian="big" sizex="10" userlevel="1">
       <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Engine Load (Load)" sizex="10">
@@ -4918,6 +5389,41 @@
       </table>
       <description>Requested load for overload mode by RPM and pedal position. Overload takes priority over knock-related mode. Higher values request more load; final load ceilings still apply. Uses nearest edge outside axes.</description>
     </table>
+    <table type="3D" name="APP Requested Load - Enrichment Multiplier" category="Load Targeting" storageaddress="0xEF3F8" storagetype="float" endian="big" sizex="15" sizey="12" userlevel="1">
+      <scaling units="Multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.000" fineincrement="0.01" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Engine Speed (RPM)" sizex="15">
+        <data>500</data>
+        <data>1000</data>
+        <data>1500</data>
+        <data>2000</data>
+        <data>2250</data>
+        <data>2500</data>
+        <data>3000</data>
+        <data>3500</data>
+        <data>4000</data>
+        <data>4500</data>
+        <data>5000</data>
+        <data>5500</data>
+        <data>6000</data>
+        <data>6500</data>
+        <data>7000</data>
+      </table>
+      <table type="Static Y Axis" name="Enrichment difference (percentage points)" sizex="12">
+        <data>0</data>
+        <data>5</data>
+        <data>10</data>
+        <data>15</data>
+        <data>20</data>
+        <data>25</data>
+        <data>30</data>
+        <data>35</data>
+        <data>40</data>
+        <data>45</data>
+        <data>50</data>
+        <data>55</data>
+      </table>
+      <description>Scales pedal-requested load when enrichment compensation is active. The vertical axis is the open-loop target minus the closed-loop target, each expressed as 100 divided by lambda. Values below 1 act as 1. Load limits still apply.</description>
+    </table>
     <table type="2D" name="BCS DC Adjustment - Load Target Correction - Incremental" category="Load Targeting" storageaddress="0xe7ff4" storagetype="float" endian="big" sizex="11" userlevel="1">
       <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Actual Load - Target Load (Load)" sizex="11">
@@ -4933,7 +5439,7 @@
         <data>0.231999993324</data>
         <data>0.463999986649</data>
       </table>
-      <description>Adds duty percentage points to the accumulated correction each update in load mode, using actual minus target load. While overboost is latched, the overboost adjustment table supplies this step instead.</description>
+      <description>Added to accumulated duty correction each controller update, from actual load minus target load. Positive values add duty; negative values subtract duty. Accumulated and combined limits apply. Uses nearest edge outside axes.</description>
     </table>
     <table type="2D" name="BCS DC Adjustment - Load Target Correction - Initial" category="Load Targeting" storageaddress="0xe7fc8" storagetype="float" endian="big" sizex="11" userlevel="1">
       <scaling units="duty % points" expression="x*2+(0)" to_byte="(x-(0))/2" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -4950,7 +5456,7 @@
         <data>0.231999993324</data>
         <data>0.463999986649</data>
       </table>
-      <description>Adds an immediate duty correction from actual minus target load in either BCS Correction Mode. Positive values add duty percentage points. The ECU limits this term together with the accumulated correction.</description>
+      <description>Initial duty-point correction from actual load minus target load. Positive values add duty; negative values subtract duty. Combined correction limits apply. Uses nearest edge outside axes.</description>
     </table>
     <table type="1D" name="Per Gear Requested Load - Temperature Blend End" category="Load Targeting" storageaddress="0xee378" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="°F" expression="x*1.8+(32)" to_byte="(x-(32))/1.8" format="0.0000" fineincrement="0.01" coarseincrement="1" />
@@ -5268,6 +5774,37 @@
       </table>
       <description>Requested-load limit by RPM and barometric pressure. Uses the lowest-pressure row during a barometric fault. Uses nearest edge outside axes.</description>
     </table>
+    <table type="3D" name="Requested Load Transient Reduction - IAT and Barometer" category="Load Targeting" storageaddress="0xE8C7C" storagetype="float" endian="big" sizex="15" sizey="8" userlevel="1">
+      <scaling units="Weight" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.000" fineincrement="0.01" coarseincrement="0.1" />
+      <table type="Static X Axis" name="Intake Air Temperature (degF)" sizex="15">
+        <data>-40</data>
+        <data>-22</data>
+        <data>-4</data>
+        <data>14</data>
+        <data>32</data>
+        <data>50</data>
+        <data>68</data>
+        <data>86</data>
+        <data>104</data>
+        <data>122</data>
+        <data>140</data>
+        <data>158</data>
+        <data>176</data>
+        <data>194</data>
+        <data>212</data>
+      </table>
+      <table type="Static Y Axis" name="Barometric Pressure (psi absolute)" sizex="8">
+        <data>7.822</data>
+        <data>8.971</data>
+        <data>10.12</data>
+        <data>11.27</data>
+        <data>12.41</data>
+        <data>13.56</data>
+        <data>14.71</data>
+        <data>15.86</data>
+      </table>
+      <description>Sets how much of the gear-based transient load reduction to apply. A value of 1 applies the full reduction, 0.5 applies half and 0 removes this reduction.</description>
+    </table>
     <table type="3D" name="Requested Load Transient Multiplier - 1st Gear" category="Load Targeting" storageaddress="0xe8e5c" storagetype="float" endian="big" sizex="14" userlevel="1" sizey="14">
       <scaling units="Multiplier" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Current engine speed (RPM)" sizex="14">
@@ -5469,6 +6006,10 @@
       </table>
       <description>Base volumetric-efficiency ratio used by the factory load model. Higher values raise modeled load in this path. The VVT modifier, factory overrides and load ceilings still apply.</description>
     </table>
+    <table type="1D" name="Engine Displacement" category="Load Targeting" storageaddress="0xC0438" storagetype="float" endian="big" sizex="1" userlevel="1">
+      <scaling units="cc" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0" fineincrement="1" coarseincrement="10" />
+      <description>Total engine displacement used in the ECU's air and fuel calculations. The per-cylinder calculation uses one quarter of this value. Changing it affects calculated load.</description>
+    </table>
     <table type="3D" name="Volumetric Efficiency - VVT Modifier" category="Load Targeting" storageaddress="0xc1188" storagetype="float" endian="big" sizex="16" userlevel="1" sizey="31">
       <scaling units="Ratio" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
       <table type="Static X Axis" name="Engine Speed (RPM)" sizex="16">
@@ -5665,27 +6206,27 @@
     </table>
     <table type="1D" name="MAP Scale Base Multiplier - Control and Diagnostics" category="Sensor Calibration" storageaddress="0x40314" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="Multiplier" expression="x" to_byte="x" format="0.000000" fineincrement="0.001" coarseincrement="1" />
-      <description>Multiplies the MAP sensor voltage before the pressure offset is subtracted. Keep the matching control and logging values aligned to the sensor calibration. SpeedLink corrects the native code checksum on export.</description>
+      <description>Multiplier used to convert MAP sensor voltage into manifold pressure. Pressure is voltage times the base and second multipliers, minus the offset. Keep the control/diagnostic and logging values matched. RomRaider updates the code checksum on save. Flashing these values requires writing the affected application code, not just calibration data.</description>
     </table>
     <table type="1D" name="MAP Scale Base Multiplier - Logging" category="Sensor Calibration" storageaddress="0x44358" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="Multiplier" expression="x" to_byte="x" format="0.000000" fineincrement="0.001" coarseincrement="1" />
-      <description>Multiplies the MAP sensor voltage before the pressure offset is subtracted. Keep the matching control and logging values aligned to the sensor calibration. The stock diagnostic output still tops out at 255 kPa. SpeedLink corrects the native code checksum on export.</description>
+      <description>Multiplier used to convert MAP sensor voltage into manifold pressure. Pressure is voltage times the base and second multipliers, minus the offset. Keep the control/diagnostic and logging values matched. The standard OBD pressure value still stops at 255 kPa. RomRaider updates the code checksum on save. Flashing these values requires writing the affected application code, not just calibration data.</description>
     </table>
     <table type="1D" name="MAP Scale Second Multiplier - Control and Diagnostics" category="Sensor Calibration" storageaddress="0x40310" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="Multiplier" expression="x" to_byte="x" format="0.000000" fineincrement="0.001" coarseincrement="1" />
-      <description>Multiplies the MAP sensor voltage before the pressure offset is subtracted. Keep the matching control and logging values aligned to the sensor calibration. SpeedLink corrects the native code checksum on export.</description>
+      <description>Multiplier used to convert MAP sensor voltage into manifold pressure. Pressure is voltage times the base and second multipliers, minus the offset. Keep the control/diagnostic and logging values matched. RomRaider updates the code checksum on save. Flashing these values requires writing the affected application code, not just calibration data.</description>
     </table>
     <table type="1D" name="MAP Scale Second Multiplier - Logging" category="Sensor Calibration" storageaddress="0x44354" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="Multiplier" expression="x" to_byte="x" format="0.000000" fineincrement="0.001" coarseincrement="1" />
-      <description>Multiplies the MAP sensor voltage before the pressure offset is subtracted. Keep the matching control and logging values aligned to the sensor calibration. The stock diagnostic output still tops out at 255 kPa. SpeedLink corrects the native code checksum on export.</description>
+      <description>Multiplier used to convert MAP sensor voltage into manifold pressure. Pressure is voltage times the base and second multipliers, minus the offset. Keep the control/diagnostic and logging values matched. The standard OBD pressure value still stops at 255 kPa. RomRaider updates the code checksum on save. Flashing these values requires writing the affected application code, not just calibration data.</description>
     </table>
     <table type="1D" name="MAP Scale Subtractive Offset - Control and Diagnostics" category="Sensor Calibration" storageaddress="0x4030c" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="kPa" expression="x" to_byte="x" format="0.000000" fineincrement="0.001" coarseincrement="1" />
-      <description>Subtracts this many kPa after both voltage multipliers. Keep the matching control and logging values aligned to the sensor calibration. SpeedLink corrects the native code checksum on export.</description>
+      <description>Offset subtracted from calculated manifold pressure, in kPa. Keep the control/diagnostic and logging offsets matched to the sensor calibration. RomRaider updates the code checksum on save. Flashing these values requires writing the affected application code, not just calibration data.</description>
     </table>
     <table type="1D" name="MAP Scale Subtractive Offset - Logging" category="Sensor Calibration" storageaddress="0x44350" storagetype="float" endian="big" sizex="1" userlevel="1">
       <scaling units="kPa" expression="x" to_byte="x" format="0.000000" fineincrement="0.001" coarseincrement="1" />
-      <description>Subtracts this many kPa after both voltage multipliers. Keep the matching control and logging values aligned to the sensor calibration. The stock diagnostic output still tops out at 255 kPa. SpeedLink corrects the native code checksum on export.</description>
+      <description>Offset subtracted from calculated manifold pressure, in kPa. Keep the control/diagnostic and logging offsets matched to the sensor calibration. The standard OBD pressure value still stops at 255 kPa. RomRaider updates the code checksum on save. Flashing these values requires writing the affected application code, not just calibration data.</description>
     </table>
     <table type="2D" name="High RPM Shift Retard - RPM" category="Shift Related" storageaddress="0xe3094" storagetype="float" endian="big" sizex="11" userlevel="1">
       <scaling units="deg" expression="x*1+(0)" to_byte="(x-(0))/1" format="0.0000" fineincrement="0.01" coarseincrement="1" />
