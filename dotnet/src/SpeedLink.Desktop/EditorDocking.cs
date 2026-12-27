@@ -138,6 +138,7 @@ public partial class EditorWorkspace
             "BCS DC Adjustment - Load Target Correction - Initial" or "BCS DC Adjustment - Load Target Correction - Incremental" or
             "BCS DC Adjustment Boost Target Correction (Boost Targeting Mode)" or "BCS DC Adjustment - Boost Limit Exceeded" or
             "BCS DC Accumulated Correction Limit - Increase" or "BCS DC Accumulated Correction Limit - Decrease" or
+            "BCS DC Accumulated Correction Reset - Threshold" or "BCS DC Accumulated Correction Reset - Hysteresis" or
             "BCS DC Adjustment Limit - Increase" or "BCS DC Adjustment Limit - Decrease" or
             "Overboost Pressure Limit - Base" or "Overboost Pressure Limit Hysteresis" or "Boost Limit Barometer Adjustment" or
             "MAP Targets (Boost Targeting Mode)" or "Load Targets (Alternate Mode)"
@@ -146,10 +147,17 @@ public partial class EditorWorkspace
             "Cold Coolant Rev Limiter - 1" or "Cold Coolant Rev Limiter - 2" or
             "Absolute Rev Limiter - 1" or "Absolute Rev Limiter - 2" or "Absolute Rev Limiter - 3"
                 => "Load limits and fuel cut",
-            "Knock Retard Additive" or "Knock Retard Multiplier"
+            "Knock Retard Additive" or "Knock Retard Multiplier" or "Ignition Coil Dwell Time" or
+            "Per-Cylinder Ignition Timing Enable" or "Per-Cylinder Ignition Timing Offset"
                 => "Knock reference and spark timing",
-            "Injector Base Pulsewidth - 1" or "Injector Base Pulsewidth - 2" or "Injector Pulsewidth Offset" or "Injector Short Pulsewidth Correction"
+            "Injector Base Pulsewidth - 1" or "Injector Base Pulsewidth - 2" or "Injector Pulsewidth Offset" or
+            "Injector Short Pulsewidth Correction" or "Injector Fuel Quantity Scale"
                 => "Injector pulsewidth",
+            "LTFT Load Threshold" or "LTFT Load Hysteresis" or "Closed Loop AFR Target - Companion Blend Bank" or
+            "Closed Loop Open Loop APP Threshold 2" or "Closed Loop Open Loop APP Threshold 3" or
+            "Closed Loop Open Loop APP Threshold 4" or "Closed Loop Open Loop APP Threshold 5" or
+            "Closed Loop Load Limit 2" or "Closed Loop Open Loop Load Threshold 3" => "Fuel transitions and trim learning",
+            string name when name.StartsWith("LTFT Partition ", StringComparison.Ordinal) => "Fuel transitions and trim learning",
             "MAF Calibration" or "MAF Calibration 1" or "MAF Calibration 2" or "Closed Loop AFR Target" or
             "MAP Scale Additive - DTC Reporting" or "MAP Scale Additive - ECU Boost Mgmt" or "MAP Scale Additive - Logging" or
             "MAP Scale Base Multiplier - Control and Diagnostics" or "MAP Scale Base Multiplier - Logging" or

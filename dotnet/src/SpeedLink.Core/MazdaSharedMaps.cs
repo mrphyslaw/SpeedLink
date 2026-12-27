@@ -6,15 +6,23 @@ namespace SpeedLink.Core;
 internal static class MazdaSharedMaps
 {
     private sealed record Pair(int Address, int Length, string First, string Second, string Combined);
-    private static Pair[] Thresholds(int delta) =>
-    [
-        new(0xA718 - delta, 14, "Closed Loop Open Loop APP Threshold 2",
-            "Closed Loop Open Loop APP Threshold 4", "Closed Loop Open Loop APP Thresholds 2 and 4"),
-        new(0xA590 - delta, 14, "Closed Loop Open Loop APP Threshold 3",
-            "Closed Loop Open Loop APP Threshold 5", "Closed Loop Open Loop APP Thresholds 3 and 5"),
-        new(0xD418 - delta, 14, "Closed Loop Load Limit 2",
-            "Closed Loop Open Loop Load Threshold 3", "Closed Loop Load Limit 2 / Open Loop Load Threshold 3")
-    ];
+    // Before MazdaSpeedDefs 0.27 these three Gen 1 layouts pointed two
+    // independent banks at the second bank. Do not reactivate those mappings
+    // from an older import, whether it used combined or separate names.
+    internal static bool ObsoleteThreshold(string calibration, TuningTable table)
+    {
+        if (calibration is not ("L33XEH000" or "L35HEH000" or "L37JEF000")) return false;
+        int offset = calibration == "L37JEF000" ? 4 : 0;
+        return table.Name switch
+        {
+            "Closed Loop Open Loop APP Thresholds 2 and 4" or "Closed Loop Open Loop APP Thresholds 3 and 5"
+                or "Closed Loop Load Limit 2 / Open Loop Load Threshold 3" => true,
+            "Closed Loop Open Loop APP Threshold 2" => table.Address == 0xA718 - offset,
+            "Closed Loop Open Loop APP Threshold 3" => table.Address == 0xA590 - offset,
+            "Closed Loop Load Limit 2" => table.Address == 0xD418 - offset,
+            _ => false
+        };
+    }
 
     private static readonly Pair[] Enrichment =
     [
@@ -28,17 +36,10 @@ internal static class MazdaSharedMaps
     // equivalent scaling, axis values or whether two controls are independent bits.
     internal static Dictionary<XElement, string[]> Consolidate(string identity, XElement[] nodes)
     {
-        Pair[] pairs = identity.Length < 9 ? [] : identity[..9] switch
-        {
-            "L33XEH000" or "L35HEH000" => Thresholds(0),
-            "L37JEF000" => Thresholds(4),
-            "L3CGEE000" or "L3ECEA000" => Enrichment,
-            _ => []
-        };
         var aliases = new Dictionary<XElement, string[]>();
-        if (pairs.Length == 0) return aliases;
+        if (identity[..9] is not ("L3CGEE000" or "L3ECEA000")) return aliases;
         var lookup = nodes.ToLookup(n => (string?)n.Attribute("name"));
-        foreach (var pair in pairs)
+        foreach (var pair in Enrichment)
         {
             bool Matches(XElement n) =>
                 string.Equals((string?)n.Attribute("storageaddress"), $"0x{pair.Address:x}", StringComparison.OrdinalIgnoreCase) &&

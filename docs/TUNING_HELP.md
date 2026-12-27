@@ -123,6 +123,30 @@ is 12 psi of gauge boost. **Load Targets (Alternate Mode)**, where present,
 belongs to a separate target-selection strategy. Its activation is separate
 from **BCS Correction Mode**.
 
+**BCS DC Accumulated Correction Reset - Threshold** and **Hysteresis** govern
+when the ECU can clear accumulated correction. Both curves use engine speed and
+duty percentage points. The threshold sets the trip point and hysteresis sets
+the return margin. A separate enable condition must also be met. The increase
+and decrease limits still bound the accumulated correction.
+
+## Fuel transitions and trim learning
+
+On L33XEH000, L35HEH000 and L37JEF000, **Closed Loop Load Limit 2** goes
+with **Closed Loop Open Loop APP Threshold** tables **2** and **3**.
+**Closed Loop Open Loop Load Threshold 3** goes with APP tables **4** and **5**.
+The two groups have independent values. Other conditions also affect the
+switch between closed-loop and open-loop fueling.
+
+**Closed Loop AFR Target** is expressed in lambda. Where the companion blend
+bank is listed, check both tables when reviewing the requested mixture.
+
+Long-term fuel trim (LTFT) uses airflow to pick a learning range and load to
+pick a row. Each **LTFT Partition** sets an airflow boundary. Subtract its
+matching hysteresis to find the return point. For example, if a partition is
+10 lb/min and its hysteresis is 1 lb/min, airflow must drop below 9 lb/min
+to return to the lower range. **LTFT Load Threshold** and **LTFT Load
+Hysteresis** work the same way for the two load rows.
+
 ## Load limits and fuel cut
 
 - **Requested Load** maps and their per-gear limits shape how much load the ECU
@@ -140,6 +164,12 @@ from **BCS Correction Mode**.
 
 ## Knock reference and spark timing
 
+**Per-Cylinder Ignition Timing Enable** applies all four **Per-Cylinder
+Ignition Timing Offset** values. Positive offsets advance timing and negative
+offsets retard it. The ECU applies them after the main timing limits. Review
+all four values together. **Ignition Coil Dwell Time** gives the requested
+charge time in milliseconds by RPM and battery voltage.
+
 **Knock Retard Additive** adds an offset to the knock-detection reference:
 
 `reference = base reference × Knock Retard Multiplier + offset`
@@ -151,6 +181,10 @@ established. **Knock Retard Multiplier** scales this reference, rather than
 accumulated spark retard. The map names remain stable for existing projects.
 
 ## Injector pulsewidth
+
+**Injector Fuel Quantity Scale** uses raw counts. A higher value increases
+calculated fuel volume for the same request and lowers the injector capacity
+load limit. The capacity calculation divides by this scale, so zero is invalid.
 
 **Injector Base Pulsewidth** uses a pressure-dependent encoded coefficient to
 convert requested fuel quantity to a base pulse. Increasing the coefficient by

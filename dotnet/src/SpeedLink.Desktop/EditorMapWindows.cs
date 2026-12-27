@@ -606,6 +606,19 @@ public partial class EditorWorkspace
             if (formerKeys.TryGetValue(key, out var current)) return current;
             int separator = key.IndexOf(':');
             if (separator < 0) return key;
+            // Reopen the bytes the old pane actually displayed. The first bank
+            // now has separate addresses, so never redirect edits by name alone.
+            if (definition.Calibration is "L33XEH000" or "L35HEH000" or "L37JEF000")
+            {
+                string? renamed = key[(separator + 1)..] switch
+                {
+                    "Closed Loop Open Loop APP Thresholds 2 and 4" or "Closed Loop Open Loop APP Threshold 2" => "Closed Loop Open Loop APP Threshold 4",
+                    "Closed Loop Open Loop APP Thresholds 3 and 5" or "Closed Loop Open Loop APP Threshold 3" => "Closed Loop Open Loop APP Threshold 5",
+                    "Closed Loop Load Limit 2 / Open Loop Load Threshold 3" or "Closed Loop Load Limit 2" => "Closed Loop Open Loop Load Threshold 3",
+                    _ => null
+                };
+                if (renamed is not null) return key[..(separator + 1)] + renamed;
+            }
             string? control = key[(separator + 1)..] switch
             {
                 "Fuel Feedback Gain" => "Gain",
