@@ -15,14 +15,14 @@ public sealed class RomEditorTests
     [Fact]
     public void DefinitionsAreCompleteAndNaturallySorted()
     {
-        Assert.Equal(13, TuningDefinition.Known.Count);
-        Assert.Equal(11261, TuningDefinition.Known.Sum(d => d.Tables.Count));
+        Assert.Equal(14, TuningDefinition.Known.Count);
+        Assert.Equal(12203, TuningDefinition.Known.Sum(d => d.Tables.Count));
         foreach (var d in TuningDefinition.Known)
         {
             Assert.Equal(d.Calibration switch
             {
                 "L3ECEA000" => 492, "L3CGEE000" => 491,
-                "L3M6EG000" or "L3M7EF000" => 921, "L3P4EM000" => 952,
+                "L3M6EG000" or "L3M7EF000" => 921, "L3M7EH000" => 942, "L3P4EM000" => 952,
                 "L38KEG000" or "L38KEH000" => 946, "L37JEF000" => 937,
                 "L33XEH000" or "L35HEH000" or "L39SED000" or "L39SEE000" or "L39SEF000" => 931,
                 _ => throw new InvalidOperationException("Add coverage for " + d.Calibration)

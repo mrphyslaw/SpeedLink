@@ -1,5 +1,41 @@
 # Alpha validation scope
 
+## Mazda 6 MPS L3M7EH000 — 0.8.0-alpha.29
+
+- The 14 bundled XML files match [MazdaSpeedDefs `7e83ab9`](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/7e83ab909ea3eb55553eb998d7281c2e58df8c02) byte for byte.
+  The SpeedLink editor audit compared 356,829 logical cells across 12,203
+  controls against independently decoded private reference images. L3M7EH000
+  accounted for 23,839 cells and 942 controls. The checks covered edit
+  boundaries, undo, unchanged exports, checksum correction and preservation
+  of the source files.
+- The upstream RomRaider audit covered all 16 upstream definitions. It passed
+  30,097 saves, 13,442 automatic corrections and 72 disk round trips. All 16
+  validation-only replacements failed as expected. L3M7EH000 passed 2,034
+  save cases, including 16 automatic corrections and four disk round trips.
+- L3M7EH000 uses its own identity and program fingerprint. Its checksum
+  starts at `0x048000`, which also holds the correction word. The retained
+  loader matches the supported L3M6EG000 executable outside the build
+  identifiers and vehicle record. Boot recognition excludes only the
+  128-byte identification record at `0x7080`. Preflight still compares all
+  32 KiB of retained bytes with the verified backup from the same ECU.
+- With a private reference image and a simulated ECU, SpeedLink verified two
+  backup passes, bound the logger, wrote an edited image, simulated a lost
+  transfer reply, rejected an unrelated backup and recovered the original
+  image. Both recovery readbacks matched all 1,048,576 bytes.
+- The logger exposes 33 queried and four calculated channels. Checks covered
+  217 independent numeric comparisons, all 325 permitted Mode 01 batch
+  orders and subsets, and 279 test vectors. The standalone app recognized
+  14 editor and logger profiles and included L3M7EH000 among 12 Gen 1 targets.
+- Local checks passed all 792 .NET tests, including 93 baseline regressions
+  and the mandatory save checks for all 14 layouts.
+  All 40 Node.js automation tests passed. Desktop tests covered editing, definition import,
+  navigation, layout, map windows, reliability, the workbench and three
+  logger scenarios. The standalone diagnostic and Gen 1 programming checks
+  used simulated replies.
+
+**Offline only.** Live signal accuracy, adapter behavior, flashing and
+recovery have yet to be tested on a physical L3M7EH000 ECU.
+
 ## MazdaSpeedDefs update — 0.8.0-alpha.28
 
 - All 13 bundled XML files match MazdaSpeedDefs commit `909c769`. The

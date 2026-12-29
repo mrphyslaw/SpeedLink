@@ -1,12 +1,12 @@
 # Stock-ROM logger definitions
 
-The catalog covers **thirteen ROMs with tuning definitions**. Eleven Gen 1 profiles
+The catalog covers **fourteen ROMs with tuning definitions**. Twelve Gen 1 profiles
 offer 35–40 parameters each, plus Gen 2 L3CGEE000 with 24 and L3ECEA000 with 26. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
 [channel coverage](All_ROM_Coverage.csv), and the
 [live ECU checklist](All_ROM_ECU_Checklist.csv). `Catalog.json` inventories the
 profiles. Every profile has its own requests, MAP bindings, code guards, native
 vectors and evidence. Physical sensor accuracy and running-engine rates remain
-to be checked for the 472 included ROM/channel combinations.
+to be checked for the 509 included ROM/channel combinations.
 
 `LoggerDefinition.Known` exposes the embedded catalog;
 `LoggerDefinition.ForCalibration` selects a unique live calibration ID;
@@ -22,8 +22,8 @@ below 255 kPa, including when an older profile omits the F40B limit.
 The application can overlay imported `*.logger.json` updates through **Definitions**.
 See [definition import](../../docs/DEFINITIONS.md) for file selection and compatibility limits.
 
-`Mode01_Aliases.vectors.json` contains 55 curated original-handler cases across
-the eleven Gen 1 profiles. The five standard aliases have byte-identical payloads
+`Mode01_Aliases.vectors.json` contains 60 curated original-handler cases across
+the twelve Gen 1 profiles. The five standard aliases have byte-identical payloads
 to their enhanced identifiers; batching changes request count, not the existing
 scales or precision. Gen 2 is excluded. Completed unsupported-batch rejections
 use the individual path on the next scan; uncertain exchanges stop. See

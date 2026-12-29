@@ -1,9 +1,9 @@
 # Logger ROM coverage
 
-SpeedLink includes thirteen logger profiles, with eleven Gen 1 profiles and two
+SpeedLink includes fourteen logger profiles, with twelve Gen 1 profiles and two
 Gen 2 profiles. Each logger profile uses its own identifier records, MAP
 calibration locations and code guards. The existing 40-channel baseline was
-checked separately in every image. Direct-injection duty on the eleven Gen 1 profiles uses the open calibration's injection window.
+checked separately in every image. Direct-injection duty on the twelve Gen 1 profiles uses the open calibration's injection window.
 
 | ROM | Parameters | Distinct enhanced identifiers | Excluded baseline parameters | Native vectors |
 | --- | ---: | ---: | ---: | ---: |
@@ -14,6 +14,7 @@ checked separately in every image. Direct-injection duty on the eleven Gen 1 pro
 | L39SEF000 | 40 | 34 | 0 | 300 |
 | L3M6EG000 | 35 | 30 | 5 | 249 |
 | L3M7EF000 | 37 | 31 | 3 | 279 |
+| L3M7EH000 | 37 | 31 | 3 | 279 |
 | L35HEH000 | 38 | 32 | 2 | 286 |
 | L37JEF000 | 38 | 32 | 2 | 286 |
 | L33XEH000 | 37 | 31 | 3 | 279 |
@@ -23,17 +24,20 @@ checked separately in every image. Direct-injection duty on the eleven Gen 1 pro
 
 The counts above describe native enhanced identifiers. The runtime combines
 byte-equivalent RPM, absolute-load, spark, MAF and fuel-pressure fields on the
-eleven checked Gen 1 layouts. Selecting all five saves four wire requests per
+twelve checked Gen 1 layouts. Selecting all five saves four wire requests per
 scan. L3M6EG000 goes from 30 to 26, and L37JEF000 goes from 32 to 28. Gen 2
 uses 20 separate identifiers for L3CGEE000 and 22 for L3ECEA000. Selection and calculated dependencies determine
-the actual plan. The [alias fixtures](Mode01_Aliases.vectors.json) cover 55
+the actual plan. The [alias fixtures](Mode01_Aliases.vectors.json) cover 60
 curated native cases.
 
 The native checks execute bounded original ROM routines with synthetic RAM.
+L3M7EH000 passed 217 independent numeric checks and all 325 legal Mode 01
+alias orders and subsets. Its 279 test vectors include two synthetic calculations
+for the injection window and available pulse duration.
 L37JEF000 adds 224 independent numeric checks and 325 legal Mode 01 alias orders
 and subsets. It uses the MAP calibration from the current matching ECU backup.
 Read-only query and recording workflows passed on one L3M6EG000 bench ECU with
-vLinker FS and Tactrix. The catalog includes 472 ROM/channel combinations.
+vLinker FS and Tactrix. The catalog includes 509 ROM/channel combinations.
 Physical values and running-engine rates remain to be checked, including CX-7
 adapter acceptance. [Bench measurements](../../docs/LOGGER_PERFORMANCE.md)
 
@@ -43,7 +47,7 @@ An excluded channel is not offered or polled by this draft. A similar signal may
 
 L3M6EG000: Desired fuel rail pressure, Fuel injection amount, Ambient air temperature, Catalyst temperature, Neutral switch. The checked native status encoder does not populate the neutral-switch bit; SpeedLink does not present a permanent zero as a neutral reading.
 
-L3M7EF000: Desired fuel rail pressure, Fuel injection amount, Ambient air temperature.
+L3M7EF000 and L3M7EH000 exclude desired fuel rail pressure, fuel injection amount and ambient air temperature.
 
 L35HEH000: Desired fuel rail pressure, Ambient air temperature.
 

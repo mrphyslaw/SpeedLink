@@ -2,7 +2,7 @@
 
 For a visual tour, see the [logger overview and screenshots](logger/README.md).
 
-The logger covers eleven Gen 1 ROMs with 35–40 parameters, plus experimental Gen 2
+The logger covers twelve Gen 1 ROMs with 35–40 parameters, plus experimental Gen 2
 L3CGEE000 with 24 and L3ECEA000 with 26. It uses the factory application's read-identifier interface
 with stock ROMs. The encoders and offline conversions have been checked.
 
@@ -194,10 +194,14 @@ The report includes requests, timing, errors and factory security access; person
 information is redacted and ROM bytes remain in your backup files. Review the ZIP
 before sharing.
 
-L3P4EM000 adds 37 parameters checked against its own ROM handlers and MAP
-calibration bindings. Its live ECU logging, rates and adapter acceptance still
-need testing. Desired fuel rail pressure, fuel injection amount and ambient air
-temperature are excluded from this profile.
+## Mazda 6 MPS L3M7EH000 and L3P4EM000
+
+Each profile offers 37 parameters from 31 enhanced identifiers. Batching all
+five supported standard fields reduces a full scan to 27 requests. Load a
+current backup from the matching ECU for MAP and injector duty calculations.
+Desired fuel rail pressure, fuel injection amount and ambient air temperature
+are unavailable. Both profiles have offline checks. Live rates, physical
+values and adapter acceptance still need testing.
 
 ## Mazda CX-7 L37JEF000 stock interface
 

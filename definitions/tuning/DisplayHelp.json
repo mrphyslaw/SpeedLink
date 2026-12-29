@@ -9,6 +9,7 @@
       "L39SEE000",
       "L39SEF000",
       "L3M7EF000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
@@ -287,15 +288,6 @@
       "Fuel Pressure Target - Deceleration": {
         "Description": "Pressure target during qualified deceleration. Selection follows the fuel-cut RPM and load conditions and returns to normal pressure control when qualification clears. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
       },
-      "Fuel Pressure Target 1": {
-        "Description": "Alternate target used by the qualified hot-restart pressure state. Takes priority over the after-start and other alternate targets. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
-      },
-      "Fuel Pressure Target 2": {
-        "Description": "Alternate target for the enabled startup and temperature-difference states. Hot-restart and after-start targets take priority. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
-      },
-      "Fuel Pressure Target 3": {
-        "Description": "Normal pressure target after return from alternate pressure control. Temperature corrections, blending and the active pressure ceiling still apply.\n\nValues are fuel-rail pressure in psi."
-      },
       "Fuel Pressure Target Blend Rate": {
         "Description": "Rate of return from the alternate pressure target toward normal pressure control. Higher values blend faster. Applied in 25 ms steps.\n\nValues are blend fraction per second. For example, 0.05 takes about 20 seconds to traverse a full 0-to-1 blend while enabled."
       },
@@ -416,12 +408,6 @@
       },
       "Injection Capacity End Phase Minimum": {
         "Description": "End boundary used to calculate available injection time and the fuel-capacity limit. It does not directly clamp the end-phase target. Measured before compression TDC; larger values are earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
-      },
-      "Injection Phase - Base": {
-        "Description": "Electrical end-of-injection target before blending and retard corrections. Measured before compression TDC; larger values move injection earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
-      },
-      "Injection Phase - Startup": {
-        "Description": "Electrical end-of-injection target during the timed startup states. Takes priority over warm and blended targets. Larger values move injection earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
       },
       "Injection Phase Fixed Value": {
         "Description": "Electrical end-of-injection target used with the fixed override. Bypasses map selection and phase corrections. Pulsewidth and the start-phase maximum still apply.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
@@ -663,10 +649,6 @@
         "Units": "fuel enrichment %",
         "Description": "Base supplemental fuel enrichment in percent. 0 contributes no enrichment; 10 contributes 10% more calculated fuel before the load multiplier and limits. Values beyond an axis use its nearest endpoint."
       },
-      "Supplemental Fuel Enrichment - Limit": {
-        "Units": "fuel enrichment %",
-        "Description": "Upper limit in percent on the combined base and additional supplemental enrichment. Raising it permits more enrichment on this path; the mode multiplier and other corrections still apply. Values beyond an axis use its nearest endpoint."
-      },
       "Supplemental Spark Retard - Load": {
         "Units": "deg retard",
         "Description": "Adds a retard request by load when enabled. The largest competing request applies before other timing limits. Values beyond an axis use its nearest endpoint.\n\nValues are degrees of retard, not a multiplier. Larger positive requests remove more ignition advance when this path is active."
@@ -722,17 +704,12 @@
       "L39SED000",
       "L39SEE000",
       "L39SEF000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
       "Closed Loop Open Loop Load Threshold 4": {
         "Description": "Load threshold by RPM that triggers transition to open-loop fueling.\n\nValues are relative engine load, not boost pressure."
-      },
-      "Fuel Pressure Target 4 - After Start": {
-        "Description": "Alternate pressure target during the qualified after-start hold. Hot-restart pressure takes priority. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
-      },
-      "Fuel Pressure Target Temperature Correction Multiplier": {
-        "Description": "Scales the pressure temperature correction by RPM and load. Zero removes that correction; one applies it unchanged. The active pressure ceiling still applies.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution."
       },
       "High BAT/ECT Retard - Abnormal Mode": {
         "Description": "Temperature-based retard for abnormal ignition mode, selected alongside abnormal base-timing maps. Higher positive values remove more timing. RPM/load multipliers scale the retard. Values beyond an axis use its nearest endpoint.\n\nValues are degrees of retard, not a multiplier."
@@ -747,22 +724,6 @@
       "High BAT/ECT Retard Multiplier 2": {
         "Units": "multiplier",
         "Description": "Second endpoint of the RPM/load multiplier blend for temperature retard. A value of 1 leaves retard unchanged; higher values increase retard. Values beyond an axis use its nearest endpoint.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution."
-      },
-      "Injection Phase - Transition": {
-        "Description": "Electrical end-of-injection target approached as the blend weight rises. Pulsewidth and the start-phase maximum can move the actual end later.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
-      },
-      "Injection Phase - Warm": {
-        "Description": "Electrical end-of-injection target selected by the stored coolant warm-mode threshold. Startup timing takes priority. Larger values move injection earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
-      },
-      "Injection Phase Blend Rate": {
-        "Description": "Transition weight gained per second, in 25 ms steps. Higher values blend faster. A rate of 0.05 takes about 20 seconds to move from zero to full transition weight.\n\nValues are blend fraction per second. For example, 0.05 takes about 20 seconds to traverse a full 0-to-1 blend while enabled."
-      },
-      "Injection Phase Temperature Correction": {
-        "Units": "deg advance correction",
-        "Description": "Degrees added to the transition injection phase before blending. Positive values move that phase target earlier before compression TDC; negative values move it later. The temperature-correction multiplier scales this addition."
-      },
-      "Injection Phase Temperature Correction Multiplier": {
-        "Description": "Scales the temperature-based phase correction by RPM and load.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution. Values above 1 increase that contribution; values between 0 and 1 reduce it."
       },
       "Injection Phase Warm Mode Hysteresis": {
         "Units": "deg F difference",
@@ -851,16 +812,6 @@
       },
       "Speed Limiter Threshold - Throttle Close": {
         "Description": "Speed drop below the throttle setpoint that clears its limiting state. Other release conditions also apply.\n\nValues are miles per hour. This is a speed difference for hysteresis, not another absolute speed limit."
-      },
-      "Supplemental Fuel Enrichment - Additional": {
-        "Units": "fuel enrichment %",
-        "Description": "Additional fuel enrichment in percent, added to the scaled base contribution after its own multiplier. 0 contributes no extra enrichment; larger positive values request more fuel. Values beyond an axis use its nearest endpoint."
-      },
-      "Supplemental Fuel Enrichment - Additional Multiplier 1": {
-        "Description": "Scales additional fuel enrichment by RPM and load when mode 1 is selected. Values beyond an axis use its nearest endpoint.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution. Values above 1 increase that contribution; values between 0 and 1 reduce it."
-      },
-      "Supplemental Fuel Enrichment - Additional Multiplier 2": {
-        "Description": "Scales additional fuel enrichment by RPM and load when mode 2 is selected. Values beyond an axis use its nearest endpoint.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution. Values above 1 increase that contribution; values between 0 and 1 reduce it."
       }
     }
   },
@@ -921,6 +872,7 @@
       "L39SEF000",
       "L3M6EG000",
       "L3M7EF000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
@@ -972,6 +924,7 @@
       "L39SEF000",
       "L3M6EG000",
       "L3M7EF000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
@@ -1009,6 +962,7 @@
       "L39SEE000",
       "L39SEF000",
       "L3M7EF000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
@@ -1147,6 +1101,7 @@
     "Calibrations": [
       "L38KEG000",
       "L38KEH000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
@@ -1188,11 +1143,102 @@
       "L38KEG000",
       "L38KEH000",
       "L3M7EF000",
+      "L3M7EH000",
       "L3P4EM000"
     ],
     "Maps": {
       "Min Desired Lambda/AFR": {
         "Description": "Minimum allowed lambda request. Lower values allow a richer mixture; later corrections still apply.\n\nValues are lambda: 1 is stoichiometric, below 1 is richer and above 1 is leaner. These are not gasoline AFR numbers."
+      }
+    }
+  },
+  {
+    "Calibrations": [
+      "L33XEH000",
+      "L35HEH000",
+      "L38KEG000",
+      "L38KEH000",
+      "L39SED000",
+      "L39SEE000",
+      "L39SEF000",
+      "L3M7EF000",
+      "L3P4EM000"
+    ],
+    "Maps": {
+      "Fuel Pressure Target 1": {
+        "Description": "Alternate target used by the qualified hot-restart pressure state. Takes priority over the after-start and other alternate targets. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
+      },
+      "Fuel Pressure Target 2": {
+        "Description": "Alternate target for the enabled startup and temperature-difference states. Hot-restart and after-start targets take priority. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
+      },
+      "Fuel Pressure Target 3": {
+        "Description": "Normal pressure target after return from alternate pressure control. Temperature corrections, blending and the active pressure ceiling still apply.\n\nValues are fuel-rail pressure in psi."
+      },
+      "Injection Phase - Base": {
+        "Description": "Electrical end-of-injection target before blending and retard corrections. Measured before compression TDC; larger values move injection earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
+      },
+      "Injection Phase - Startup": {
+        "Description": "Electrical end-of-injection target during the timed startup states. Takes priority over warm and blended targets. Larger values move injection earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
+      },
+      "Supplemental Fuel Enrichment - Limit": {
+        "Units": "fuel enrichment %",
+        "Description": "Upper limit in percent on the combined base and additional supplemental enrichment. Raising it permits more enrichment on this path; the mode multiplier and other corrections still apply. Values beyond an axis use its nearest endpoint."
+      }
+    }
+  },
+  {
+    "Calibrations": [
+      "L33XEH000",
+      "L35HEH000",
+      "L38KEG000",
+      "L38KEH000",
+      "L39SED000",
+      "L39SEE000",
+      "L39SEF000",
+      "L3P4EM000"
+    ],
+    "Maps": {
+      "Fuel Pressure Target 4 - After Start": {
+        "Description": "Alternate pressure target during the qualified after-start hold. Hot-restart pressure takes priority. The active pressure ceiling still applies.\n\nValues are fuel-rail pressure in psi."
+      },
+      "Fuel Pressure Target Temperature Correction Multiplier": {
+        "Description": "Scales the pressure temperature correction by RPM and load. Zero removes that correction; one applies it unchanged. The active pressure ceiling still applies.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution."
+      },
+      "Injection Phase - Transition": {
+        "Description": "Electrical end-of-injection target approached as the blend weight rises. Pulsewidth and the start-phase maximum can move the actual end later.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
+      },
+      "Injection Phase - Warm": {
+        "Description": "Electrical end-of-injection target selected by the stored coolant warm-mode threshold. Startup timing takes priority. Larger values move injection earlier.\n\nValues are degrees before compression top dead center. Larger positive angles occur earlier; these are injection phases, not spark timing."
+      },
+      "Injection Phase Blend Rate": {
+        "Description": "Transition weight gained per second, in 25 ms steps. Higher values blend faster. A rate of 0.05 takes about 20 seconds to move from zero to full transition weight.\n\nValues are blend fraction per second. For example, 0.05 takes about 20 seconds to traverse a full 0-to-1 blend while enabled."
+      },
+      "Injection Phase Temperature Correction": {
+        "Units": "deg advance correction",
+        "Description": "Degrees added to the transition injection phase before blending. Positive values move that phase target earlier before compression TDC; negative values move it later. The temperature-correction multiplier scales this addition."
+      },
+      "Injection Phase Temperature Correction Multiplier": {
+        "Description": "Scales the temperature-based phase correction by RPM and load.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution. Values above 1 increase that contribution; values between 0 and 1 reduce it."
+      },
+      "Supplemental Fuel Enrichment - Additional": {
+        "Units": "fuel enrichment %",
+        "Description": "Additional fuel enrichment in percent, added to the scaled base contribution after its own multiplier. 0 contributes no extra enrichment; larger positive values request more fuel. Values beyond an axis use its nearest endpoint."
+      },
+      "Supplemental Fuel Enrichment - Additional Multiplier 1": {
+        "Description": "Scales additional fuel enrichment by RPM and load when mode 1 is selected. Values beyond an axis use its nearest endpoint.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution. Values above 1 increase that contribution; values between 0 and 1 reduce it."
+      },
+      "Supplemental Fuel Enrichment - Additional Multiplier 2": {
+        "Description": "Scales additional fuel enrichment by RPM and load when mode 2 is selected. Values beyond an axis use its nearest endpoint.\n\n1 applies this factor unchanged; 0 removes its multiplied contribution. Values above 1 increase that contribution; values between 0 and 1 reduce it."
+      }
+    }
+  },
+  {
+    "Calibrations": [
+      "L3M7EH000"
+    ],
+    "Maps": {
+      "Supplemental Fuel Enrichment - Limit": {
+        "Units": "fuel enrichment %"
       }
     }
   }
