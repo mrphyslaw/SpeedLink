@@ -134,7 +134,7 @@ public partial class MainWindow
         var previous = loggerRows.ToDictionary(row => row.Id, row => (row.Selected, row.Unit, row.Plotted));
         configuringLogger = true;
         loggerDefinition = profile; loggerCalibration = null; loggerRows.Clear();
-        LoggerRomText.Text = "Load the current ECU backup for its MAP calibration.";
+        LoggerRomText.Text = "Load the current ECU backup for its logger calibration.";
         LoggerProfileText.Text = $"{profile.Vehicle} · {string.Join(", ", profile.SoftwareIds)} · {profile.ChannelIds.Count} parameters · ECU testing pending";
         LoggerProfileText.ToolTip = profile.UnavailableChannels.Count == 0 ? "All parameters in the current logging set are available in this profile." :
             "Not offered by this ROM profile: " + string.Join(", ", profile.UnavailableChannels.Select(c => c.Name));
@@ -220,7 +220,7 @@ public partial class MainWindow
         if (identity is not null && (definitionSnapshot.LoggerFor(identity.Calibration) is null || !binding.Definition.MatchesCalibrationId(identity.Calibration)))
             throw new InvalidDataException($"The selected ROM ({string.Join(", ", binding.Definition.SoftwareIds)}) does not match the connected ECU calibration ({identity.Calibration ?? "not reported"}).");
         ConfigureLoggerProfile(binding.Definition); loggerCalibration = binding.Calibration;
-        LoggerRomText.Text = $"{string.Join(", ", binding.Definition.SoftwareIds)} · {System.IO.Path.GetFileName(path)} · MAP calibration loaded";
+        LoggerRomText.Text = $"{string.Join(", ", binding.Definition.SoftwareIds)} · {System.IO.Path.GetFileName(path)} · Logger calibration loaded";
         Log("Logger ROM: " + binding.Calibration.SourceRomSha256);
         Controls();
     }

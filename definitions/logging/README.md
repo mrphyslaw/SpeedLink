@@ -1,12 +1,12 @@
 # Stock-ROM logger definitions
 
 The catalog covers **fourteen ROMs with tuning definitions**. Twelve Gen 1 profiles
-offer 35–40 parameters each, plus Gen 2 L3CGEE000 with 24 and L3ECEA000 with 26. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
+offer 36–40 parameters each, plus Gen 2 L3CGEE000 with 24 and L3ECEA000 with 26. See [per-ROM coverage and exclusions](All_ROM_Coverage.md),
 [channel coverage](All_ROM_Coverage.csv), and the
 [live ECU checklist](All_ROM_ECU_Checklist.csv). `Catalog.json` inventories the
 profiles. Every profile has its own requests, MAP bindings, code guards, native
 vectors and evidence. Physical sensor accuracy and running-engine rates remain
-to be checked for the 509 included ROM/channel combinations.
+to be checked for the 513 included ROM/channel combinations.
 
 `LoggerDefinition.Known` exposes the embedded catalog;
 `LoggerDefinition.ForCalibration` selects a unique live calibration ID;
@@ -61,7 +61,8 @@ The instruction tests use synthetic RAM and a bounded SH-2E model. The standard 
 - Cam timing `16CD` is signed 16-bit at 1/16 degree per count. Confirm crank/cam degree basis on an ECU.
 - Secondary trim `163E` is signed Q13 after the native encoder multiplies internal percentage by 0.01. The definition displays `raw *100 /8192` percent and also offers `raw /8192` as correction fraction. Native consumption as `100/(100+trim)-1` establishes the internal percentage basis. The inspected reference metadata labels its fraction formula as Percentage; compare both presentations during ECU validation.
 - Injection amount `1752` uses 1/32.768 mg per count, correcting the inherited 32.728 denominator. The fuel model's mass-per-injection basis still needs vehicle correlation.
-- Pulsewidth `1410`, request `22 14 10`, is the logged mass-to-time conversion: `pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity`, then quantized at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock value is 103 on L38KEH000 and 113 on L3ECEA000. The factory name is unknown. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits. It is not a direct electrical pulse measurement. Injector duty is that pulse width as a percentage of the available injection pulse. The available pulse is the crank time, at the current RPM, of the open calibration's injection-capacity window: Injection Start Phase Maximum minus Injection Capacity End Phase Minimum. Pulse width stays its own channel. There is no 100-percent clamp.
+- On L3M6EG000, L3M7EF000, L3M7EH000 and L3P4EM000, `1410` carries an unsigned fuel request in 8 mg steps. The logger estimates pulse duration as `mg × raw_quantity_scale / (2000 × fuel_specific_gravity)` using the current ROM. A missing calibration or saturated input leaves both estimates unavailable. [Worked example](../../docs/LOGGER.md#mazda-6-fuel-logging)
+- On L38KEH000, pulse width `1410`, request `22 14 10`, is the logged mass-to-time conversion: `pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity`, then quantized at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock value is 103 on L38KEH000 and 113 on L3ECEA000. The factory name is unknown. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits. It is not a direct electrical pulse measurement. Injector duty is that pulse width as a percentage of the available injection pulse. The available pulse is the crank time, at the current RPM, of the open calibration's injection-capacity window: Injection Start Phase Maximum minus Injection Capacity End Phase Minimum. Pulse width stays its own channel. There is no 100-percent clamp.
 - Clutch is `A211` word bit 0; neutral is bit 10. Other bits are ignored. Both are switch states; physical polarity is pending confirmation.
 - Narrowband voltage `0015` has a two-byte data payload and uses only its first byte for voltage. Catalyst temperature `003C` is an ECU model output.
 - Some encoded values saturate. For example, vehicle speed is limited to 255 km/h and boost-air temperature to 119.375 C by their wire formats. An encoding boundary does not establish the actual physical value. Primary MAP pressure uses high-resolution sensor voltage with the ROM calibration.

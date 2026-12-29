@@ -215,14 +215,34 @@ internal static class DefinitionPolicy
             definition.Channels.Any(c => string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Name) || string.IsNullOrWhiteSpace(c.Group)))
             throw new InvalidDataException("Logger profile needs named parameters and engine speed.");
         var bindings = imported.RootElement.GetProperty("calibration").GetProperty("bindings");
-        bool expectsWindow = canonical.ChannelIds.Contains("injection_window_degrees");
-        string[] expectedBindings = expectsWindow
-            ? ["injection_window_degrees", "map_gain_kpa_per_v", "map_offset_kpa"]
-            : ["map_gain_kpa_per_v", "map_offset_kpa"];
-        if (!bindings.EnumerateObject().Select(p => p.Name).Order().SequenceEqual(expectedBindings))
-            throw new InvalidDataException("Logger MAP calibration bindings are missing or unsupported.");
+        var expected = original.RootElement.GetProperty("calibration").GetProperty("bindings");
+        if (!bindings.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.Ordinal)
+            .SetEquals(expected.EnumerateObject().Select(p => p.Name)))
+            throw new InvalidDataException("Logger calibration bindings are missing or unsupported.");
+        if (expected.TryGetProperty("injector_quantity_scale", out _))
+        {
+            // Prevent an imported legacy profile from interpreting the mass response as a time.
+            var originalChannels = original.RootElement.GetProperty("channels").EnumerateArray()
+                .ToDictionary(c => c.GetProperty("id").GetString()!, StringComparer.Ordinal);
+            foreach (var channel in imported.RootElement.GetProperty("channels").EnumerateArray())
+            {
+                string id = channel.GetProperty("id").GetString()!;
+                if (id is "fuel_injection_amount" or "injection_pulsewidth" or "injector_duty_cycle" ||
+                    (channel.TryGetProperty("query", out var query) && query.GetString() == "1410"))
+                {
+                    if (!originalChannels.TryGetValue(id, out var source) || !JsonElement.DeepEquals(source, channel))
+                        throw new InvalidDataException("Use the current fuel mass and pulse estimates for this ROM.");
+                }
+            }
+        }
         foreach (var binding in bindings.EnumerateObject())
         {
+            if (binding.Name is "injector_quantity_scale" or "fuel_specific_gravity")
+            {
+                if (!JsonElement.DeepEquals(binding.Value, expected.GetProperty(binding.Name)))
+                    throw new InvalidDataException("Injector calibration bindings must match the supported ROM.");
+                continue;
+            }
             string operation = binding.Value.GetProperty("operation").GetString()!;
             if (operation == "uint16_difference")
             {

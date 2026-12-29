@@ -13,10 +13,10 @@ public class MultiRomLoggerTests
     {
         { "L38KEH000", 40, 34, 300 }, { "L38KEG000", 40, 34, 300 }, { "L39SED000", 40, 34, 300 },
         { "L39SEE000", 40, 34, 300 }, { "L39SEF000", 40, 34, 300 },
-        { "L3M7EF000", 37, 31, 279 }, { "L3M7EH000", 37, 31, 279 }, { "L35HEH000", 38, 32, 286 }, { "L37JEF000", 38, 32, 286 },
-        { "L33XEH000", 37, 31, 279 }, { "L3P4EM000", 37, 31, 279 }, { "L3CGEE000", 24, 20, 84 },
+        { "L3M7EF000", 38, 31, 286 }, { "L3M7EH000", 38, 31, 286 }, { "L35HEH000", 38, 32, 286 }, { "L37JEF000", 38, 32, 286 },
+        { "L33XEH000", 37, 31, 279 }, { "L3P4EM000", 38, 31, 286 }, { "L3CGEE000", 24, 20, 84 },
         { "L3ECEA000", 26, 22, 92 },
-        { "L3M6EG000", 35, 30, 249 }
+        { "L3M6EG000", 36, 30, 256 }
     };
     private static string Data(string id, string kind) => Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", $"{id}.{kind}.json");
     private static JsonDocument Vectors(string id) => JsonDocument.Parse(File.ReadAllBytes(Data(id, "vectors")));
@@ -49,7 +49,7 @@ public class MultiRomLoggerTests
         var frame = logger.ReadFrame();
         Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id is "L3CGEE000" or "L3ECEA000" ? queries : queries - 4, peer.Requests.Count);
         Assert.Equal(vectors, data.RootElement.GetProperty("vectors").GetArrayLength());
-        Assert.All(frame.Readings.Values, AssertCalculatedWindowOrOk);
+        Assert.All(frame.Readings.Values, reading => AssertCalculatedWindowOrOk(id, reading));
     }
 
     [Fact]
@@ -60,9 +60,9 @@ public class MultiRomLoggerTests
         Assert.Equal(expected, LoggerDefinition.Known.SelectMany(p => p.SoftwareIds).Order().ToArray());
         Assert.All(expected, id => Assert.Contains(RomInspector.KnownProfiles, p => p.Calibration == id));
         Assert.Equal(RomInspector.KnownProfiles.Select(p => p.Calibration).Order(), expected);
-        Assert.Equal(3613, Profiles.Sum(row => (int)row[3]));
-        Assert.Equal(509, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
-        Assert.Equal(59, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
+        Assert.Equal(3641, Profiles.Sum(row => (int)row[3]));
+        Assert.Equal(513, LoggerDefinition.Known.Sum(p => p.ChannelIds.Count));
+        Assert.Equal(55, LoggerDefinition.Known.Sum(p => p.UnavailableChannels.Count));
         foreach (var profile in document.RootElement.GetProperty("profiles").EnumerateArray())
         {
             string path = Path.Combine(AppContext.BaseDirectory, "LoggerDefinitions", profile.GetProperty("profileFile").GetString()!);
@@ -187,6 +187,46 @@ public class MultiRomLoggerTests
         }
     }
 
+    private static readonly Dictionary<string, (int Scale, int Gravity)> FuelSlots = new()
+    {
+        ["L3M7EH000"] = (0x0378E2, 0x030CB4),
+        ["L3M7EF000"] = (0x03715E, 0x030488),
+        ["L3P4EM000"] = (0x037942, 0x030D14),
+        ["L3M6EG000"] = (0x036E5E, 0x030188)
+    };
+
+    [Theory]
+    [InlineData("L3M7EH000")] [InlineData("L3M7EF000")] [InlineData("L3P4EM000")] [InlineData("L3M6EG000")]
+    public void Mazda6FuelRequestUsesOneReadAndRecomputesBothEstimatesFromCurrentCalibration(string id)
+    {
+        const string mass = "fuel_injection_amount", pulse = "injection_pulsewidth", duty = "injector_duty_cycle";
+        var profile = LoggerDefinition.ForCalibration(id)!;
+        string[] missing = id == "L3M6EG000"
+            ? ["ambient_air_temperature", "catalyst_temperature", "desired_fuel_rail_pressure", "neutral_switch"]
+            : ["ambient_air_temperature", "desired_fuel_rail_pressure"];
+        Assert.Equal(missing, LoggerDefinition.Speed6.ChannelIds.Except(profile.ChannelIds).Order());
+        Assert.Equal(.04, LoggerDefinition.Speed6.Decode(pulse, Convert.FromHexString("6214100005")), 8);
+        using var data = Vectors(id);
+        using var peer = new Peer(profile, data.RootElement);
+        var calibration = new LoggerCalibration(new Dictionary<string, double>(Calibration(data.RootElement).Values)
+        {
+            ["injector_quantity_scale"] = 103, ["fuel_specific_gravity"] = .74
+        }, null).WithCurve("injection_window_degrees", [1000, 6000], [180, 180]);
+        var logger = new LiveLogger(profile, calibration, peer, new EcuIdentity("test", "fixture", null, id), [duty, pulse, mass]);
+        peer.SetFuelSample(5);
+        var readings = logger.ReadFrame().Readings;
+        Assert.Equal(40d, readings[mass].Value);
+        Assert.Equal(2.78378378, readings[pulse].Value!.Value, 7);
+        Assert.Equal(27.83783784, readings[duty].Value!.Value, 7);
+        Assert.Equal(new[] { "22000C", "221410" }, peer.Requests.Order());
+        peer.SetFuelSample(ushort.MaxValue);
+        readings = logger.ReadFrame().Readings;
+        Assert.Null(readings[pulse].Value);
+        Assert.Null(readings[duty].Value);
+        peer.SetFuelSample(0);
+        Assert.Equal(0d, logger.ReadFrame().Readings[duty].Value);
+    }
+
     private sealed class Peer(LoggerDefinition profile, JsonElement vectors) : IReadTransport
     {
         private readonly Dictionary<string, byte[]> replies = vectors.GetProperty("vectors").EnumerateArray()
@@ -199,6 +239,11 @@ public class MultiRomLoggerTests
             replies["22F433"] = [0x62, 0xF4, 0x33, baro];
         }
         public List<string> Requests { get; } = [];
+        public void SetFuelSample(ushort raw)
+        {
+            replies["221410"] = [0x62, 0x14, 0x10, (byte)(raw >> 8), (byte)raw];
+            replies["22000C"] = [0x62, 0x00, 0x0C, 0x2E, 0xE0]; // 3000 RPM
+        }
         public string Mode => "test";
         public string Adapter => "offline fixture";
         public int ReadChunkSize => 3968;
@@ -227,7 +272,7 @@ public class MultiRomLoggerTests
         var frame = logger.ReadFrame();
         Assert.Equal(channels, frame.Readings.Count); Assert.Equal(queries, logger.UngroupedQueryCount); Assert.Equal(id is "L3CGEE000" or "L3ECEA000" ? queries : queries - 4, peer.Requests.Count);
         Assert.Equal(profile.QueryIds.Order(), peer.Requests.SelectMany(r => r.StartsWith("01", StringComparison.Ordinal) ? Convert.FromHexString(r[2..]).Select(pid => "00" + pid.ToString("X2")) : new[] { r[2..] }).Order());
-        Assert.All(frame.Readings.Values, AssertCalculatedWindowOrOk);
+        Assert.All(frame.Readings.Values, reading => AssertCalculatedWindowOrOk(id, reading));
         foreach (var missing in profile.UnavailableChannels) Assert.DoesNotContain(missing.Id, frame.Readings.Keys);
         Assert.False(peer.ReadAttempted);
     }
@@ -247,6 +292,12 @@ public class MultiRomLoggerTests
         int subtract = Offset(bindings["map_offset_kpa"]!["sources"]![0]!);
         void Write(int address, float value) => BinaryPrimitives.WriteInt32BigEndian(image.AsSpan(address, 4), BitConverter.SingleToInt32Bits(value));
         Write(first, 250); Write(second, .25f); Write(subtract, 3);
+        bool usesMass = FuelSlots.TryGetValue(id, out var fuel);
+        if (usesMass)
+        {
+            image[fuel.Scale] = 103;
+            Write(fuel.Gravity, .74f);
+        }
         var window = bindings["injection_window_degrees"];
         int windowStart = 0, windowEnd = 0, windowCount = 0;
         if (window is not null)
@@ -282,6 +333,25 @@ public class MultiRomLoggerTests
         Assert.Equal(62.5, profile.BindRom(image).Values["map_gain_kpa_per_v"]);
         Assert.Equal(3, profile.BindRom(image).Values["map_offset_kpa"]);
         Write(first, 300); Assert.Equal(75, profile.BindRom(image).Values["map_gain_kpa_per_v"]);
+        if (usesMass)
+        {
+            var now = DateTimeOffset.UnixEpoch;
+            double Pulse() => profile.Calculate("injection_pulsewidth", new Dictionary<string, LoggerSample>
+                { ["fuel_injection_amount"] = new(40, now) }, now, TimeSpan.FromSeconds(1), TimeSpan.Zero, profile.BindRom(image));
+            Assert.Equal(2.783784, Pulse(), 6);
+            image[fuel.Scale] = 120;
+            Write(fuel.Gravity, .80f);
+            Assert.Equal(3, Pulse(), 6);
+            image[fuel.Scale] = 0;
+            Assert.Throws<InvalidDataException>(() => profile.BindRom(image));
+            image[fuel.Scale] = 103;
+            foreach (float invalid in new[] { 0, -1, float.NaN, float.PositiveInfinity })
+            {
+                Write(fuel.Gravity, invalid);
+                Assert.Throws<InvalidDataException>(() => profile.BindRom(image));
+            }
+            Write(fuel.Gravity, .74f);
+        }
         if (window is not null)
             Assert.Equal(6000 * window["scale"]!.GetValue<double>(), profile.BindRom(image).Curves["injection_window_degrees"].At(3000));
         foreach (var fingerprint in node["codeFingerprints"]!.AsArray())
@@ -305,15 +375,22 @@ public class MultiRomLoggerTests
 
     private static LoggerCalibration VectorCalibration(JsonElement vector, LoggerCalibration calibration)
     {
+        if (vector.TryGetProperty("fuelCalibration", out var fuel))
+            return new LoggerCalibration(new Dictionary<string, double>(calibration.Values)
+            {
+                ["injector_quantity_scale"] = fuel.GetProperty("injector_quantity_scale").GetDouble(),
+                ["fuel_specific_gravity"] = fuel.GetProperty("fuel_specific_gravity").GetDouble()
+            }, null);
         if (!vector.TryGetProperty("curve", out var curve)) return calibration;
         return calibration.WithCurve("injection_window_degrees",
             curve.GetProperty("breakpointsRpm").EnumerateArray().Select(item => item.GetDouble()).ToArray(),
             curve.GetProperty("degrees").EnumerateArray().Select(item => item.GetDouble()).ToArray());
     }
 
-    private static void AssertCalculatedWindowOrOk(LoggerReading reading)
+    private static void AssertCalculatedWindowOrOk(string id, LoggerReading reading)
     {
-        if (reading.Channel is "injection_window_degrees" or "maximum_injection_pulse" or "injector_duty_cycle")
+        if (reading.Channel is "injection_window_degrees" or "maximum_injection_pulse" or "injector_duty_cycle" ||
+            (FuelSlots.ContainsKey(id) && reading.Channel == "injection_pulsewidth"))
         {
             Assert.Null(reading.Value);
             Assert.Contains("unavailable", reading.Status, StringComparison.OrdinalIgnoreCase);

@@ -1,7 +1,7 @@
 {
   "$schema": "logger-definition.schema.json",
   "schemaVersion": 1,
-  "definitionVersion": "0.2.0",
+  "definitionVersion": "0.3.0",
   "id": "mzr-disi-l3m7ef000",
   "vehicle": "Mazdaspeed6 / Mazda 6 MPS",
   "softwareIds": [
@@ -27,12 +27,14 @@
     "requireIdentifierEcho": true
   },
   "calibration": {
-    "sourcePolicy": "Read bindings from the matching ECU backup, or explicitly supply a measured sensor calibration.",
+    "sourcePolicy": "Use the current matching ECU backup for MAP, injection window and fuel conversion. Explicit MAP settings alone cannot supply injector calibration.",
     "referenceDefaultsAreNotVehicleConfirmation": true,
     "parameters": {
       "map_gain_kpa_per_v": 54.117647260427475,
       "map_offset_kpa": 1.6469999551773071,
-      "stoichiometric_afr": null
+      "stoichiometric_afr": null,
+      "injector_quantity_scale": 103,
+      "fuel_specific_gravity": 0.7400000095367432
     },
     "bindings": {
       "map_gain_kpa_per_v": {
@@ -96,6 +98,26 @@
           "byteOrder": "big",
           "count": 19
         }
+      },
+      "injector_quantity_scale": {
+        "operation": "read",
+        "sources": [
+          {
+            "offset": "0x03715E",
+            "storage": "uint8",
+            "byteOrder": "big"
+          }
+        ]
+      },
+      "fuel_specific_gravity": {
+        "operation": "read",
+        "sources": [
+          {
+            "offset": "0x030488",
+            "storage": "float32",
+            "byteOrder": "big"
+          }
+        ]
       }
     },
     "requiredForChannels": [
@@ -103,6 +125,7 @@
       "boost_pressure",
       "injection_window_degrees",
       "maximum_injection_pulse",
+      "injection_pulsewidth",
       "injector_duty_cycle"
     ]
   },
@@ -640,11 +663,11 @@
       }
     },
     {
-      "id": "injection_pulsewidth",
-      "name": "Fuel injection pulse width",
+      "id": "fuel_injection_amount",
+      "name": "Fuel injection amount",
       "group": "Fuel",
-      "unit": "ms",
-      "help": "Injection pulsewidth reported by the ECU, in milliseconds.",
+      "unit": "mg",
+      "help": "Selected cylinder fuel request in 8 mg steps. Small requests may round to zero. This is commanded mass, not measured fuel delivery.",
       "nativeSourceRam": [
         "0xFFFF4200"
       ],
@@ -657,7 +680,7 @@
         "ecuChecks": [
           "Confirm live values and physical signal meaning",
           "Confirm update rate and behavior during engine operation",
-          "Compare with actual commanded injector timing; this layout exports pulsewidth from a different internal producer. The wire scale remains 0.008 ms/count."
+          "Compare the selected fuel request with a reference trace. Check 8 mg quantization at idle and under load."
         ],
         "nativeEncoderApplicable": true,
         "romInterfaceBasis": "native_descriptor_and_encoder",
@@ -670,14 +693,49 @@
         "byteOffset": 0,
         "byteLength": 2,
         "signed": false,
-        "multiplier": 0.008,
+        "multiplier": 8,
         "offset": 0
       },
-      "signalType": "calculated_logging_pulsewidth",
       "encodingRange": {
         "minimum": 0.0,
-        "maximum": 524.28,
+        "maximum": 524280,
         "atEncodingBoundary": "possibly_saturated_or_invalid; confirm ECU behavior"
+      }
+    },
+    {
+      "id": "injection_pulsewidth",
+      "name": "Fuel injection pulse width (estimate)",
+      "group": "Fuel",
+      "unit": "ms",
+      "help": "Estimated from fuel request, Injector Fuel Quantity Scale and Fuel Specific Gravity in the loaded ROM. The 8 mg step is about 0.56 ms at stock settings. This does not measure injector on-time.",
+      "nativeSourceRam": [],
+      "verification": {
+        "romInterface": true,
+        "nativeEncoder": false,
+        "definitionVectors": true,
+        "adapterBench": "not_tested_for_logger",
+        "ecu": "pending",
+        "ecuChecks": [
+          "Confirm live values and physical signal meaning",
+          "Confirm update rate and behavior during engine operation",
+          "Compare estimated duration with an independent pulse reference and account for mass quantization."
+        ],
+        "nativeEncoderApplicable": false,
+        "romInterfaceBasis": "verified_input_dependencies",
+        "nativeVectors": true
+      },
+      "kind": "calculated",
+      "calculation": {
+        "operation": "mass_to_pulse_ms",
+        "inputs": [
+          "fuel_injection_amount"
+        ],
+        "requireValidFreshInputs": true,
+        "inputLimits": {
+          "fuel_injection_amount": {
+            "exclusiveMaximum": 524280
+          }
+        }
       }
     },
     {
@@ -825,10 +883,10 @@
     },
     {
       "id": "injector_duty_cycle",
-      "name": "Injector duty cycle",
+      "name": "Injector duty cycle (estimate)",
       "group": "Fuel",
       "unit": "percent",
-      "help": "Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.",
+      "help": "Estimated pulse width as a percentage of the available injection window at current RPM. Inherits 8 mg fuel request steps and depends on the loaded calibration.",
       "nativeSourceRam": [],
       "verification": {
         "romInterface": true,
@@ -839,7 +897,7 @@
         "ecuChecks": [
           "Confirm live values and physical signal meaning",
           "Confirm update rate and behavior during engine operation",
-          "Confirm the percent matches pulse width divided by the available injection pulse"
+          "Compare the estimate with reference duration and available pulse time at the same RPM."
         ],
         "nativeEncoderApplicable": false,
         "romInterfaceBasis": "verified_input_dependencies",
@@ -1922,6 +1980,48 @@
         }
       ],
       "sha256": "05de71f57c5e4e85e368a0a7e057edb96102b0eb2227f7b87a6ef39f1633a478"
+    },
+    {
+      "name": "fuel_request_and_duration",
+      "ranges": [
+        {
+          "start": "0x060840",
+          "length": 162
+        },
+        {
+          "start": "0x0609B8",
+          "length": 64
+        },
+        {
+          "start": "0x060A3C",
+          "length": 170
+        },
+        {
+          "start": "0x060BC4",
+          "length": 112
+        },
+        {
+          "start": "0x096026",
+          "length": 16
+        },
+        {
+          "start": "0x0960D4",
+          "length": 4
+        },
+        {
+          "start": "0x0960D8",
+          "length": 4
+        },
+        {
+          "start": "0x0960DC",
+          "length": 4
+        },
+        {
+          "start": "0x096340",
+          "length": 4
+        }
+      ],
+      "sha256": "e3152339b8bf5cabc3609517270c8a55635a06358fdb62346fae7e9b449d9156"
     }
   ],
   "evidenceFile": "L3M7EF000.evidence.json",
@@ -1931,9 +2031,9 @@
     "loggerAdapterBenchTested": false,
     "realEcuTested": false,
     "nativeQueryChannelsChecked": 33,
-    "calculatedChannelsChecked": 4,
+    "calculatedChannelsChecked": 5,
     "distinctNativeRequests": 31,
-    "nativeVectorsPassed": 279,
+    "nativeVectorsPassed": 286,
     "independentScalarChecks": 217
   },
   "sources": [
@@ -1951,19 +2051,13 @@
     {
       "id": "desired_fuel_rail_pressure",
       "name": "Desired fuel rail pressure",
-      "reason": "Identifier absent from this ROM",
-      "ecu": "not_offered_by_this_profile"
-    },
-    {
-      "id": "fuel_injection_amount",
-      "name": "Fuel injection amount",
-      "reason": "Identifier absent from this ROM",
+      "reason": "No desired pressure payload. Actual pressure is a separate signal.",
       "ecu": "not_offered_by_this_profile"
     },
     {
       "id": "ambient_air_temperature",
       "name": "Ambient air temperature",
-      "reason": "Inactive native lookup; no active encoder established",
+      "reason": "No ambient temperature payload from the enhanced lookup.",
       "ecu": "not_offered_by_this_profile"
     }
   ]

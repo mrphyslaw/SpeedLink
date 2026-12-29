@@ -2,7 +2,7 @@
 
 For a visual tour, see the [logger overview and screenshots](logger/README.md).
 
-The logger covers twelve Gen 1 ROMs with 35–40 parameters, plus experimental Gen 2
+The logger covers twelve Gen 1 ROMs with 36–40 parameters, plus experimental Gen 2
 L3CGEE000 with 24 and L3ECEA000 with 26. It uses the factory application's read-identifier interface
 with stock ROMs. The encoders and offline conversions have been checked.
 
@@ -89,7 +89,12 @@ are queried once per scan. Calculated boost and injector duty require fresh
 inputs no more than 500 ms apart. Data older than five seconds is unavailable.
 Direct-injection duty uses the open calibration: the crank span from Injection
 Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM.
-Pulse width stays its own channel. Gen 1 identifier 1410, request 22 14 10, and Gen 2 identifier 036C report the logged mass-to-time conversion: pulse_ms = (calibration_byte x Q x 0.5) / Fuel Specific Gravity, then quantized at 0.008 ms. The calibration byte is a volume-to-time scale: byte x 0.0005 ms/mm3. Stock value is 103 on L38KEH000 and 113 on L3ECEA000. The factory name is unknown. The commanded DI pulse still uses the pressure-dependent base pulse, short-pulse correction, offset, and limits.
+The meaning of Gen 1 identifier 1410 depends on the ROM. For the four
+[Mazda 6 fuel logging profiles](#mazda-6-fuel-logging) below, it reports fuel
+mass. On L38KEH000 and on Gen 2 with identifier 036C, the ECU converts grams
+to milliseconds using the raw quantity scale × 0.5 divided by fuel specific
+gravity before quantizing to 0.008 ms. The scale is 103 on L38KEH000 and
+113 on L3ECEA000.
 These initial limits are explicit draft settings, pending ECU validation.
 
 A rejected channel shows its negative-response code instead of a number.
@@ -194,14 +199,35 @@ The report includes requests, timing, errors and factory security access; person
 information is redacted and ROM bytes remain in your backup files. Review the ZIP
 before sharing.
 
-## Mazda 6 MPS L3M7EH000 and L3P4EM000
+## Mazda 6 fuel logging
 
-Each profile offers 37 parameters from 31 enhanced identifiers. Batching all
-five supported standard fields reduces a full scan to 27 requests. Load a
-current backup from the matching ECU for MAP and injector duty calculations.
-Desired fuel rail pressure, fuel injection amount and ambient air temperature
-are unavailable. Both profiles have offline checks. Live rates, physical
-values and adapter acceptance still need testing.
+L3M7EH000, L3M7EF000 and L3P4EM000 each offer 38 channels from 31 identifiers
+or 27 requests with all five standard fields batched. L3M6EG000 offers 36
+channels from 30 identifiers or 26 requests with batching. These profiles
+offer actual rail pressure. Desired rail pressure and ambient air temperature
+are unavailable.
+
+**Upgrading from alpha.29 or earlier** · Disregard pulse width and injector
+duty in old recordings for these four profiles. Older versions treated a fuel
+mass as milliseconds. Replay retains the original values. Load the matching
+current ROM and record a new log. No ECU reflash is needed.
+
+Select **Fuel injection amount** in the logger to see the fuel requested for
+the selected cylinder. The ECU returns it in 8 mg steps. A small request may
+appear as zero. Pulse width and duty share this request, so selecting all
+three adds no extra polling beyond the fuel request and RPM.
+
+- **Fuel injection pulse width (estimate)** uses the loaded ROM's Injector
+  Fuel Quantity Scale and Fuel Specific Gravity. At stock settings, a 40 mg
+  request corresponds to about 2.78 ms. Each 8 mg increment changes the
+  estimate by about 0.56 ms.
+- **Injector duty cycle (estimate)** divides that time by the available
+  injection window at the current RPM. With 10 ms available, 2.78 ms is
+  about 27.8%. The estimate is especially coarse at small fuel requests.
+
+Neither estimate measures electrical injector on-time. Rail pressure, injector
+offsets, short-pulse corrections and limits can change the commanded pulse.
+The conversions were tested offline. Physical signal correlation is pending.
 
 ## Mazda CX-7 L37JEF000 stock interface
 
@@ -228,11 +254,11 @@ Real ECU sensor values and rates are pending.
 
 ## L3M6EG000 stock interface
 
-This profile offers 35 parameters across 30 enhanced identifiers. Standard
+This profile offers 36 parameters across 30 enhanced identifiers. Standard
 batching can reduce the all-channel plan to 26 requests per scan. Native encoder,
 identifier-copy and conversion checks use synthetic inputs. Read-only queries and
 recording passed on one powered L3M6EG000 bench ECU. Physical sensor accuracy and
-running-engine rates still need testing. Five baseline parameters
-are not offered: desired fuel rail pressure, fuel injection amount, ambient
-temperature, catalyst temperature and neutral switch. The stock status encoder
+running-engine rates still need testing. Four baseline parameters remain unavailable,
+including desired fuel rail pressure, ambient temperature, catalyst temperature
+and neutral switch. The stock status encoder
 does not populate the neutral bit, so it is unavailable instead of a false zero.

@@ -62,8 +62,21 @@
     {
       "type": "decode",
       "case": "native_1",
-      "channel": "injection_pulsewidth",
+      "channel": "fuel_injection_amount",
       "responseHex": "6214100000",
+      "expected": 0
+    },
+    {
+      "type": "calculate",
+      "case": "native_1",
+      "channel": "injection_pulsewidth",
+      "inputs": {
+        "fuel_injection_amount": 0
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
       "expected": 0.0
     },
     {
@@ -313,9 +326,22 @@
     {
       "type": "decode",
       "case": "native_2",
+      "channel": "fuel_injection_amount",
+      "responseHex": "6214100001",
+      "expected": 8
+    },
+    {
+      "type": "calculate",
+      "case": "native_2",
       "channel": "injection_pulsewidth",
-      "responseHex": "621410007D",
-      "expected": 1.0
+      "inputs": {
+        "fuel_injection_amount": 8
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
+      "expected": 0.5567567495815593
     },
     {
       "type": "decode",
@@ -336,10 +362,10 @@
       "case": "native_2",
       "channel": "injector_duty_cycle",
       "inputs": {
-        "injection_pulsewidth": 1.0,
+        "injection_pulsewidth": 0.5567567495815593,
         "maximum_injection_pulse": 10
       },
-      "expected": 10.0
+      "expected": 5.567567495815593
     },
     {
       "type": "decode",
@@ -564,9 +590,22 @@
     {
       "type": "decode",
       "case": "native_3",
+      "channel": "fuel_injection_amount",
+      "responseHex": "6214100002",
+      "expected": 16
+    },
+    {
+      "type": "calculate",
+      "case": "native_3",
       "channel": "injection_pulsewidth",
-      "responseHex": "62141000FA",
-      "expected": 2.0
+      "inputs": {
+        "fuel_injection_amount": 16
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
+      "expected": 1.1135134991631186
     },
     {
       "type": "decode",
@@ -587,10 +626,10 @@
       "case": "native_3",
       "channel": "injector_duty_cycle",
       "inputs": {
-        "injection_pulsewidth": 2.0,
+        "injection_pulsewidth": 1.1135134991631186,
         "maximum_injection_pulse": 10
       },
-      "expected": 20.0
+      "expected": 11.135134991631187
     },
     {
       "type": "decode",
@@ -815,9 +854,22 @@
     {
       "type": "decode",
       "case": "native_4",
+      "channel": "fuel_injection_amount",
+      "responseHex": "6214100005",
+      "expected": 40
+    },
+    {
+      "type": "calculate",
+      "case": "native_4",
       "channel": "injection_pulsewidth",
-      "responseHex": "62141001F4",
-      "expected": 4.0
+      "inputs": {
+        "fuel_injection_amount": 40
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
+      "expected": 2.7837837479077967
     },
     {
       "type": "decode",
@@ -838,10 +890,10 @@
       "case": "native_4",
       "channel": "injector_duty_cycle",
       "inputs": {
-        "injection_pulsewidth": 4.0,
+        "injection_pulsewidth": 2.7837837479077967,
         "maximum_injection_pulse": 10
       },
-      "expected": 40.0
+      "expected": 27.83783747907797
     },
     {
       "type": "decode",
@@ -1066,9 +1118,22 @@
     {
       "type": "decode",
       "case": "native_5",
+      "channel": "fuel_injection_amount",
+      "responseHex": "6214100007",
+      "expected": 56
+    },
+    {
+      "type": "calculate",
+      "case": "native_5",
       "channel": "injection_pulsewidth",
-      "responseHex": "62141003E8",
-      "expected": 8.0
+      "inputs": {
+        "fuel_injection_amount": 56
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
+      "expected": 3.897297247070915
     },
     {
       "type": "decode",
@@ -1089,10 +1154,10 @@
       "case": "native_5",
       "channel": "injector_duty_cycle",
       "inputs": {
-        "injection_pulsewidth": 8.0,
+        "injection_pulsewidth": 3.897297247070915,
         "maximum_injection_pulse": 10
       },
-      "expected": 80.0
+      "expected": 38.97297247070915
     },
     {
       "type": "decode",
@@ -1317,9 +1382,22 @@
     {
       "type": "decode",
       "case": "native_6",
+      "channel": "fuel_injection_amount",
+      "responseHex": "621410000A",
+      "expected": 80
+    },
+    {
+      "type": "calculate",
+      "case": "native_6",
       "channel": "injection_pulsewidth",
-      "responseHex": "62141005DC",
-      "expected": 12.0
+      "inputs": {
+        "fuel_injection_amount": 80
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
+      "expected": 5.567567495815593
     },
     {
       "type": "decode",
@@ -1340,10 +1418,10 @@
       "case": "native_6",
       "channel": "injector_duty_cycle",
       "inputs": {
-        "injection_pulsewidth": 12.0,
+        "injection_pulsewidth": 5.567567495815593,
         "maximum_injection_pulse": 10
       },
-      "expected": 120.0
+      "expected": 55.67567495815594
     },
     {
       "type": "decode",
@@ -1568,9 +1646,22 @@
     {
       "type": "decode",
       "case": "native_7",
+      "channel": "fuel_injection_amount",
+      "responseHex": "621410000F",
+      "expected": 120
+    },
+    {
+      "type": "calculate",
+      "case": "native_7",
       "channel": "injection_pulsewidth",
-      "responseHex": "62141009C4",
-      "expected": 20.0
+      "inputs": {
+        "fuel_injection_amount": 120
+      },
+      "fuelCalibration": {
+        "injector_quantity_scale": 103,
+        "fuel_specific_gravity": 0.7400000095367432
+      },
+      "expected": 8.35135124372339
     },
     {
       "type": "decode",
@@ -1591,10 +1682,10 @@
       "case": "native_7",
       "channel": "injector_duty_cycle",
       "inputs": {
-        "injection_pulsewidth": 20.0,
+        "injection_pulsewidth": 8.35135124372339,
         "maximum_injection_pulse": 10
       },
-      "expected": 200.0
+      "expected": 83.51351243723389
     },
     {
       "type": "decode",
@@ -1992,8 +2083,19 @@
       "type": "calculate",
       "case": "capacity_window",
       "channel": "injection_window_degrees",
-      "inputs": { "engine_rpm": 1000 },
-      "curve": { "breakpointsRpm": [500, 1500], "degrees": [210, 90] },
+      "inputs": {
+        "engine_rpm": 1000
+      },
+      "curve": {
+        "breakpointsRpm": [
+          500,
+          1500
+        ],
+        "degrees": [
+          210,
+          90
+        ]
+      },
       "expected": 150,
       "evidence": "Synthetic axis for the capacity-window lookup. These degrees are not a stock calibration."
     },
@@ -2001,7 +2103,10 @@
       "type": "calculate",
       "case": "available_pulse",
       "channel": "maximum_injection_pulse",
-      "inputs": { "injection_window_degrees": 180, "engine_rpm": 6000 },
+      "inputs": {
+        "injection_window_degrees": 180,
+        "engine_rpm": 6000
+      },
       "expected": 5,
       "evidence": "Synthetic crank span used to check milliseconds. This span is not a stock calibration."
     }

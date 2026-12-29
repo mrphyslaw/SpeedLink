@@ -166,12 +166,12 @@ L3M7EF000,map_sensor_voltage,MAP sensor voltage,V,0900,True,True,pending,,Voltag
 L3M7EF000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,percent,16E1,True,True,pending,,Wastegate control command reported by the ECU.
 L3M7EF000,actual_lambda,Actual equivalence/air to fuel ratio,lambda,0034,True,True,pending,,Measured mixture relative to stoichiometric. Set your fuel stoichiometry for AFR display.
 L3M7EF000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,True,pending,,"Mixture requested by the ECU, relative to stoichiometric."
-L3M7EF000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
+L3M7EF000,injection_pulsewidth,Fuel injection pulse width (estimate),ms,calculated,True,True,pending,,"Estimated from fuel request, Injector Fuel Quantity Scale and Fuel Specific Gravity in the loaded ROM. The 8 mg step is about 0.56 ms at stock settings. This does not measure injector on-time."
 L3M7EF000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3M7EF000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
 L3M7EF000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
 L3M7EF000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
-L3M7EF000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
+L3M7EF000,injector_duty_cycle,Injector duty cycle (estimate),percent,calculated,True,True,pending,,Estimated pulse width as a percentage of the available injection window at current RPM. Inherits 8 mg fuel request steps and depends on the loaded calibration.
 L3M7EF000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3M7EF000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3M7EF000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -196,9 +196,9 @@ L3M7EF000,relative_throttle_position,Relative throttle position,percent,0045,Tru
 L3M7EF000,vehicle_speed,Vehicle speed,km/h,000D,True,True,pending,,Vehicle speed reported by the ECU.
 L3M7EF000,ignition_timing,Ignition timing advance,deg,000E,True,True,pending,,Ignition advance reported by the ECU.
 L3M7EF000,knock_retard,Knock retard,deg,1746,True,True,pending,,Ignition timing removed by knock control.
-L3M7EF000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3M7EF000,fuel_injection_amount,Fuel injection amount,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3M7EF000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,Inactive native lookup; no active encoder established,
+L3M7EF000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,No desired pressure payload. Actual pressure is a separate signal.,
+L3M7EF000,fuel_injection_amount,Fuel injection amount,mg,1410,True,True,pending,,"Selected cylinder fuel request in 8 mg steps. Small requests may round to zero. This is commanded mass, not measured fuel delivery."
+L3M7EF000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,No ambient temperature payload from the enhanced lookup.,
 L35HEH000,boost_air_temperature,Boost air temperature,degC,1723,True,True,pending,,Temperature of the charge air entering the engine.
 L35HEH000,boost_pressure,Boost pressure,kPa,calculated,True,True,pending,,Manifold pressure above or below atmospheric pressure. Vacuum is negative.
 L35HEH000,manifold_absolute_pressure,Intake manifold absolute pressure,kPa,0900,True,True,pending,,"Manifold pressure relative to vacuum, using the selected MAP calibration."
@@ -286,12 +286,12 @@ L3P4EM000,map_sensor_voltage,MAP sensor voltage,V,0900,True,True,pending,,Voltag
 L3P4EM000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,percent,16E1,True,True,pending,,Wastegate control command reported by the ECU.
 L3P4EM000,actual_lambda,Actual equivalence/air to fuel ratio,lambda,0034,True,True,pending,,Measured mixture relative to stoichiometric. Set your fuel stoichiometry for AFR display.
 L3P4EM000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,True,pending,,"Mixture requested by the ECU, relative to stoichiometric."
-L3P4EM000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
+L3P4EM000,injection_pulsewidth,Fuel injection pulse width (estimate),ms,calculated,True,True,pending,,"Estimated from fuel request, Injector Fuel Quantity Scale and Fuel Specific Gravity in the loaded ROM. The 8 mg step is about 0.56 ms at stock settings. This does not measure injector on-time."
 L3P4EM000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3P4EM000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
 L3P4EM000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
 L3P4EM000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
-L3P4EM000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
+L3P4EM000,injector_duty_cycle,Injector duty cycle (estimate),percent,calculated,True,True,pending,,Estimated pulse width as a percentage of the available injection window at current RPM. Inherits 8 mg fuel request steps and depends on the loaded calibration.
 L3P4EM000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3P4EM000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3P4EM000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -316,9 +316,9 @@ L3P4EM000,relative_throttle_position,Relative throttle position,percent,0045,Tru
 L3P4EM000,vehicle_speed,Vehicle speed,km/h,000D,True,True,pending,,Vehicle speed reported by the ECU.
 L3P4EM000,ignition_timing,Ignition timing advance,deg,000E,True,True,pending,,Ignition advance reported by the ECU.
 L3P4EM000,knock_retard,Knock retard,deg,1746,True,True,pending,,Ignition timing removed by knock control.
-L3P4EM000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3P4EM000,fuel_injection_amount,Fuel injection amount,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3P4EM000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,Inactive native lookup; no active encoder established,
+L3P4EM000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,No desired pressure payload. Actual pressure is a separate signal.,
+L3P4EM000,fuel_injection_amount,Fuel injection amount,mg,1410,True,True,pending,,"Selected cylinder fuel request in 8 mg steps. Small requests may round to zero. This is commanded mass, not measured fuel delivery."
+L3P4EM000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,No ambient temperature payload from the enhanced lookup.,
 L3CGEE000,engine_rpm,Engine speed,RPM,F40C,True,True,pending,,"Engine speed, displayed in RPM. Real ECU values and update rate need validation."
 L3CGEE000,vehicle_speed,Vehicle speed,km/h,F40D,True,True,pending,,"Vehicle speed, displayed in km/h. Real ECU values and update rate need validation."
 L3CGEE000,ignition_timing,Ignition timing,deg advance,F40E,True,True,pending,,"Ignition timing, displayed in deg advance. Positive values are advance before top dead center; negative values are retard. Real ECU values and update rate need validation."
@@ -370,12 +370,12 @@ L3M6EG000,map_sensor_voltage,MAP sensor voltage,V,0900,True,True,pending,,Voltag
 L3M6EG000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,percent,16E1,True,True,pending,,Wastegate control command reported by the ECU.
 L3M6EG000,actual_lambda,Actual equivalence/air to fuel ratio,lambda,0034,True,True,pending,,Measured mixture relative to stoichiometric. Set your fuel stoichiometry for AFR display.
 L3M6EG000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,True,pending,,"Mixture requested by the ECU, relative to stoichiometric."
-L3M6EG000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
+L3M6EG000,injection_pulsewidth,Fuel injection pulse width (estimate),ms,calculated,True,True,pending,,"Estimated from fuel request, Injector Fuel Quantity Scale and Fuel Specific Gravity in the loaded ROM. The 8 mg step is about 0.56 ms at stock settings. This does not measure injector on-time."
 L3M6EG000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3M6EG000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
 L3M6EG000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
 L3M6EG000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
-L3M6EG000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
+L3M6EG000,injector_duty_cycle,Injector duty cycle (estimate),percent,calculated,True,True,pending,,Estimated pulse width as a percentage of the available injection window at current RPM. Inherits 8 mg fuel request steps and depends on the loaded calibration.
 L3M6EG000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3M6EG000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3M6EG000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -398,9 +398,9 @@ L3M6EG000,relative_throttle_position,Relative throttle position,percent,0045,Tru
 L3M6EG000,vehicle_speed,Vehicle speed,km/h,000D,True,True,pending,,Vehicle speed reported by the ECU.
 L3M6EG000,ignition_timing,Ignition timing advance,deg,000E,True,True,pending,,Ignition advance reported by the ECU.
 L3M6EG000,knock_retard,Knock retard,deg,1746,True,True,pending,,Ignition timing removed by knock control.
-L3M6EG000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3M6EG000,fuel_injection_amount,Fuel injection amount,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3M6EG000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,Inactive native lookup; no active encoder established,
+L3M6EG000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,No desired pressure payload. Actual pressure is a separate signal.,
+L3M6EG000,fuel_injection_amount,Fuel injection amount,mg,1410,True,True,pending,,"Selected cylinder fuel request in 8 mg steps. Small requests may round to zero. This is commanded mass, not measured fuel delivery."
+L3M6EG000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,No ambient temperature payload from the enhanced lookup.,
 L3M6EG000,catalyst_temperature,Catalyst temperature,,,False,True,not_offered_by_this_profile,Inactive native lookup; no active encoder established,
 L3M6EG000,neutral_switch,Neutral switch,,,False,True,not_offered_by_this_profile,The native stock status encoder does not populate the neutral-switch bit,
 L38KEG000,boost_air_temperature,Boost air temperature,degC,1723,True,True,pending,,Temperature of the charge air entering the engine.
@@ -534,12 +534,12 @@ L3M7EH000,map_sensor_voltage,MAP sensor voltage,V,0900,True,True,pending,,Voltag
 L3M7EH000,wastegate_duty_cycle,Wastegate control solenoid duty cycle,percent,16E1,True,True,pending,,Wastegate control command reported by the ECU.
 L3M7EH000,actual_lambda,Actual equivalence/air to fuel ratio,lambda,0034,True,True,pending,,Measured mixture relative to stoichiometric. Set your fuel stoichiometry for AFR display.
 L3M7EH000,desired_lambda,Desired equivalence/air to fuel ratio,lambda,0044,True,True,pending,,"Mixture requested by the ECU, relative to stoichiometric."
-L3M7EH000,injection_pulsewidth,Fuel injection pulse width,ms,1410,True,True,pending,,"Injection pulsewidth reported by the ECU, in milliseconds."
+L3M7EH000,injection_pulsewidth,Fuel injection pulse width (estimate),ms,calculated,True,True,pending,,"Estimated from fuel request, Injector Fuel Quantity Scale and Fuel Specific Gravity in the loaded ROM. The 8 mg step is about 0.56 ms at stock settings. This does not measure injector on-time."
 L3M7EH000,fuel_pressure_sensor_voltage,Fuel pressure sensor voltage,V,168B,True,True,pending,,Voltage reported for the fuel pressure sensor.
 L3M7EH000,fuel_rail_pressure,Fuel rail pressure,kPa,0023,True,True,pending,,Fuel rail pressure reported by the ECU.
 L3M7EH000,injection_window_degrees,Injection capacity window,deg,calculated,True,True,pending,,Crank degrees from Injection Start Phase Maximum to Injection Capacity End Phase Minimum at the current RPM. Both limits are read from the open calibration and form the available injection window.
 L3M7EH000,maximum_injection_pulse,Available injection pulse,ms,calculated,True,True,pending,,Milliseconds the crank takes to sweep the injection-capacity window at the current RPM. Injector duty compares the logged pulse width with this available time.
-L3M7EH000,injector_duty_cycle,Injector duty cycle,percent,calculated,True,True,pending,,Logged injection pulse width as a percentage of the available injection pulse. The available pulse is the crank time of the calibration injection-capacity window at the current RPM.
+L3M7EH000,injector_duty_cycle,Injector duty cycle (estimate),percent,calculated,True,True,pending,,Estimated pulse width as a percentage of the available injection window at current RPM. Inherits 8 mg fuel request steps and depends on the loaded calibration.
 L3M7EH000,long_term_fuel_trim,Long term fuel trim,percent,0007,True,True,pending,,Learned fuel correction. Positive values add fuel.
 L3M7EH000,narrowband_oxygen_voltage,Narrow band oxygen sensor voltage,V,0015,True,True,pending,,Voltage from the narrowband oxygen sensor.
 L3M7EH000,short_term_fuel_trim_primary,Short term fuel trim (primary sensor),percent,0006,True,True,pending,,Current fuel correction from the primary sensor.
@@ -564,6 +564,6 @@ L3M7EH000,relative_throttle_position,Relative throttle position,percent,0045,Tru
 L3M7EH000,vehicle_speed,Vehicle speed,km/h,000D,True,True,pending,,Vehicle speed reported by the ECU.
 L3M7EH000,ignition_timing,Ignition timing advance,deg,000E,True,True,pending,,Ignition advance reported by the ECU.
 L3M7EH000,knock_retard,Knock retard,deg,1746,True,True,pending,,Ignition timing removed by knock control.
-L3M7EH000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3M7EH000,fuel_injection_amount,Fuel injection amount,,,False,True,not_offered_by_this_profile,Identifier absent from this ROM,
-L3M7EH000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,Inactive native lookup; no active encoder established,
+L3M7EH000,desired_fuel_rail_pressure,Desired fuel rail pressure,,,False,True,not_offered_by_this_profile,No desired pressure payload. Actual pressure is a separate signal.,
+L3M7EH000,fuel_injection_amount,Fuel injection amount,mg,1410,True,True,pending,,"Selected cylinder fuel request in 8 mg steps. Small requests may round to zero. This is commanded mass, not measured fuel delivery."
+L3M7EH000,ambient_air_temperature,Ambient air temperature,,,False,True,not_offered_by_this_profile,No ambient temperature payload from the enhanced lookup.,

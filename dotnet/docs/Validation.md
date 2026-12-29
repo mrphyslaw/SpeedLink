@@ -1,5 +1,22 @@
 # C# validation
 
+## Mazda 6 fuel logging — 0.8.0-alpha.30
+
+- Tested L3M6EG000, L3M7EF000, L3M7EH000 and L3P4EM000 separately with
+  synthetic inputs to their original cylinder selection, fuel conversion,
+  diagnostic encoder and identifier lookup routines. Each profile returned
+  five counts for 40 mg. Its duration routine produced 2.784 ms.
+- Swept 0–200 mg in 1 mg steps on each cylinder of each ROM (3,216 cases).
+  The largest observed difference between the estimate and the internal
+  calculation was 0.281 ms rounded up. This describes quantization in the
+  offline test only. It does not establish injector accuracy.
+- Checked 78 additional cases per ROM with altered scale and specific gravity.
+  Compared the separate mass and duration signals on L38KEH000 across 201
+  inputs. The updated catalog has 513 channels across 14 profiles and
+  3,641 decoder and calculation vectors.
+- Physical fuel measurements remain unverified. The corrected estimates
+  supersede earlier pulse width and injector duty results for these four ROMs.
+
 ## Mazda 6 MPS L3M7EH000 — 0.8.0-alpha.29
 
 - The 14 bundled XML files match [MazdaSpeedDefs `7e83ab9`](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/7e83ab909ea3eb55553eb998d7281c2e58df8c02) byte for byte.

@@ -183,6 +183,23 @@ public sealed class DefinitionImportTests
         });
         Assert.Throws<InvalidDataException>(() => library.Preview(path)); Assert.False(Directory.Exists(library.Folder));
     }
+    [Theory]
+    [InlineData("legacy")] [InlineData("scale")] [InlineData("gravity")] [InlineData("units")]
+    public void Mazda6FuelImportCannotRestoreStaleUnitsOrRedirectInjectorBindings(string fault)
+    {
+        using var folder = new TempFolder();
+        var library = new DefinitionLibrary(Path.Combine(folder.Path, "installed"));
+        string path = WriteLogger(folder, "L3M7EH000", json =>
+        {
+            var bindings = json["calibration"]!["bindings"]!;
+            if (fault == "legacy") json["codeFingerprints"]!.AsArray().RemoveAt(json["codeFingerprints"]!.AsArray().Count - 1);
+            if (fault == "scale") bindings["injector_quantity_scale"]!["sources"]![0]!["offset"] = "0x0378E3";
+            if (fault == "gravity") bindings["fuel_specific_gravity"]!["sources"]![0]!["offset"] = "0x030CB8";
+            if (fault == "units") json["channels"]!.AsArray().Single(c => c!["id"]!.GetValue<string>() == "fuel_injection_amount")!["decode"]!["multiplier"] = .008;
+        });
+        Assert.Throws<InvalidDataException>(() => library.Preview(path));
+    }
+
     [Fact]
     public void XmlEntitiesOversizeAndMismatchedInstalledIdentityAreRejected()
     {

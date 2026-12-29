@@ -66,12 +66,12 @@
       "calibration": "L3M7EF000",
       "vehicle": "Mazdaspeed6 / Mazda 6 MPS",
       "profileFile": "L3M7EF000.logger.json",
-      "channels": 37,
+      "channels": 38,
       "queries": 31,
-      "unavailable": 3,
-      "vectors": 279,
+      "unavailable": 2,
+      "vectors": 286,
       "romSha256": "a953a9102dc56e44056dbaa9613d3c8fbda99e2f89c340949317d12f2cee515a",
-      "definitionSha256": "d176a3022745d540ff1edaf6cfc6e8bb91e4a6b0706dfb2e2143ecf4b6cf46ac",
+      "definitionSha256": "937f25ed883d6904a3055a7c7118cd85300da04e542cdf3997e834f7a5e707f7",
       "realEcuTested": false
     },
     {
@@ -114,12 +114,12 @@
       "calibration": "L3P4EM000",
       "vehicle": "Mazda 6 MPS (2006 Australia)",
       "profileFile": "L3P4EM000.logger.json",
-      "channels": 37,
+      "channels": 38,
       "queries": 31,
-      "unavailable": 3,
-      "vectors": 279,
+      "unavailable": 2,
+      "vectors": 286,
       "romSha256": "ef5e35796c813f85526727aefcc21a05c87749e89b7812168c715ba1842486fe",
-      "definitionSha256": "5cf07e3fd5d596c94afda1587f1c078295ec40827f0bbbc4836aa1f7910449b2",
+      "definitionSha256": "d56a049084592b12cbf4cae998e5fa2f5ceb2a96f7fc0584d43027c2b497f71f",
       "realEcuTested": false
     },
     {
@@ -138,12 +138,12 @@
       "calibration": "L3M6EG000",
       "vehicle": "Mazdaspeed6 / Mazda 6 MPS / Mazdaspeed Atenza",
       "profileFile": "L3M6EG000.logger.json",
-      "channels": 35,
+      "channels": 36,
       "queries": 30,
-      "unavailable": 5,
-      "vectors": 249,
+      "unavailable": 4,
+      "vectors": 256,
       "romSha256": "c1820a3dee0c5a935a401d97647a6d21a05527adca456be8b093787b0c516b0b",
-      "definitionSha256": "49a43fe77cbed1a9bc0b7be1f348750206231c8137d84a19514e7cfaa6a017b7",
+      "definitionSha256": "64179779ac24353498b8a48d75123fe782ffafc6378a57de0a644ce2cd1a2a51",
       "realEcuTested": false
     },
     {
@@ -162,12 +162,12 @@
       "calibration": "L3M7EH000",
       "vehicle": "Mazda 6 MPS (2007 Netherlands)",
       "profileFile": "L3M7EH000.logger.json",
-      "channels": 37,
+      "channels": 38,
       "queries": 31,
-      "unavailable": 3,
-      "vectors": 279,
+      "unavailable": 2,
+      "vectors": 286,
       "romSha256": "70b7b7bbeacdee240c91925f3f1554f698db1e656a8b3efde07be6402fe8f95a",
-      "definitionSha256": "e4f785c74e1f3a31290973592cdd1ea9c0388625ee590ee06bcf2fe4d14dd967",
+      "definitionSha256": "2f6e0628beac3bde528cabea23ccbbe84dbc7cec54e9848b3472e2405fe85246",
       "realEcuTested": false
     }
   ]

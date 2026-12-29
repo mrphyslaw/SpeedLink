@@ -8,7 +8,7 @@ preserving channel selections, units, plots and recording choices.
 ## Measured bench results
 
 These measurements used the earlier 33-channel profile. The current
-[L3M6EG000 profile](LOGGER.md#l3m6eg000-stock-interface) offers 35 channels.
+[L3M6EG000 profile](LOGGER.md#l3m6eg000-stock-interface) offers 36 channels.
 The rates below apply to the original workload.
 
 The following results used one powered L3M6EG000 bench ECU, Windows, the installed
