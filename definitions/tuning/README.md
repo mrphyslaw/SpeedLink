@@ -1,8 +1,8 @@
 # Bundled tuning definitions
 
-The 13 XML files match [MazdaSpeedDefs at `909c769`](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/909c769b13b55d142acd9d181c8aa24df1abe9ef)
-byte for byte. This snapshot includes 0.27 and the subsequent additions on
-the main branch. The XML version field still reads `0.27 experimental`.
+The 14 bundled XML files match [MazdaSpeedDefs at `7e83ab9`](https://github.com/mrphyslaw/MazdaSpeedDefs/commit/7e83ab909ea3eb55553eb998d7281c2e58df8c02)
+byte for byte. SpeedLink includes the subset with supported inspection and
+program profiles. The XML version field still reads `0.27 experimental`.
 See the [upstream license](LICENSE). Reference ROMs are not distributed.
 
 | Calibration | Tuning entries | Diagnostic controls | Total |
@@ -19,9 +19,10 @@ See the [upstream license](LICENSE). Reference ROMs are not distributed.
 | L3ECEA000 | 336 | 156 | 492 |
 | L3M6EG000 | 321 | 600 | 921 |
 | L3M7EF000 | 321 | 600 | 921 |
+| L3M7EH000 | 342 | 600 | 942 |
 | L3P4EM000 | 352 | 600 | 952 |
 
-The editor lists 11,261 controls. This counts each table or switch once,
+The editor lists 12,203 controls. This counts each table or switch once,
 including switches with multiple named bits. See the [editor guide](../../docs/EDITOR.md#fuel-transition-maps-in-alpha28)
 for corrected Gen 1 fuel-transition addresses and shared Gen 2 enrichment maps.
 
@@ -43,7 +44,7 @@ for corrected Gen 1 fuel-transition addresses and shared Gen 2 enrichment maps.
 
 ## Updating snapshots
 
-Compare all XML files with the [upstream SHA-256 manifest](https://github.com/mrphyslaw/MazdaSpeedDefs/blob/909c769b13b55d142acd9d181c8aa24df1abe9ef/SHA256SUMS.txt).
+Compare all XML files with the [upstream SHA-256 manifest](https://github.com/mrphyslaw/MazdaSpeedDefs/blob/7e83ab909ea3eb55553eb998d7281c2e58df8c02/SHA256SUMS.txt).
 Review changed addresses, dimensions, axes, scaling and labels, including
 old saved layouts and imported definitions. Check the display overrides
 against the updated descriptions. If editable ranges changed, reproduce the

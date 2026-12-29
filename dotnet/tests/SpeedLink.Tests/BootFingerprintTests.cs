@@ -27,9 +27,14 @@ public sealed class BootFingerprintTests
     }
 
     [Fact]
-    public void l3m6_profile_excludes_only_its_native_identification_record()
+    public void l3m6_profile_excludes_only_its_native_identification_record() => CheckIdentificationRecord("L3M6EG000");
+
+    [Fact]
+    public void l3m7eh_profile_excludes_only_its_native_identification_record() => CheckIdentificationRecord("L3M7EH000");
+
+    private static void CheckIdentificationRecord(string calibration)
     {
-        var profile = Fixture.Profiles.Single(p => p.Calibration == "L3M6EG000");
+        var profile = Fixture.Profiles.Single(p => p.Calibration == calibration);
         var range = Assert.Single(profile.BootDataRanges!);
         Assert.Equal(RecordStart, range.Address); Assert.Equal(RecordLength, range.Length);
         var image = Fixture.Image(profile); SetSyntheticRecord(image, "GG3P123456");

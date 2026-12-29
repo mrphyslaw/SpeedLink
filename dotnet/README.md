@@ -6,7 +6,7 @@ Select the adapter in the shared list. For vLinker FS or OBDLink EX, also select
 
 A definition is not required to dump a ROM. Two matching full 1 MiB reads are required before a verified backup is sealed. Original captures, manifest and durable journal are retained in the `data` folder beside the executable. Keep the whole backup folder.
 
-**Editor** opens thirteen bundled layouts for offline editing, including the
+**Editor** opens fourteen bundled layouts for offline editing, including the
 experimental Gen 2 L3CGEE000/L3ECEA000 profiles and the Mazda CX-7 L37JEF000.
 **Tools → ROM checks → Inspect ROM…** opens known or unknown complete 1 MiB images for
 inspection. Known layouts have guarded checks and separate checksum-corrected-copy
@@ -18,7 +18,7 @@ Install the manufacturer's Windows driver and close other diagnostic apps before
 SpeedLink manages vLinker FS baud automatically. It starts at 115200, uses 2000000 for reads and normally restores 115200 on disconnect. Only OBDLink EX shows the initial baud setting.
 
 The standalone programming smoke test uses generated ECU replies. The public
-programming workflow accepts eleven Gen 1 layouts, including the Mazda CX-7
+programming workflow accepts twelve Gen 1 layouts, including the Mazda CX-7
 L37JEF000. The CX-7 backup, write and recovery paths have offline coverage.
 Physical CX-7 testing is pending.
 [Flashing guide](../docs/FLASHING.md)
@@ -34,7 +34,7 @@ Mongoose-Plus ISO/CAN3 and other third-party devices are experimental for
 diagnostics, backups, logging and both generations of flashing and recovery.
 See the [adapter guide](../docs/ADAPTERS.md) and [Gen 2 guide](../docs/GEN2_FLASHING.md).
 
-The **Logger** workspace provides 35–40 parameters for each of the eleven Gen 1
+The **Logger** workspace provides 35–40 parameters for each of the twelve Gen 1
 profiles, 24 for L3CGEE000 Gen 2 and 26 for L3ECEA000 Gen 2. It shows measured host sample rates and
 supports selectable units, up to six synchronized plots and CSV recording.
 Load the ECU's current matching ROM backup for MAP calibration.
@@ -54,7 +54,7 @@ and rescans. [Guide](../docs/DIAGNOSTICS.md)
 
 ## Offline ROM editing
 
-Open **Editor**. The thirteen bundled tuning
+Open **Editor**. The fourteen bundled tuning
 definitions provide grid editing, 2D curves, rotatable 3D surfaces, comparison,
 selection arithmetic, clipboard, interpolation and undo/redo. Single values use
 a dedicated value/state card; small grids and previews stay proportional to the

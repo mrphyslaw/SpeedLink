@@ -17,7 +17,7 @@ public sealed class RomSaveIntegrityTests
         {
             "L3CGEE000" or "L3ECEA000" => 0x4000,
             "L3M6EG000" or "L3M7EF000" => 0x3F000,
-            "L33XEH000" or "L35HEH000" or "L37JEF000" or "L38KEH000" or "L38KEG000" or "L39SED000" or "L39SEE000" or "L39SEF000" or "L3P4EM000" => 0x48000,
+            "L33XEH000" or "L35HEH000" or "L37JEF000" or "L38KEH000" or "L38KEG000" or "L39SED000" or "L39SEE000" or "L39SEF000" or "L3M7EH000" or "L3P4EM000" => 0x48000,
             _ => throw new InvalidDataException("Establish an independent checksum range for the new ROM profile.")
         };
         Assert.Equal(first, profile.ChecksumStart);
@@ -49,6 +49,7 @@ public sealed class RomSaveIntegrityTests
     [InlineData("L39SEF000", 0xd1a0, 0xd130, 0xd3b8, 0xd348)]
     [InlineData("L3M6EG000", 0xcc8c, 0xcc1c, 0xcea4, 0xce34)]
     [InlineData("L3M7EF000", 0xccc8, 0xcc58, 0xcee0, 0xce70)]
+    [InlineData("L3M7EH000", 0xcd08, 0xcc98, 0xcf20, 0xceb0)]
     [InlineData("L3P4EM000", 0xcd58, 0xcce8, 0xcf70, 0xcf00)]
     [InlineData("L3CGEE000", 0xd76a4, 0xd7634, 0xd7c4c, 0xd7bdc)]
     public void FuelFeedbackEditsKeepFrontAndRearCurvesSeparate(string calibration, int frontGain, int frontPeriod, int rearGain, int rearPeriod)

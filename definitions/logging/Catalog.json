@@ -157,6 +157,18 @@
       "romSha256": "2975328c09a97376e2bbb4e4fd33b0520cd60a35b80a048b14384f7679b36b04",
       "definitionSha256": "d357792c201b917efef95b831de5ede81fc198eb12ee3db29e005e117d305f8f",
       "realEcuTested": false
+    },
+    {
+      "calibration": "L3M7EH000",
+      "vehicle": "Mazda 6 MPS (2007 Netherlands)",
+      "profileFile": "L3M7EH000.logger.json",
+      "channels": 37,
+      "queries": 31,
+      "unavailable": 3,
+      "vectors": 279,
+      "romSha256": "70b7b7bbeacdee240c91925f3f1554f698db1e656a8b3efde07be6402fe8f95a",
+      "definitionSha256": "e4f785c74e1f3a31290973592cdd1ea9c0388625ee590ee06bcf2fe4d14dd967",
+      "realEcuTested": false
     }
   ]
 }

@@ -25,7 +25,7 @@ edit an existing file or review a recording offline.
 | [Supported ROMs](SUPPORTED_ROMS.md) | Known inspection layouts and compatibility limits |
 | [Adapter setup and testing](ADAPTERS.md) | COM ports, installed J2534 drivers and physical test coverage |
 | [Definition import](DEFINITIONS.md) | Import editor/logger updates, persistence and bundled fallback |
-| [Logger coverage](../definitions/logging/All_ROM_Coverage.md) | Included and excluded parameters across all thirteen profiles |
+| [Logger coverage](../definitions/logging/All_ROM_Coverage.md) | Included and excluded parameters across all fourteen profiles |
 
 In SpeedLink, open **Help** for the editor, logger, diagnostics, adapters
 and both flashing guides. Press **F1** for the selected map. Use

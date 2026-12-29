@@ -1,7 +1,7 @@
 # Flashing and recovery
 
-SpeedLink supports writing and stock recovery for eleven **Gen 1** ROM layouts,
-including ten Mazdaspeed/MPS layouts and the Mazda CX-7 L37JEF000. The CX-7
+SpeedLink supports writing and stock recovery for twelve **Gen 1** ROM layouts,
+including eleven Mazdaspeed/MPS layouts and the Mazda CX-7 L37JEF000. The CX-7
 uses the same verified backup, writing, and recovery workflow described below.
 **Gen 2 flashing and recovery** for L3ECEA000 and L3CGEE000 uses its own entry
 in **Flash & Recovery → Gen 2 flashing & recovery…**. Follow the
@@ -105,8 +105,13 @@ identifiers. Keep them private when reporting a problem.
 
 ## Validation scope
 
-All eleven layouts have offline programming coverage. For the CX-7 L37JEF000,
-offline checks used the original reference image and covered backup, writing
+All twelve layouts have offline programming coverage. The 2007 Mazda 6 MPS
+L3M7EH000 uses the Gen 1 workflow. Use its own verified backup and match the
+complete ECU identity. Its write and interrupted recovery tests used a simulator.
+Physical testing on this calibration is pending.
+
+For the CX-7 L37JEF000, offline checks used the original reference image
+and covered backup, writing
 and exact stock recovery after a modeled interruption. Physical CX-7 testing
 is pending.
 Uninterrupted stock and edited writes were verified on one L3M6EG000 bench ECU

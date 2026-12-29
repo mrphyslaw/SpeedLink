@@ -39,6 +39,11 @@
       "calibration": "L3P4EM000",
       "sha256": "32237ba0f73deb1820b73bf21c1d380c3c794cd498cb6373ff01afa534e88cd4",
       "correctedSHA256": "ebdafbb8373dff218cd372994224d362b9201a1f442570244ed766d5ba2f5e45"
+    },
+    {
+      "calibration": "L3M7EH000",
+      "sha256": "541b9aecad52ddea1396f56f390e51971b98b2e6a74e9a91fbb62c07d54e58aa",
+      "correctedSHA256": "188b61bbc967b95c0b13e0a42e33a8c827835d21846bb18cd8fb5ab46369ef29"
     }
   ],
   "keys": [

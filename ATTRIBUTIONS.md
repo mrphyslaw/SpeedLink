@@ -1,6 +1,6 @@
 # License and acknowledgements
 
-The thirteen bundled tuning XML files, ROM identities and checksum layouts follow
+The fourteen bundled tuning XML files, ROM identities and checksum layouts follow
 [MazdaSpeedDefs](https://github.com/mrphyslaw/MazdaSpeedDefs), copyright (c) 2026
 mrphyslaw, under the MIT license. Its notice is retained in
 `third_party/MazdaSpeedDefs-LICENSE.txt` and bundled under Help & licenses.

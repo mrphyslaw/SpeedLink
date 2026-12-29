@@ -4,15 +4,18 @@ SpeedLink is a free, open-source Windows app for Mazdaspeed and Mazda MPS
 ECUs. Read and back up a ROM, edit maps, log live data, diagnose engine codes,
 and flash or recover a supported ECU.
 
-**[Download SpeedLink v0.8.0-alpha.28 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.28/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.28) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+**[Download SpeedLink v0.8.0-alpha.29 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.29/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.29) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 Save the portable EXE in a writable folder. The .NET runtime is included.
 **Updating an existing installation?** Replace the EXE and keep the `data`
 folder beside it. This preserves your backups, settings, recordings and
 imported definitions.
 
-**New in alpha.28** · All 13 [MazdaSpeedDefs snapshots](definitions/tuning/README.md)
-are updated, adding 631 controls. If you edited fuel transitions on L33XEH000,
+**New in alpha.29** · [2007 Mazda 6 MPS L3M7EH000](docs/SUPPORTED_ROMS.md)
+adds 942 editor controls, 37 logging parameters, verified backup, Gen 1 flashing
+and stock recovery. Validation on this calibration is offline only.
+
+If you edited fuel transitions on L33XEH000,
 L35HEH000 or L37JEF000, [review the corrected thresholds](docs/EDITOR.md#fuel-transition-maps-in-alpha28)
 before reusing your tune.
 
@@ -28,12 +31,12 @@ before reusing your tune.
 
 ## Check compatibility
 
-SpeedLink includes **13 editor and logger profiles**. Check your exact
+SpeedLink includes **14 editor and logger profiles**. Check your exact
 [calibration ID and supported operations](docs/SUPPORTED_ROMS.md) before writing.
 
 | ECU family | Included layouts | Flashing and recovery |
 | --- | --- | --- |
-| Gen 1 Mazdaspeed3, Mazdaspeed6 and Mazda MPS | 10 | Gen 1 workflow. Bench testing included L3M6EG000. |
+| Gen 1 Mazdaspeed3, Mazdaspeed6 and Mazda MPS | 11 | Gen 1 workflow. L3M6EG000 passed bench testing. L3M7EH000 has offline coverage only. |
 | Mazda CX-7 2.3 DISI Turbo | L37JEF000 | Gen 1 workflow. Offline validation only. |
 | Gen 2 Mazdaspeed3 / Mazda3 MPS | L3CGEE000 and L3ECEA000 | Separate Gen 2 window with two mandatory readbacks. L3ECEA000 passed bench writing and interrupted recovery. L3CGEE000 awaits physical testing. |
 
