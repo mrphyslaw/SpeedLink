@@ -1,7 +1,7 @@
 # SpeedLink logger
 
 Choose engine parameters, watch live values and record a CSV for later review.
-The logger supports eleven Gen 1 profiles with 35–40 parameters each, plus the
+The logger supports twelve Gen 1 profiles with 35–40 parameters each, plus the
 experimental Gen 2 profiles L3CGEE000 with 24 and L3ECEA000 with 26. Reader/logger adapter paths include
 Vgate vLinker FS USB and Tactrix Openport 2.0, with OBDLink EX and
 Mongoose-Plus ISO/CAN3 and other compatible J2534 devices available for
@@ -61,7 +61,11 @@ its current ECU backup. Physical CX-7 logger testing is pending.
 
 [Documentation index](../README.md) · [ROM editor](../editor/README.md) · [Download SpeedLink](https://github.com/mrphyslaw/SpeedLink/releases)
 
-L3P4EM000 adds 37 parameters checked against its own ROM handlers and MAP
-calibration bindings. Its live ECU logging, rates and adapter acceptance still
-need testing. Desired fuel rail pressure, fuel injection amount and ambient air
-temperature are excluded from this profile.
+## Mazda 6 MPS L3M7EH000 and L3P4EM000
+
+Each profile offers 37 parameters from 31 enhanced identifiers. Batching all
+five supported standard fields reduces a full scan to 27 requests. Load a
+current backup from the matching ECU for MAP and injector duty calculations.
+Desired fuel rail pressure, fuel injection amount and ambient air temperature
+are unavailable. Both profiles have offline checks. Live rates, physical
+values and adapter acceptance still need testing.

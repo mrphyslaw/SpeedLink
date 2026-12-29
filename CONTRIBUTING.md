@@ -6,7 +6,7 @@ without uploading data, copying firmware or silently continuing after a fatal er
 
 SpeedLink supports reading, editing, logging, engine diagnostics and separate
 [Gen 1](docs/FLASHING.md) and [Gen 2](docs/GEN2_FLASHING.md) programming workflows.
-See the [13 bundled layouts](docs/SUPPORTED_ROMS.md) and
+See the [14 bundled layouts](docs/SUPPORTED_ROMS.md) and
 [adapter test coverage](docs/ADAPTERS.md) before making compatibility claims.
 
 The current app uses C#/.NET and WPF. Use the SDK pinned in `dotnet/global.json`.

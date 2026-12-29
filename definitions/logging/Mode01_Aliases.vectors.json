@@ -349,6 +349,37 @@
           "instructions": 5631
         }
       ]
+    },
+    {
+      "calibration": "L3M7EH000",
+      "romSha256": "70b7b7bbeacdee240c91925f3f1554f698db1e656a8b3efde07be6402fe8f95a",
+      "cases": [
+        {
+          "requestHex": "010c430e1023",
+          "responseHex": "410c0c3743436e0e0e10103b23234e",
+          "instructions": 5631
+        },
+        {
+          "requestHex": "010c43",
+          "responseHex": "410c0c3743436e",
+          "instructions": 2350
+        },
+        {
+          "requestHex": "010e10",
+          "responseHex": "410e0e10103b",
+          "instructions": 2337
+        },
+        {
+          "requestHex": "0123",
+          "responseHex": "4123234e",
+          "instructions": 1252
+        },
+        {
+          "requestHex": "0123100e430c",
+          "responseHex": "4123234e10103b0e0e43436e0c0c37",
+          "instructions": 5631
+        }
+      ]
     }
   ]
 }

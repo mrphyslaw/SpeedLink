@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-alpha.29
+
+- Added Gen 1 support for the 2007 Mazda 6 MPS from the Netherlands, calibration **L3M7EH000** (full ID `L3M7EH000L3T6061`). The bundled definition includes 342 tuning entries and 600 diagnostic controls. Saving an edited copy applies this ROM's checksum correction automatically.
+- Read and verify a complete backup, use engine diagnostics, log or replay 37 parameters, and use Gen 1 flashing and stock recovery. The logger reads sensor scaling and injection timing from the matching ROM. Desired fuel rail pressure, fuel injection amount and ambient air temperature are unavailable on this profile.
+- **Offline validation only for L3M7EH000.** A verified original backup from the same ECU is required to write or recover. Do not substitute L3M7EF000 or another Mazda6 calibration. Physical logging, writing and recovery on L3M7EH000 remain untested.
+
 ## 0.8.0-alpha.28
 
 - **Review previous fuel-transition edits on L33XEH000, L35HEH000 and L37JEF000.** Older definitions placed APP thresholds 2 and 3 at the addresses of 4 and 5, and Closed Loop Load Limit 2 at Open Loop Load Threshold 3. These are six independent curves. Compare older tunes with your original backup before reuse. SpeedLink does not move existing values. [Upgrade notes](https://github.com/mrphyslaw/SpeedLink/blob/v0.8.0-alpha.28/docs/EDITOR.md#fuel-transition-maps-in-alpha28)

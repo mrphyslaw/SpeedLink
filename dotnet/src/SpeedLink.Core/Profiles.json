@@ -458,5 +458,45 @@
         "Value": 42330
       }
     ]
+  },
+  {
+    "Calibration": "L3M7EH000",
+    "Model": "Mazda 6 MPS (2007 Netherlands)",
+    "IdentityOffset": 173604,
+    "Identity": "L3M7EH000L3T6061",
+    "BootSha256": "413fc944b540eca983622235a1c76099485c92e6a21b71a519af8bd313a2c48b",
+    "BootDataRanges": [
+      {
+        "Address": 28800,
+        "Length": 128
+      }
+    ],
+    "ChecksumStart": 294912,
+    "CorrectionAddress": 294912,
+    "LayoutWords": [
+      {
+        "Address": 757136,
+        "Value": 294912
+      },
+      {
+        "Address": 757124,
+        "Value": 1048576
+      },
+      {
+        "Address": 757072,
+        "Value": 1520786085
+      },
+      {
+        "Address": 294916,
+        "Value": 4294967295
+      },
+      {
+        "Address": 294920,
+        "Value": 2147241762
+      }
+    ],
+    "LoopAddress": 756304,
+    "LoopSize": 64,
+    "LoopSha256": "905e31471b165c156c9d7bffbbe1789256e8bf0ade616dc6c11204784297274c"
   }
 ]

@@ -55,7 +55,7 @@ after a ROM read before using diagnostics.
    ROM-specific checksum/integrity checks. The original and existing files are preserved.
 
 Drag the table/preview divider to resize it. **Map → Fit entire map** restores automatic
-sizing. Ctrl+B hides or restores the browser. Editing requires one of the thirteen
+sizing. Ctrl+B hides or restores the browser. Editing requires one of the fourteen
 [supported stock program layouts](SUPPORTED_ROMS.md). Static axes are read-only
 and extended or patched layouts are unsupported.
 
@@ -113,7 +113,7 @@ connection ready for another Start. The current ROM, selections, units and plots
 stay selected. Disconnect and reconnect when switching between ROM reading and
 logging, or after a connection error.
 
-The logger supports eleven Gen 1 profiles with 35–40 parameters each, plus the
+The logger supports twelve Gen 1 profiles with 35–40 parameters each, plus the
 experimental Gen 2 profiles L3CGEE000 with 24 and L3ECEA000 with 26. Logging can run with the engine
 running; ROM reads require it stopped. The **Hz** column
 shows measured host sample rates. Leave **Polling** on **Max** for the fastest
