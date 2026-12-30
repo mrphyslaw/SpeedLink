@@ -11,5 +11,9 @@ $process = Start-Process -FilePath $executable -ArgumentList $arguments -WindowS
 if (!$process.WaitForExit(60000)) { $process.Kill(); throw 'Offline logger rendering timed out.' }
 if ($process.ExitCode -ne 0) { if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw }; throw 'Offline logger rendering failed.' }
 $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
-if (!$result.passed -or $result.hardwareAccessed -or !$result.stableChartViews -or !$result.unchangedBindingsQuiet -or !$result.gapsAndFlatValuesVerified -or !$result.selectionChangesBounded -or $result.charts -ne 6 -or $result.channels -ne 35) { throw 'Unexpected logger rendering result.' }
+$catalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../definitions/logging/Catalog.json') -Raw | ConvertFrom-Json
+$expected = @($catalog.profiles | Where-Object { $_.calibration -eq 'L3M6EG000' })
+if ($expected.Count -ne 1 -or $expected[0].channels -lt 6) { throw 'Missing or invalid L3M6EG000 logger catalog entry.' }
+if ($result.channels -ne $expected[0].channels) { throw "L3M6EG000 rendered $($result.channels) channels, expected $($expected[0].channels)." }
+if (!$result.passed -or $result.hardwareAccessed -or !$result.stableChartViews -or !$result.unchangedBindingsQuiet -or !$result.gapsAndFlatValuesVerified -or !$result.selectionChangesBounded -or $result.charts -ne 6) { throw 'Unexpected logger rendering result.' }
 Write-Output "Offline logger rendering passed: $report"
