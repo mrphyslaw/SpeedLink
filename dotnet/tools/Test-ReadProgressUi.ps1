@@ -17,7 +17,10 @@ foreach ($scenario in @('success','cancel','timeout','short','mismatch','preflig
     if ($generation.EndsWith('Chassis')) { $arguments += '--chassis-id' }
     $process = Start-Process -FilePath $executable -ArgumentList $arguments -WindowStyle Hidden -PassThru
     if (!$process.WaitForExit(55000)) { $process.Kill(); throw "Read-progress UI timed out: $scenario" }
-    if ($process.ExitCode -ne 0) { if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw }; throw "Read-progress UI failed: $scenario" }
+    if ($process.ExitCode -ne 0) {
+        if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Raw }
+        throw "Read-progress UI failed for $generation $scenario (exit code $($process.ExitCode))"
+    }
     $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
     if (!$result.passed -or $result.hardwareAccessed -or !$result.actualReadButton -or !$result.progressReset -or !$result.controlsLocked -or !$result.unverifiedTransferCapped -or !$result.lateCallbacksIgnored -or !$result.minimumWindowVerified) { throw "Unexpected read-progress UI result: $scenario" }
     $expectedLabel = if ($generation.EndsWith('Chassis')) { 'Chassis ID' } else { 'VIN' }

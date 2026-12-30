@@ -342,7 +342,9 @@ internal sealed class ReadProgressPeer(string scenario, bool gen2 = false, bool 
         byte[] response = [0x63, .. memory.AsSpan(address, count).ToArray()];
         if (scenario == "short" && MemoryRequests == 15) return response[..^1];
         if (scenario == "mismatch" && MemoryRequests == (gen2 ? 1027 : 266)) response[^1] ^= 1;
-        System.Threading.Thread.Sleep(5);
+        // Keep both passes observable without accumulating a Windows timer tick
+        // for each of Gen 2's 2,052 smaller reads. Pace roughly every 4 KiB.
+        if (!gen2 || MemoryRequests % 4 == 1) System.Threading.Thread.Sleep(5);
         return response;
     }
     public void Dispose() { }
