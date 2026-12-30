@@ -34,7 +34,7 @@ Mongoose-Plus ISO/CAN3 and other third-party devices are experimental for
 diagnostics, backups, logging and both generations of flashing and recovery.
 See the [adapter guide](../docs/ADAPTERS.md) and [Gen 2 guide](../docs/GEN2_FLASHING.md).
 
-The **Logger** workspace provides 35–40 parameters for each of the twelve Gen 1
+The **Logger** workspace provides 36–40 parameters for each of the twelve Gen 1
 profiles, 24 for L3CGEE000 Gen 2 and 26 for L3ECEA000 Gen 2. It shows measured host sample rates and
 supports selectable units, up to six synchronized plots and CSV recording.
 Load the ECU's current matching ROM backup for MAP calibration.

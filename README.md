@@ -4,16 +4,17 @@ SpeedLink is a free, open-source Windows app for Mazdaspeed and Mazda MPS
 ECUs. Read and back up a ROM, edit maps, log live data, diagnose engine codes,
 and flash or recover a supported ECU.
 
-**[Download SpeedLink v0.8.0-alpha.29 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.29/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.29) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+**[Download SpeedLink v0.8.0-alpha.30 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.30/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.30) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 Save the portable EXE in a writable folder. The .NET runtime is included.
 **Updating an existing installation?** Replace the EXE and keep the `data`
 folder beside it. This preserves your backups, settings, recordings and
 imported definitions.
 
-**New in alpha.29** · [2007 Mazda 6 MPS L3M7EH000](docs/SUPPORTED_ROMS.md)
-adds 942 editor controls, 37 logging parameters, verified backup, Gen 1 flashing
-and stock recovery. Validation on this calibration is offline only.
+**New in alpha.30** · [Four Mazda 6 logger profiles](docs/LOGGER.md#mazda-6-fuel-logging)
+now show fuel injection amount and corrected pulse width and duty estimates.
+If you use L3M6EG000, L3M7EF000, L3M7EH000 or L3P4EM000, disregard pulse
+width and duty in older logs and record a fresh log with your current ROM.
 
 If you edited fuel transitions on L33XEH000,
 L35HEH000 or L37JEF000, [review the corrected thresholds](docs/EDITOR.md#fuel-transition-maps-in-alpha28)

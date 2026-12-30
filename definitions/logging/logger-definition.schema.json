@@ -327,6 +327,7 @@
                   "subtract",
                   "product_divide",
                   "calibrated_curve",
+                  "mass_to_pulse_ms",
                   "crank_angle_duration",
                   "ratio_percent"
                 ]

@@ -2,9 +2,9 @@
   "passed": true,
   "calibration": "L3M6EG000",
   "romSha256": "c1820a3dee0c5a935a401d97647a6d21a05527adca456be8b093787b0c516b0b",
-  "channels": 35,
+  "channels": 36,
   "distinctRequests": 30,
-  "nativeVectors": 249,
+  "nativeVectors": 256,
   "independentScalarChecks": 203,
   "instructionSteps": 336293,
   "executedInstructionWords": 1772,
@@ -14,19 +14,13 @@
     {
       "id": "desired_fuel_rail_pressure",
       "name": "Desired fuel rail pressure",
-      "reason": "Identifier absent from this ROM",
-      "ecu": "not_offered_by_this_profile"
-    },
-    {
-      "id": "fuel_injection_amount",
-      "name": "Fuel injection amount",
-      "reason": "Identifier absent from this ROM",
+      "reason": "No desired pressure payload. Actual pressure is a separate signal.",
       "ecu": "not_offered_by_this_profile"
     },
     {
       "id": "ambient_air_temperature",
       "name": "Ambient air temperature",
-      "reason": "Inactive native lookup; no active encoder established",
+      "reason": "No ambient temperature payload from the enhanced lookup.",
       "ecu": "not_offered_by_this_profile"
     },
     {
@@ -48,5 +42,15 @@
   "offlineDesktopWorkflowsPassed": [
     "record-stop",
     "connection-failure"
-  ]
+  ],
+  "fuelRequestChecks": {
+    "selectedCylinderCases": 804,
+    "comparisonCases": 201,
+    "modifiedCalibrationCases": 78,
+    "instructionSteps": 2128920,
+    "executedInstructionWords": 298,
+    "countStepMg": 8,
+    "maximumObservedAbsoluteErrorMs": 0.280108,
+    "scope": "Offline synthetic inputs from 0 to 200 mg in each cylinder. Compared the stock request encoder with the independent duration calculation. Error is relative to that calculation only."
+  }
 }

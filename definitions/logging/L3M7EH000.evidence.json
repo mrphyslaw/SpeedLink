@@ -2,9 +2,9 @@
   "passed": true,
   "calibration": "L3M7EH000",
   "romSha256": "70b7b7bbeacdee240c91925f3f1554f698db1e656a8b3efde07be6402fe8f95a",
-  "channels": 37,
+  "channels": 38,
   "distinctRequests": 31,
-  "nativeVectors": 279,
+  "nativeVectors": 286,
   "independentScalarChecks": 217,
   "instructionSteps": 346894,
   "executedInstructionWords": 1850,
@@ -14,22 +14,26 @@
     {
       "id": "desired_fuel_rail_pressure",
       "name": "Desired fuel rail pressure",
-      "reason": "Identifier absent from this ROM",
-      "ecu": "not_offered_by_this_profile"
-    },
-    {
-      "id": "fuel_injection_amount",
-      "name": "Fuel injection amount",
-      "reason": "Identifier absent from this ROM",
+      "reason": "No desired pressure payload. Actual pressure is a separate signal.",
       "ecu": "not_offered_by_this_profile"
     },
     {
       "id": "ambient_air_temperature",
       "name": "Ambient air temperature",
-      "reason": "Inactive native lookup; no active encoder established",
+      "reason": "No ambient temperature payload from the enhanced lookup.",
       "ecu": "not_offered_by_this_profile"
     }
   ],
   "sourceRomUnchanged": true,
-  "scope": "Original bounded encoders and descriptor copy paths with synthetic RAM plus two synthetic injection window calculations. Physical ECU, peripherals and scheduler untested."
+  "scope": "Original bounded encoders and descriptor copy paths with synthetic RAM plus two synthetic injection window calculations. Physical ECU, peripherals and scheduler untested.",
+  "fuelRequestChecks": {
+    "selectedCylinderCases": 804,
+    "comparisonCases": 201,
+    "modifiedCalibrationCases": 78,
+    "instructionSteps": 2128920,
+    "executedInstructionWords": 298,
+    "countStepMg": 8,
+    "maximumObservedAbsoluteErrorMs": 0.280108,
+    "scope": "Offline synthetic inputs from 0 to 200 mg in each cylinder. Compared the stock request encoder with the independent duration calculation. Error is relative to that calculation only."
+  }
 }

@@ -113,7 +113,7 @@ connection ready for another Start. The current ROM, selections, units and plots
 stay selected. Disconnect and reconnect when switching between ROM reading and
 logging, or after a connection error.
 
-The logger supports twelve Gen 1 profiles with 35–40 parameters each, plus the
+The logger supports twelve Gen 1 profiles with 36–40 parameters each, plus the
 experimental Gen 2 profiles L3CGEE000 with 24 and L3ECEA000 with 26. Logging can run with the engine
 running; ROM reads require it stopped. The **Hz** column
 shows measured host sample rates. Leave **Polling** on **Max** for the fastest
@@ -198,15 +198,16 @@ for the programming workflow or see [Gen 2 coverage](GEN2.md) for limitations.
 
 ## L3M6EG000
 
-L3M6EG000 / L3M6EG000L3T60A1 includes 921 editor controls and a 35-parameter
+L3M6EG000 / L3M6EG000L3T60A1 includes 921 editor controls and a 36-parameter
 stock-ROM logger. Open your complete 1 MiB backup; its filename does not select
 the definition. Every editor save corrects and verifies the native program sum.
 The vehicle-specific identification record remains unchanged.
 
-The 35 channels use 30 enhanced identifiers. Batching the five supported
+The 36 channels use 30 enhanced identifiers. Batching the five supported
 standard aliases reduces a complete scan to 26 requests. Desired fuel rail
-pressure, fuel injection amount, ambient temperature, catalyst temperature and
+pressure, ambient temperature, catalyst temperature and
 neutral switch are unavailable through this checked stock interface. They are
-not substituted with zeros. Load the current matching backup for MAP calibration.
+not substituted with zeros. Load the current matching backup for MAP calibration and
+[estimated pulse width and duty](LOGGER.md#mazda-6-fuel-logging).
 Queries and recording passed on one bench ECU. Physical sensor accuracy and
 running-engine rates are still unverified. See [measured results](LOGGER_PERFORMANCE.md).

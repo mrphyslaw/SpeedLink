@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-alpha.30
+
+- **Disregard pulse width and injector duty in older logs for L3M6EG000, L3M7EF000, L3M7EH000 and L3P4EM000.** SpeedLink previously displayed the fuel mass signal as milliseconds. Existing recordings keep their original numbers. Load the matching current ROM and record a new log.
+- **Fuel injection amount** now shows the selected cylinder's request in 8 mg steps. Pulse width and duty are labeled estimates and use the loaded injector calibration. All three share one request. [How to read these channels](https://github.com/mrphyslaw/SpeedLink/blob/v0.8.0-alpha.30/docs/LOGGER.md#mazda-6-fuel-logging)
+- L3M7EH000, L3M7EF000 and L3P4EM000 now offer 38 channels each. L3M6EG000 offers 36. The stock logging interface provides no verified desired rail pressure or ambient temperature reading for these four profiles. Actual rail pressure remains available.
+- Validated the corrections offline against all four reference ROMs. Running-engine correlation is pending. The update changes logging only. No ECU reflash is needed.
+
 ## 0.8.0-alpha.29
 
 - Added Gen 1 support for the 2007 Mazda 6 MPS from the Netherlands, calibration **L3M7EH000** (full ID `L3M7EH000L3T6061`). The bundled definition includes 342 tuning entries and 600 diagnostic controls. Saving an edited copy applies this ROM's checksum correction automatically.

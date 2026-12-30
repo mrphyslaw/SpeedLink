@@ -218,7 +218,7 @@ public sealed class LoggerDefinition
                 int inputs = calculation.GetProperty("inputs").GetArrayLength();
                 bool paired = operation is "subtract" or "ratio_percent" or "crank_angle_duration" ||
                     (operation == "product_divide" && Number(calculation, "divisor") > 0);
-                bool wrongWidth = operation == "calibrated_curve" ? inputs != 1 : (!paired || inputs != 2);
+                bool wrongWidth = operation is "calibrated_curve" or "mass_to_pulse_ms" ? inputs != 1 : (!paired || inputs != 2);
                 if (wrongWidth || !calculation.GetProperty("requireValidFreshInputs").GetBoolean())
                     throw new InvalidDataException("Invalid calculated logger inputs.");
                 if (operation == "calibrated_curve")
@@ -226,6 +226,15 @@ public sealed class LoggerDefinition
                     var binding = root.GetProperty("calibration").GetProperty("bindings").GetProperty(Text(calculation, "curve"));
                     if (Text(binding, "operation") != "uint16_difference")
                         throw new InvalidDataException("Calculated curve is not a calibration difference.");
+                }
+                else if (operation == "mass_to_pulse_ms")
+                {
+                    var bindings = root.GetProperty("calibration").GetProperty("bindings");
+                    if (channelId != "injection_pulsewidth" || Text(channel, "unit") != "ms" ||
+                        calculation.GetProperty("inputs")[0].GetString() != "fuel_injection_amount" ||
+                        !channels.TryGetValue("fuel_injection_amount", out var mass) || Text(mass, "unit") != "mg" ||
+                        !bindings.TryGetProperty("injector_quantity_scale", out _) || !bindings.TryGetProperty("fuel_specific_gravity", out _))
+                        throw new InvalidDataException("Pulse estimation needs fuel mass in mg and both injector calibration bindings.");
                 }
                 else if (operation is not ("subtract" or "product_divide" or "ratio_percent" or "crank_angle_duration"))
                     throw new InvalidDataException("Unsupported logger calculation.");
@@ -364,6 +373,15 @@ public sealed class LoggerDefinition
             throw new TransportException("Calculated logger inputs are too far apart in time.");
         string operation = Text(calculation, "operation");
         if (operation == "subtract") return Finite(values[0].Value - values[1].Value);
+        if (operation == "mass_to_pulse_ms")
+        {
+            if (values[0].Value < 0 || calibration is null ||
+                !calibration.Values.TryGetValue("injector_quantity_scale", out double scale) || !double.IsFinite(scale) || scale <= 0 ||
+                !calibration.Values.TryGetValue("fuel_specific_gravity", out double gravity) || !double.IsFinite(gravity) || gravity <= 0)
+                throw new TransportException("Pulse estimation needs valid fuel mass and a matching ROM calibration.");
+            // The ECU uses grams * raw quantity scale * 0.5 / specific gravity. The logged mass is in mg.
+            return Finite(values[0].Value * scale / (2000 * gravity));
+        }
         if (operation == "product_divide") return Finite(values[0].Value * values[1].Value / Number(calculation, "divisor"));
         if (operation == "ratio_percent")
         {
@@ -454,9 +472,13 @@ public sealed class LoggerDefinition
             foreach (var source in sources.EnumerateArray())
             {
                 int offset = Hex(Text(source, "offset"));
-                if (Text(source, "storage") != "float32" || Text(source, "byteOrder") != "big" || offset < 0 || offset > image.Length - 4)
+                bool quantityScale = binding.Name == "injector_quantity_scale";
+                if (Text(source, "storage") != (quantityScale ? "uint8" : "float32") || Text(source, "byteOrder") != "big" ||
+                    offset < 0 || offset > image.Length - (quantityScale ? 1 : 4))
                     throw new InvalidDataException("Unsupported logger calibration storage.");
-                double value = BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32BigEndian(image.Slice(offset, 4)));
+                double value = quantityScale ? image[offset] : BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32BigEndian(image.Slice(offset, 4)));
+                if ((quantityScale || binding.Name == "fuel_specific_gravity") && (!double.IsFinite(value) || value <= 0))
+                    throw new InvalidDataException("Injector quantity scale and fuel specific gravity must be positive and finite.");
                 result *= Finite(value);
             }
             values.Add(binding.Name, Finite(result));

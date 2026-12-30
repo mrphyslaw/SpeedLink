@@ -46,11 +46,13 @@ All fourteen layouts have logger profiles. L3ECEA000 offers 26 channels across
 catalyst temperature, and calibration-window injector duty. It has independent native ROM checks and its own MAP
 calibration binding; physical query acceptance, sensor values and rates remain
 pending. L38KEG000, L38KEH000 and the three
-L39S variants have 40 parameters. L3M7EF000, L3M7EH000, L33XEH000 and L3P4EM000 have 37.
-L35HEH000 and the CX-7 L37JEF000 have 38.
+L39S variants have 40 parameters. L33XEH000 has 37. L35HEH000, the CX-7
+L37JEF000 and the Mazda 6 profiles L3M7EF000, L3M7EH000 and L3P4EM000 have 38.
+See [Mazda 6 fuel logging](LOGGER.md#mazda-6-fuel-logging) for the four
+profiles with estimated pulse width and injector duty.
 L37JEF000 uses its own MAP calibration from the current ECU backup. Desired fuel
 rail pressure and ambient air temperature are unavailable for this profile.
-L3M6EG000 offers 35 parameters across 30 enhanced identifiers, with five baseline
+L3M6EG000 offers 36 parameters across 30 enhanced identifiers, with four baseline
 parameters unavailable. Standard batching can reduce all-channel polling to 26 requests per scan.
 L3CGEE000 offers 24 parameters, including calibration-window injector duty; see [Gen 2 coverage and integrity limits](GEN2.md).
 Its native sum covers the six MAP coefficients. The editor corrects the sum for
