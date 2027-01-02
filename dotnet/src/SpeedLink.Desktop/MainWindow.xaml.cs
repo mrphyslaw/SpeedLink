@@ -63,8 +63,6 @@ public partial class MainWindow : Window
         Navigate(0);
         Closed += (_, _) => { RecordingsPane.CancelLoading(); readProgressTimer?.Stop(); };
         Title = $"SpeedLink · Alpha {Version}";
-        BaudBox.ItemsSource = new[] { 115200, 38400, 57600, 230400, 500000, 1000000, 2000000 };
-        BaudBox.SelectedItem = 115200;
         LoadAdapterSelection();
         ReadFamilyBox.ItemsSource = new[] { "Gen 1 read protocol", "Gen 2 read protocol (experimental)" };
         ReadFamilyBox.SelectedIndex = 0;
@@ -107,7 +105,6 @@ public partial class MainWindow : Window
         CorrectButton.IsEnabled = idle && inspection?.CanCorrectChecksum == true;
         OpenBackupButton.IsEnabled = idle;
         PortBox.IsEnabled = idle && transport is null;
-        BaudBox.IsEnabled = PortBox.IsEnabled;
         RefreshPortsButton.IsEnabled = PortBox.IsEnabled;
         RefreshHistoryButton.IsEnabled = idle;
         RefreshBackupActions(idle);
@@ -152,9 +149,7 @@ public partial class MainWindow : Window
         bool passThruAdapter = UsePassThru;
         var serialModel = SelectedSerialModel;
         var name = PortBox.Text.Trim();
-        int baud = serialModel == SerialAdapterModel.VLinkerFs
-            ? StnReadTransport.DefaultBaud
-            : BaudBox.SelectedItem is int selectedBaud ? selectedBaud : StnReadTransport.DefaultBaud;
+        int baud = StnReadTransport.DefaultBaud;
         var driver = SharedDriver;
         if (MissingAdapterSetup() is string setup)
         {
@@ -239,13 +234,8 @@ public partial class MainWindow : Window
         {
             await Task.Run(link.Dispose);
             var device = link is DiagnosticTransport traced ? traced.Inner : link;
-            if (device is StnReadTransport elm)
-            {
-                if (SelectedSerialModel == SerialAdapterModel.ObdLinkEx)
-                    BaudBox.SelectedItem = elm.Baud;
-                if (elm.CloseWarning is not null)
-                    Log("Adapter baud restore: " + elm.CloseWarning);
-            }
+            if (device is StnReadTransport elm && elm.CloseWarning is not null)
+                Log("Adapter baud restore: " + elm.CloseWarning);
             if (device is J2534ReadTransport passThru && passThru.CloseWarning is not null)
                 Log("J2534 cleanup: " + passThru.CloseWarning);
             if (serial?.CleanupWarning is not null)
@@ -304,8 +294,6 @@ public partial class MainWindow : Window
         if (SerialPanel is null)
             return;
         SerialPanel.Visibility = AdapterBox.SelectedItem is SerialAdapterChoice ? Visibility.Visible : Visibility.Collapsed;
-        if (BaudPanel is not null)
-            BaudPanel.Visibility = SelectedSerialModel == SerialAdapterModel.ObdLinkEx ? Visibility.Visible : Visibility.Collapsed;
         RefreshAdapterNote();
     }
     private void RefreshAdapterNote()
@@ -489,8 +477,7 @@ public partial class MainWindow : Window
         if (AdapterBox.SelectedIndex != 0 || typeof(ReadWorkflow).Assembly.GetType("SpeedLink.Core.Simulator") is not null ||
             AdapterBox.Items[0] is not SerialAdapterChoice { Model: SerialAdapterModel.VLinkerFs } ||
             AdapterBox.Items[1] is not SerialAdapterChoice { Model: SerialAdapterModel.ObdLinkEx } ||
-            AdapterBox.Items.Cast<object>().Any(item => item.ToString() == "J2534") ||
-            BaudPanel.Visibility != Visibility.Collapsed)
+            AdapterBox.Items.Cast<object>().Any(item => item.ToString() == "J2534"))
             throw new InvalidOperationException("Unexpected connection modes.");
         var passThru = AdapterBox.Items.OfType<J2534Driver>().ToArray();
         if (passThru.Any(d => d.Experimental != (d.Kind != J2534AdapterKind.Tactrix)))
@@ -529,7 +516,7 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("J2534 selection left vLinker FS unavailable.");
         AdapterBox.SelectedItem = AdapterBox.Items.OfType<SerialAdapterChoice>().Single(choice => choice.Model == SerialAdapterModel.ObdLinkEx);
         UpdateLayout();
-        if (SerialPanel.Visibility != Visibility.Visible || BaudPanel.Visibility != Visibility.Visible ||
+        if (SerialPanel.Visibility != Visibility.Visible ||
             AdapterNote.Visibility != Visibility.Visible || SelectedSerialModel != SerialAdapterModel.ObdLinkEx || SharedDriver is not null || UsePassThru || ReadButton.IsEnabled)
             throw new InvalidOperationException("Unexpected experimental OBDLink EX selection state.");
         AdapterBox.SelectedIndex = 0;

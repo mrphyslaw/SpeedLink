@@ -42,7 +42,7 @@ Open **ECU → Read backup**. Select the adapter in the shared top-bar dropdown.
 | Adapter | Select in SpeedLink |
 | --- | --- |
 | vLinker FS | **Vgate vLinker FS** and its COM port. SpeedLink uses 115200 baud |
-| OBDLink EX | **OBDLink EX (experimental)**, its COM port, and initial baud **115200** |
+| OBDLink EX | **OBDLink EX (experimental)** and its COM port. SpeedLink handles baud automatically |
 | Openport 2.0 | The registered Openport device by name |
 | Mongoose-Plus ISO/CAN3 or other compatible J2534 device | The device name marked **(experimental)** |
 

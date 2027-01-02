@@ -19,8 +19,8 @@ public partial class MainWindow
         peer.CheckBusy = () => Dispatcher.Invoke(() => { Check(busy && !page.ScanButton.IsEnabled && !page.ClearButton.IsEnabled && !ConnectButton.IsEnabled && !ReadButton.IsEnabled, "Diagnostics did not lock competing operations."); locked = true; });
         AdapterBox.SelectedIndex = 1; UpdateLayout();
         Check(AdapterBox.SelectedIndex == 1, "Diagnostics adapter selection is not shared.");
-        AdapterBox.SelectedIndex = 0; PortBox.Text = "COM_SYNTHETIC"; BaudBox.SelectedItem = 115200; UpdateLayout();
-        Check(PortBox.Text == "COM_SYNTHETIC" && (int)BaudBox.SelectedItem == 115200, "Diagnostics serial settings are not shared.");
+        AdapterBox.SelectedIndex = 0; PortBox.Text = "COM_SYNTHETIC"; UpdateLayout();
+        Check(PortBox.Text == "COM_SYNTHETIC", "Diagnostics serial settings are not shared.");
         offlineConnectionFactory = () => (peer, null, new("synthetic", peer.Adapter, "JM1GG000000000001", "L3M6EG000L3T60A1"));
         page.ScanButton.RaiseEvent(new(System.Windows.Controls.Button.ClickEvent));
         await (obdConnectWork ?? throw new InvalidOperationException("Connect & read codes did not start.")); UpdateLayout();

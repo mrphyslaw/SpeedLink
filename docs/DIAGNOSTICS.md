@@ -2,9 +2,9 @@
 
 Open **ECU → Diagnostics**, or use **Ctrl+8** (assignable under
 **Tools → Keyboard shortcuts**). In the shared adapter list, select your J2534
-device by name or choose a serial adapter and its COM port. Only OBDLink EX
-shows a baud setting. Use **Refresh devices** if needed. Choose
-**Connect & read codes** to connect, identify and scan without leaving Diagnostics.
+device by name or choose a serial adapter and its COM port. SpeedLink manages
+the USB baud for vLinker FS and OBDLink EX. Use **Refresh devices** if needed.
+Choose **Connect & read codes** to connect, identify and scan without leaving Diagnostics.
 **Connect / Disconnect** stays available in the top bar in every section.
 No ROM file or backup is required for standard OBD diagnostics.
 If an older installation already assigned Ctrl+8 to another action, SpeedLink

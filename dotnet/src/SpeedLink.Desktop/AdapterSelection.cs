@@ -69,8 +69,6 @@ public partial class MainWindow
         pendingSerial = rememberedAdapter?.Adapter == "ObdLinkEx" ? SerialAdapterModel.ObdLinkEx : SerialAdapterModel.VLinkerFs;
         if (rememberedAdapter?.Adapter is "Tactrix" or "Mongoose" or "J2534")
             preferredDriverPath = rememberedAdapter.Driver;
-        if (pendingSerial == SerialAdapterModel.ObdLinkEx && rememberedAdapter?.Baud is int baud && BaudBox.Items.Contains(baud))
-            BaudBox.SelectedItem = baud;
     }
 
     private void RefreshAdapterList() => SetAdapterList(J2534Drivers.Discover(J2534AdapterKind.Installed));
@@ -101,9 +99,7 @@ public partial class MainWindow
 
     private void SaveAdapterSelection()
     {
-        int baud = SelectedSerialModel == SerialAdapterModel.VLinkerFs
-            ? StnReadTransport.DefaultBaud
-            : BaudBox.SelectedItem is int selectedBaud ? selectedBaud : StnReadTransport.DefaultBaud;
+        int baud = StnReadTransport.DefaultBaud;
         string port = PortBox.Text.Trim();
         AdapterSelection? selection = AdapterBox.SelectedItem switch
         {

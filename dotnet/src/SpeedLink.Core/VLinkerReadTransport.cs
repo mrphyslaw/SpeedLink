@@ -193,6 +193,9 @@ public partial class StnReadTransport : ElmTransport
     // Host USB-UART rate. ATSP6 configures the separate 500 kbit/s CAN link.
     public const int DefaultBaud = 115200;
     public const int TransferBaud = 2000000;
+    public const int FallbackBaud = 500000;
+    // OBDLink EX may already be at the default, SpeedLink's transfer rate, or 500000 left by another app.
+    private static readonly int[] ObdLinkExStartupBauds = [DefaultBaud, TransferBaud, FallbackBaud];
     public int ConfiguredTransferBaud
     {
         get;
@@ -237,7 +240,10 @@ public partial class StnReadTransport : ElmTransport
             foreach (var command in new[] { "ATL0", "ATS0", "ATH0", "ATSP6", "ATCAF1", "ATCFC1", "ATSH7E0", "ATCRA7E8", "ATAT0", "ATST32", "ATFCSM0", "STCSEGT1", "STCSEGR1" })
                 if (Command(command).Trim() != "OK")
                     throw new TransportException(command + " was not accepted.");
-            SetBaud(ConfiguredTransferBaud);
+            if (model == SerialAdapterModel.ObdLinkEx)
+                RaiseObdLinkExBaud();
+            else
+                SetBaud(ConfiguredTransferBaud);
             Adapter = firmware + " · segmented read";
             Ready = true;
             diagnostics?.Record("adapter.ready", new { adapter = Adapter, serialBaud = Serial.BaudRate, canBitrate = 500000, readChunkBytes = ReadChunkSize, backend = "FTDI" });
@@ -249,15 +255,18 @@ public partial class StnReadTransport : ElmTransport
         int selectedBaud = Serial.BaudRate;
         string command = model == SerialAdapterModel.ObdLinkEx ? "STDI" : "ATI";
         // A failed session may close without restoring the adapter's default baud.
-        // Probe only the selected rate and SpeedLink's own transfer/default rates.
-        int[] rates = [.. new[] { selectedBaud, TransferBaud, DefaultBaud }.Distinct()];
+        // OBDLink EX has no user baud setting: probe the rates it may already be using.
+        // vLinker still tries the opened rate, then SpeedLink's transfer and default rates.
+        int[] rates = model == SerialAdapterModel.ObdLinkEx
+            ? ObdLinkExStartupBauds
+            : [.. new[] { selectedBaud, TransferBaud, DefaultBaud }.Distinct()];
         foreach (int rate in rates)
         {
             diagnostics?.Record("serial.startup_probe", new { baud = rate });
             if (Serial.BaudRate != rate)
                 Serial.BaudRate = rate;
             Serial.DiscardInput();
-            var response = ProbeAdapterIdentity(command, rate == selectedBaud ? 4 : 2);
+            var response = ProbeAdapterIdentity(command, rate == rates[0] ? 4 : 2);
             if (response is null)
                 continue;
 
@@ -331,6 +340,61 @@ public partial class StnReadTransport : ElmTransport
             }
         }
         throw new TransportException("Baud switch did not return a synchronized identity reply.");
+    }
+    private void RaiseObdLinkExBaud()
+    {
+        try
+        {
+            SetBaud(TransferBaud);
+        }
+        catch (Exception error)
+        {
+            diagnostics?.Record("serial.ex_baud_fallback", new { requestedBaud = TransferBaud, fallbackBaud = FallbackBaud, error = error.Message });
+            Failed = false;
+            RecoverObdLinkExBaud();
+        }
+    }
+    private void RecoverObdLinkExBaud()
+    {
+        int[] rates = [FallbackBaud, Serial.BaudRate, DefaultBaud, TransferBaud];
+        foreach (int rate in rates.Distinct())
+        {
+            if (Serial.BaudRate != rate)
+                Serial.BaudRate = rate;
+            Serial.DiscardInput();
+            if (!TryReadObdLinkExFirmware())
+                continue;
+            if (rate == FallbackBaud)
+                return;
+            try
+            {
+                SetBaud(FallbackBaud);
+                return;
+            }
+            catch
+            {
+                Failed = false;
+            }
+        }
+        throw new TransportException("The OBDLink EX did not continue at 500000 baud after the 2 Mbps switch failed.");
+    }
+    private bool TryReadObdLinkExFirmware()
+    {
+        try
+        {
+            var response = ProbeAdapterIdentity("STI", 2);
+            if (response is null)
+                return false;
+            var lines = IdentityLines(response, "STI");
+            if (lines is ["?"])
+                lines = IdentityLines(ProbeAdapterIdentity("STI", 2) ?? "", "STI");
+            return lines is [var identity] && identity == exFirmware;
+        }
+        catch
+        {
+            Failed = false;
+            return false;
+        }
     }
     public override byte[] Exchange(byte[] request)
     {

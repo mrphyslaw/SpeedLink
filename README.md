@@ -53,7 +53,7 @@ list in the top bar. Use **Refresh devices** after installing a driver.
 | --- | --- |
 | Vgate vLinker FS USB | Select its COM port. SpeedLink handles baud automatically. |
 | Tactrix Openport 2.0 | Choose the installed Openport entry by name. |
-| OBDLink EX USB · experimental | Select its COM port and start at 115200 baud. |
+| OBDLink EX USB · experimental | Select its COM port. SpeedLink handles baud automatically. |
 | Mongoose-Plus ISO/CAN3 and other compatible J2534 devices · experimental | Choose the device directly by name. A 32-bit J2534 04.04 driver advertising ISO 15765 is required. |
 
 Each compatible PassThru driver has its own entry.

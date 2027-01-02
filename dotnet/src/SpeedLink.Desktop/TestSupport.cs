@@ -35,7 +35,7 @@ public partial class MainWindow
 {
     internal async Task<Dictionary<string, object?>> ExerciseLoggerHardware(string port, string rom, string screenshot, bool tactrix, bool realEcu = false, int performanceSeconds = 0, int soakSeconds = 0)
     {
-        Show(); UpdateLayout(); SelectHardwareAdapter(tactrix); PortBox.Text = port; BaudBox.SelectedItem = 115200;
+        Show(); UpdateLayout(); SelectHardwareAdapter(tactrix); PortBox.Text = port;
         await ClickAndWait(ConnectButton);
         if (transport is null || identity is null) throw new InvalidOperationException("Bench UI identification failed: " + StatusText.Text);
         var serial = connection; var passThru = (transport is DiagnosticTransport captured ? captured.Inner : transport) as SpeedLink.J2534.J2534ReadTransport;
@@ -322,7 +322,6 @@ public partial class MainWindow
         UpdateLayout();
         SelectHardwareAdapter(tactrix);
         PortBox.Text = port;
-        BaudBox.SelectedItem = initialBaud;
         await ClickAndWait(ConnectButton);
         if (transport is null || identity is null)
             throw new InvalidOperationException("UI identification failed: " + StatusText.Text);

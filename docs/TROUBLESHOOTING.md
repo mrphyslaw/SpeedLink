@@ -13,7 +13,7 @@ if identification never finished.
 
 - **vLinker FS or OBDLink EX** — Install the manufacturer's USB driver,
   reconnect USB and select **Refresh devices**. Choose the matching COM port.
-  SpeedLink manages the vLinker FS baud rate automatically.
+  SpeedLink manages the vLinker FS and OBDLink EX baud rates automatically.
 - **J2534** — Look for the device name in the shared adapter list. Check
   the [driver requirements](ADAPTERS.md#j2534-passthru). A 64-bit-only driver
   cannot be loaded by the 32-bit application. If a saved driver disappears,
