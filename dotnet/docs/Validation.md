@@ -1,5 +1,15 @@
 # C# validation
 
+## OBDLink EX automatic baud — 0.8.0-alpha.31
+
+- Offline tests cover startup probe order at 115200, 2000000 and 500000,
+  recovery from an adapter left at 500000, a successful 2 Mbps switch,
+  fallback to 500000 when the 2 Mbps switch fails, and restore to 115200
+  on a clean close. Identity checks for `OBDLink EX rX.Y` / `rX.Y.Z` and
+  STN2230/2231/2232 firmware are unchanged.
+- Physical OBDLink EX testing is still unverified. Real EX logging rates,
+  verified reads, and programming reliability have yet to be measured.
+
 ## Mazda 6 fuel logging — 0.8.0-alpha.30
 
 - Tested L3M6EG000, L3M7EF000, L3M7EH000 and L3P4EM000 separately with
