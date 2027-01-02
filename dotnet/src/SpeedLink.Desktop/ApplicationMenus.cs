@@ -131,7 +131,7 @@ public partial class EditorWorkspace
         edit.Items.Add(UndoRedo("_Undo", ShortcutAction.Undo, UndoButton, Undo_Click));
         edit.Items.Add(UndoRedo("_Redo", ShortcutAction.Redo, RedoButton, Redo_Click));
         edit.Items.Add(new Separator());
-        foreach (var item in menus[1].Items.OfType<MenuItem>().Take(3))
+        foreach (var item in menus[1].Items.OfType<MenuItem>().Where(item => item != CompareButton))
             item.SetBinding(IsEnabledProperty, new Binding(nameof(IsEnabled)) { Source = FitMapButton });
         MoveItems(menus[1], edit); MoveItems(menus[2], view);
         edit.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.Source, edit)) RefreshMapCommandState(); };

@@ -101,8 +101,10 @@ Search or browse the map list, keep related maps in visible panes, and edit
 numeric cells directly. Curves use the definition's physical axis values.
 Long MAF curves use a voltage/value list beside the graph. Click any point to
 reach its value, use the wheel to zoom, and Shift+drag to pan. Static breakpoints
-stay read-only. Arithmetic and interpolation work across selected points; copy
-and paste retain full precision. Axis names and units label the list's two columns.
+stay read-only. Arithmetic, interpolation and smoothing work across selected
+points; copy and paste retain full precision. **Copy axes** copies the
+breakpoints, and **Copy for Excel** copies headers with the selected values.
+Axis names and units label the list's two columns.
 
 ## Single values and small maps
 
@@ -201,8 +203,9 @@ or use the [full editor guide](../EDITOR.md).
 4. Select **Save copy…**. Every save applies its mandatory checksum/integrity policy, uses
    a new filename and verifies the written bytes.
 
-For a rectangular selection, the toolbar supports Set, Add, Multiply, copy/paste
-and horizontal, vertical or 2D interpolation. Mode switches use named choices;
+For a rectangular selection, the toolbar supports Set, Add, Multiply, copy/paste,
+horizontal, vertical or 2D interpolation, and Smooth for the selected cells.
+Mode switches use named choices;
 each named DTC bit is exposed separately while neighboring bits are preserved.
 See the [full editing guide](../EDITOR.md) for shortcuts and exact behavior.
 
@@ -219,9 +222,9 @@ bytes. Gen 2 L3CGEE000 validates its native code sum and markers and updates the
 established correction word after supported MAP scaling edits. The program
 signature guards the surrounding code. See [Gen 2 limits](../GEN2.md).
 
-Static axes are read-only. This version has no patch installer, smoothing,
-tune-project history or log-to-map overlay. Offline software checks do not
-establish vehicle behavior or the suitability of tuning changes.
+Static axes are read-only. This version has no patch installer, tune-project
+history or log-to-map overlay. Offline software checks do not establish
+vehicle behavior or the suitability of tuning changes.
 
 [All documentation](../README.md) · [Logging](../LOGGER.md) ·
 [Validation](../../dotnet/docs/Validation.md) · [Download SpeedLink](https://github.com/mrphyslaw/SpeedLink/releases)

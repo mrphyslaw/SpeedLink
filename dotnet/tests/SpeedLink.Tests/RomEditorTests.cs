@@ -276,4 +276,70 @@ public sealed class RomEditorTests
         Assert.Throws<InvalidDataException>(() => TuningDefinition.Parse(xml));
         Assert.Throws<InvalidDataException>(() => RomEditor.ParseClipboard("1\t2\n3"));
     }
+    [Theory, MemberData(nameof(Profiles))]
+    public void AxisCopyExcelCopyAndSmoothingStayOnTheSelection(string calibration)
+    {
+        var doc = Open(calibration);
+        var table = doc.Definition.Tables.First(t => t.Kind == "3D" && t.Storage == "float" && t.Columns > 4 && t.Rows > 4);
+        string number(double value) => value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        string axes = RomEditor.FormatAxesClipboard(table);
+        var axisRows = axes.Split('\n');
+        Assert.Equal(table.Y.Name + " / " + table.X.Name, axisRows[0].Split('\t')[0]);
+        Assert.Equal(table.X.Values.Select(number), axisRows[0].Split('\t').Skip(1));
+        Assert.Equal(table.Y.Values.Select(number), axisRows.Skip(1));
+        int right = 3, bottom = 3;
+        doc.Apply([new(table, 0, 10), new(table, right, 30), new(table, bottom * table.Columns, 50), new(table, bottom * table.Columns + right, 90),
+            new(table, table.Columns + 1, 7), new(table, 4, 123)], "Corners");
+        string excel = doc.FormatExcelClipboard(table, 0, 0, right, bottom);
+        var excelRows = excel.Split('\n');
+        Assert.Equal(5, excelRows.Length);
+        Assert.Equal(number(table.X.Values[0]), excelRows[0].Split('\t')[1]);
+        Assert.Equal(number(table.Y.Values[0]), excelRows[1].Split('\t')[0]);
+        Assert.Equal(number(doc.Read(table, 0)), excelRows[1].Split('\t')[1]);
+        Assert.Throws<InvalidDataException>(() => RomEditor.ParseClipboard(excel));
+        Assert.Throws<InvalidDataException>(() => doc.Paste(table, 0, 0, excel));
+        doc.Paste(table, 0, 0, "11\t12\t13\t14\n21\t22\t23\t24\n31\t32\t33\t34\n41\t42\t43\t44");
+        Assert.Equal(44, doc.Read(table, 3 * table.Columns + 3), 4);
+        doc.Apply([new(table, 0, 10), new(table, right, 30), new(table, bottom * table.Columns, 50), new(table, bottom * table.Columns + right, 90),
+            new(table, table.Columns + 1, 7), new(table, 4, 123)], "Corners");
+        double outside = doc.Read(table, 4);
+        double topLeft = doc.Read(table, 0), topRight = doc.Read(table, right), bottomLeft = doc.Read(table, bottom * table.Columns), bottomRight = doc.Read(table, bottom * table.Columns + right);
+        double x = (table.X.Values[1] - table.X.Values[0]) / (table.X.Values[right] - table.X.Values[0]);
+        double y = (table.Y.Values[1] - table.Y.Values[0]) / (table.Y.Values[bottom] - table.Y.Values[0]);
+        double linear = (topLeft * (1 - x) + topRight * x) * (1 - y) + (bottomLeft * (1 - x) + bottomRight * x) * y;
+        doc.Interpolate(table, 0, 0, right, bottom, "2D");
+        Assert.Equal(linear, doc.Read(table, table.Columns + 1), 4);
+        Assert.Equal(outside, doc.Read(table, 4), 4);
+        doc.Undo();
+        static double Ease(double t) => (1 - Math.Cos(Math.PI * t)) / 2;
+        double sx = Ease(x), sy = Ease(y);
+        double smoothed = (topLeft * (1 - sx) + topRight * sx) * (1 - sy) + (bottomLeft * (1 - sx) + bottomRight * sx) * sy;
+        doc.Interpolate(table, 0, 0, right, bottom, "Smooth 2D");
+        Assert.Equal(topLeft, doc.Read(table, 0), 4);
+        Assert.Equal(topRight, doc.Read(table, right), 4);
+        Assert.Equal(bottomRight, doc.Read(table, bottom * table.Columns + right), 4);
+        Assert.Equal(smoothed, doc.Read(table, table.Columns + 1), 4);
+        Assert.NotEqual(linear, doc.Read(table, table.Columns + 1), 4);
+        Assert.Equal(outside, doc.Read(table, 4), 4);
+        var curve = doc.Definition.Tables.First(t => t.Name.StartsWith("MAF Calibration", StringComparison.Ordinal) && t.Columns > 100);
+        string curveAxes = RomEditor.FormatAxesClipboard(curve);
+        Assert.Equal(curve.X.Name, curveAxes.Split('\n')[0]);
+        Assert.Equal(curve.X.Values.Length + 1, curveAxes.Split('\n').Length);
+        string curveExcel = doc.FormatExcelCurveClipboard(curve, [0, 2]);
+        Assert.StartsWith(curve.X.Name + "\t" + curve.Units, curveExcel);
+        Assert.Equal(3, curveExcel.Split('\n').Length);
+        Assert.Throws<InvalidDataException>(() => RomEditor.ParseClipboard(curveExcel));
+        doc.Apply([new(curve, 0, 10), new(curve, 3, 80), new(curve, 1, 11), new(curve, 8, 99)], "Curve ends");
+        double curveOutside = doc.Read(curve, 8);
+        double curveX = (curve.X.Values[1] - curve.X.Values[0]) / (curve.X.Values[3] - curve.X.Values[0]);
+        doc.Interpolate(curve, 0, 0, 3, 0, "Horizontal");
+        double linearCurve = doc.Read(curve, 0) * (1 - curveX) + doc.Read(curve, 3) * curveX;
+        Assert.Equal(linearCurve, doc.Read(curve, 1), 5);
+        doc.Undo();
+        doc.Interpolate(curve, 0, 0, 3, 0, "Smooth Horizontal");
+        double smoothedCurve = doc.Read(curve, 0) * (1 - Ease(curveX)) + doc.Read(curve, 3) * Ease(curveX);
+        Assert.Equal(smoothedCurve, doc.Read(curve, 1), 5);
+        Assert.NotEqual(linearCurve, doc.Read(curve, 1), 3);
+        Assert.Equal(curveOutside, doc.Read(curve, 8), 4);
+    }
 }
