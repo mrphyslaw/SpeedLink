@@ -22,9 +22,11 @@ recovery is untested. L3CGEE000 physical qualification is pending.
 1. Install the [OBDLink Windows FTDI driver](https://www.obdlink.com/support/ex/)
    if Windows does not install it automatically. Close other apps using the adapter.
 2. Open the shared connection settings, choose **OBDLink EX (experimental)**,
-   and select its COM port. Use **115200** for the initial baud rate. SpeedLink
-   temporarily sets the USB serial link to 2 Mbps after identifying the adapter.
-   This is separate from the car's 500 kbit/s CAN link.
+   and select its COM port. SpeedLink finds the adapter's current USB baud,
+   including 115200, 500000 and 2000000, then tries 2 Mbps after identifying
+   the adapter. If that switch fails, it continues at 500000 when the adapter
+   still answers. A clean disconnect restores 115200. This USB rate is separate
+   from the car's 500 kbit/s CAN link.
 3. Turn the ignition on with the engine stopped and choose **Connect**. Use the
    existing [backup](DUMP_A_ROM.md), [logging](LOGGER.md), or
    [flashing and recovery](FLASHING.md) workflow.

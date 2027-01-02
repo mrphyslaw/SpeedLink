@@ -15,7 +15,7 @@ provenance remain unverified.
 
 Install the manufacturer's Windows driver and close other diagnostic apps before connecting. SpeedLink uses FTDI D2XX for vLinker and SAE J2534 ISO 15765 for Tactrix. The self-contained x86 build loads Tactrix's 32-bit driver directly and runs on 64-bit Windows. No driver is bundled.
 
-SpeedLink manages vLinker FS baud automatically. It starts at 115200, uses 2000000 for reads and normally restores 115200 on disconnect. Only OBDLink EX shows the initial baud setting.
+SpeedLink manages vLinker FS and OBDLink EX baud automatically. It starts at 115200, uses 2000000 for reads and normally restores 115200 on disconnect. If the OBDLink EX 2 Mbps switch fails, SpeedLink continues at 500000 when the adapter still answers.
 
 The standalone programming smoke test uses generated ECU replies. The public
 programming workflow accepts twelve Gen 1 layouts, including the Mazda CX-7

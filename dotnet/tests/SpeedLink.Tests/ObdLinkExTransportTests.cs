@@ -26,6 +26,98 @@ public class ObdLinkExTransportTests
         Assert.False(serial.IsOpen);
     }
 
+    [Fact]
+    public void ProbesDefaultThenTransferThenFallbackBaudWithoutAUserSetting()
+    {
+        using var serial = new ExSerial { DeviceBaud = 0 };
+        using var link = new StnReadTransport(serial, SerialAdapterModel.ObdLinkEx, new TestClock());
+
+        var error = Assert.Throws<TransportException>(link.Initialize);
+
+        Assert.Contains("Check the USB connection, adapter power and selected COM port", error.Message);
+        Assert.Equal(
+        [
+            (StnReadTransport.DefaultBaud, "STDI"),
+            (StnReadTransport.TransferBaud, "STDI"),
+            (StnReadTransport.FallbackBaud, "STDI")
+        ], serial.Writes);
+        Assert.True(link.Failed);
+        Assert.False(link.Ready);
+    }
+
+    [Fact]
+    public void RecoversAnAdapterLeftAt500000AndRaisesTo2Mbps()
+    {
+        using var serial = new ExSerial { DeviceBaud = StnReadTransport.FallbackBaud };
+        using var link = new StnReadTransport(serial, SerialAdapterModel.ObdLinkEx, new TestClock());
+
+        link.Initialize();
+
+        Assert.True(link.Ready);
+        Assert.Equal(StnReadTransport.TransferBaud, link.Baud);
+        Assert.Equal(
+        [
+            (StnReadTransport.DefaultBaud, "STDI"),
+            (StnReadTransport.TransferBaud, "STDI"),
+            (StnReadTransport.FallbackBaud, "STDI")
+        ], serial.Writes.Take(3));
+        Assert.Contains("STSBR 2000000", serial.Commands);
+        link.Dispose();
+        Assert.Equal(StnReadTransport.DefaultBaud, serial.DeviceBaud);
+        Assert.Null(link.CloseWarning);
+    }
+
+    [Fact]
+    public void RaisesUsbBaudTo2MbpsAfterIdentityAndProtocolSetup()
+    {
+        using var serial = new ExSerial();
+        using var link = new StnReadTransport(serial, SerialAdapterModel.ObdLinkEx, new TestClock());
+
+        link.Initialize();
+
+        Assert.True(link.Ready);
+        Assert.Equal(StnReadTransport.TransferBaud, link.Baud);
+        Assert.Equal(StnReadTransport.DefaultBaud, serial.Writes[0].Baud);
+        Assert.Equal("STDI", serial.Writes[0].Command);
+        int setup = serial.Commands.IndexOf("STCSEGR1");
+        int raise = serial.Commands.IndexOf("STSBR 2000000");
+        Assert.True(setup >= 0 && raise > setup);
+        Assert.DoesNotContain("STSBR 500000", serial.Commands);
+    }
+
+    [Fact]
+    public void FallsBackTo500000WhenThe2MbpsSwitchFailsAndTheAdapterStillAnswers()
+    {
+        using var serial = new ExSerial { RejectedBauds = { StnReadTransport.TransferBaud } };
+        using var link = new StnReadTransport(serial, SerialAdapterModel.ObdLinkEx, new TestClock());
+
+        link.Initialize();
+
+        Assert.True(link.Ready);
+        Assert.Equal(StnReadTransport.FallbackBaud, link.Baud);
+        Assert.Contains("STSBR 2000000", serial.Commands);
+        Assert.Contains("STSBR 500000", serial.Commands);
+        link.Dispose();
+        Assert.Equal(StnReadTransport.DefaultBaud, serial.DeviceBaud);
+        Assert.Null(link.CloseWarning);
+    }
+
+    [Fact]
+    public void Restores115200OnACleanCloseAfterFallbackBaud()
+    {
+        using var serial = new ExSerial { RejectedBauds = { StnReadTransport.TransferBaud } };
+        using var link = new StnReadTransport(serial, SerialAdapterModel.ObdLinkEx, new TestClock());
+        link.Initialize();
+        Assert.Equal(StnReadTransport.FallbackBaud, serial.DeviceBaud);
+
+        link.Dispose();
+
+        Assert.Equal(StnReadTransport.DefaultBaud, serial.DeviceBaud);
+        Assert.Contains("STSBR 115200", serial.Commands);
+        Assert.Null(link.CloseWarning);
+        Assert.False(serial.IsOpen);
+    }
+
     [Theory]
     [InlineData("OBDLink SX r1.0.0", "STN2232 v5.13.1")]
     [InlineData("OBDLink EX r2.7.1", "STN2256 v5.13.1")]
@@ -101,7 +193,9 @@ public class ObdLinkExTransportTests
         public string Firmware { get; init; } = "STN2232 v5.13.1";
         public Func<byte[], string> Reply { get; init; } = _ => throw new InvalidOperationException("Unexpected ECU request.");
         public List<string> Commands { get; } = new();
+        public List<(int Baud, string Command)> Writes { get; } = new();
         public List<byte[]> Requests { get; } = new();
+        public HashSet<int> RejectedBauds { get; } = new();
         public int DeviceBaud { get; set; } = 115200;
         public int BaudRate { get; set; } = 115200;
         public int BytesToRead => input.Count;
@@ -110,6 +204,7 @@ public class ObdLinkExTransportTests
         public int Write(byte[] data)
         {
             string command = Encoding.ASCII.GetString(data).TrimEnd('\r');
+            Writes.Add((BaudRate, command));
             if (BaudRate != DeviceBaud) return data.Length;
             if (payloadSize is int size)
             {
@@ -129,8 +224,14 @@ public class ObdLinkExTransportTests
             }
             else if (command.StartsWith("STSBR ", StringComparison.Ordinal))
             {
-                DeviceBaud = int.Parse(command.AsSpan(6), CultureInfo.InvariantCulture);
-                Enqueue("OK\r");
+                int requested = int.Parse(command.AsSpan(6), CultureInfo.InvariantCulture);
+                if (RejectedBauds.Contains(requested))
+                    Enqueue("?\r");
+                else
+                {
+                    DeviceBaud = requested;
+                    Enqueue("OK\r");
+                }
             }
             else
             {

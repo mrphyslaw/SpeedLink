@@ -153,9 +153,11 @@ local paths; review reports before sharing them.
   OBD power and the selected COM port.
   The app uses the installed FTDI driver with 1 ms latency and restores the prior
   latency setting when closing the connection.
-- **OBDLink EX (experimental):** select its COM port and start at **115200**.
-  SpeedLink uses the installed FTDI driver and a temporary 2 Mbps serial link.
-  See the [adapter guide](ADAPTERS.md) for setup and hardware validation status.
+- **OBDLink EX (experimental):** select its COM port. SpeedLink finds the
+  adapter's current USB baud and normally uses a temporary 2 Mbps serial link.
+  If that switch fails, it continues at 500000 when the adapter still answers.
+  A clean disconnect restores 115200. See the [adapter guide](ADAPTERS.md) for
+  setup and hardware validation status.
 - **J2534 devices** appear by name in the same adapter list. Install the manufacturer's
   32-bit 04.04 driver with ISO 15765 support. Mongoose-Plus ISO/CAN3 and other
   third-party interfaces are experimental. The native Openport 2.0 remains

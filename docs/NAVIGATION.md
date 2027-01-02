@@ -2,7 +2,7 @@
 
 SpeedLink has four sections across the top. All share the adapter list and
 **Connect / Disconnect**. Choose a COM port for vLinker FS or OBDLink EX.
-Only OBDLink EX shows the initial baud setting. Select Openport, Mongoose
+SpeedLink manages the USB baud for both serial adapters. Select Openport, Mongoose
 or another compatible J2534 device directly by name.
 
 SpeedLink remembers the last valid selection. If a J2534 driver disappears,

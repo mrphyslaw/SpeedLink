@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-alpha.31
+
+- SpeedLink now handles OBDLink EX USB baud automatically. Select the COM port only. On connect it probes 115200, 2000000 and 500000, including an adapter left at 500000 by another app.
+- After the existing STDI identity check and STN2230/2231/2232 firmware check, SpeedLink tries 2 Mbps. If that switch fails, it continues at 500000 when the adapter still answers. A clean disconnect restores 115200.
+- The OBDLink EX baud control is removed. Offline tests cover probe order, 500000 recovery, 2 Mbps success, fallback to 500000, and restore on close. Physical EX testing is still unverified.
+
 ## 0.8.0-alpha.30
 
 - **Disregard pulse width and injector duty in older logs for L3M6EG000, L3M7EF000, L3M7EH000 and L3P4EM000.** SpeedLink previously displayed the fuel mass signal as milliseconds. Existing recordings keep their original numbers. Load the matching current ROM and record a new log.

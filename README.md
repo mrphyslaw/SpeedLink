@@ -4,17 +4,21 @@ SpeedLink is a free, open-source Windows app for Mazdaspeed and Mazda MPS
 ECUs. Read and back up a ROM, edit maps, log live data, diagnose engine codes,
 and flash or recover a supported ECU.
 
-**[Download SpeedLink v0.8.0-alpha.30 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.30/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.30) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
+**[Download SpeedLink v0.8.0-alpha.31 for Windows](https://github.com/mrphyslaw/SpeedLink/releases/download/v0.8.0-alpha.31/SpeedLink.exe)** · [Release notes and checksums](https://github.com/mrphyslaw/SpeedLink/releases/tag/v0.8.0-alpha.31) · [All releases](https://github.com/mrphyslaw/SpeedLink/releases)
 
 Save the portable EXE in a writable folder. The .NET runtime is included.
 **Updating an existing installation?** Replace the EXE and keep the `data`
 folder beside it. This preserves your backups, settings, recordings and
 imported definitions.
 
-**New in alpha.30** · [Four Mazda 6 logger profiles](docs/LOGGER.md#mazda-6-fuel-logging)
-now show fuel injection amount and corrected pulse width and duty estimates.
+**New in alpha.31** · [OBDLink EX](docs/ADAPTERS.md) USB baud is automatic.
+Select the COM port only. SpeedLink finds the adapter, tries 2 Mbps, and
+falls back to 500000 if that switch fails. Physical EX testing is still
+unverified.
+
 If you use L3M6EG000, L3M7EF000, L3M7EH000 or L3P4EM000, disregard pulse
 width and duty in older logs and record a fresh log with your current ROM.
+See the [Mazda 6 fuel logging notes](docs/LOGGER.md#mazda-6-fuel-logging).
 
 If you edited fuel transitions on L33XEH000,
 L35HEH000 or L37JEF000, [review the corrected thresholds](docs/EDITOR.md#fuel-transition-maps-in-alpha28)
@@ -53,7 +57,7 @@ list in the top bar. Use **Refresh devices** after installing a driver.
 | --- | --- |
 | Vgate vLinker FS USB | Select its COM port. SpeedLink handles baud automatically. |
 | Tactrix Openport 2.0 | Choose the installed Openport entry by name. |
-| OBDLink EX USB · experimental | Select its COM port and start at 115200 baud. |
+| OBDLink EX USB · experimental | Select its COM port. SpeedLink handles baud automatically. |
 | Mongoose-Plus ISO/CAN3 and other compatible J2534 devices · experimental | Choose the device directly by name. A 32-bit J2534 04.04 driver advertising ISO 15765 is required. |
 
 Each compatible PassThru driver has its own entry.

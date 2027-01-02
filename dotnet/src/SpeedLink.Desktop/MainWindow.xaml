@@ -56,7 +56,6 @@
      <ComboBox x:Name="AdapterBox" Margin="0,0,0,10" VerticalContentAlignment="Center" SelectionChanged="Adapter_Changed"/>
      <StackPanel x:Name="SerialPanel">
       <DockPanel Margin="0,0,0,7"><TextBlock Text="COM port" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="PortBox" IsEditable="True" VerticalContentAlignment="Center"/></DockPanel>
-      <DockPanel x:Name="BaudPanel" Margin="0,0,0,7"><TextBlock Text="Baud" Width="85" VerticalAlignment="Center"/><ComboBox x:Name="BaudBox" VerticalContentAlignment="Center"/></DockPanel>
      </StackPanel>
      <TextBlock x:Name="AdapterNote" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" Margin="0,0,0,8"/>
      <Button x:Name="RefreshPortsButton" Content="Refresh devices" Click="RefreshPorts_Click" HorizontalAlignment="Left"/>
