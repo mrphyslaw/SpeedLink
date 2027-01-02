@@ -14,5 +14,5 @@ $process=Start-Process -FilePath $harness -ArgumentList $arguments -WindowStyle 
 if (-not $process.WaitForExit(45000)) { $process.Kill(); throw 'Replay UI timed out.' }
 if ($process.ExitCode -ne 0) { Get-Content -LiteralPath $report -Raw; throw 'Replay UI failed.' }
 $result=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
-if ($result.passed -ne $true -or $result.channels -ne 8 -or $result.rows -ne 300 -or $result.plottedChannels -ne 6 -or (Get-FileHash -LiteralPath $source).Hash -ne $before) { throw 'Unexpected replay result or changed source.' }
+if ($result.passed -ne $true -or $result.channels -ne 8 -or $result.rows -ne 300 -or $result.plottedChannels -ne 6 -or !$result.traceColorsVerified -or !$result.plotGroupsVerified -or (Get-FileHash -LiteralPath $source).Hash -ne $before) { throw 'Unexpected replay result or changed source.' }
 Write-Output ('Replay UI passed: '+$runRoot)

@@ -32,11 +32,15 @@
    <TextBlock Grid.Column="2" Text="Zoom" Margin="18,0,8,0" VerticalAlignment="Center"/><Slider Grid.Column="3" x:Name="Zoom" Minimum="1" Maximum="100" Value="1" ValueChanged="Position_Changed" VerticalAlignment="Center"/>
    <Button x:Name="ResetZoomButton" Grid.Column="4" Content="Reset zoom" Margin="10,0,0,0" IsEnabled="False" Click="ResetZoom_Click"/>
   </Grid>
-  <Grid x:Name="ReplayBody" Grid.Row="2" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
-   <DockPanel><TextBlock DockPanel.Dock="Bottom" Text="Select up to six channels. Plots share the same time axis. Values keep their recorded units." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,0"/>
+  <Grid x:Name="ReplayBody" Grid.Row="2" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition Width="360"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Bottom" Text="Select up to six channels. Same plot group overlays checked channels. Mixed-unit overlays compare shape and timing. Values keep their recorded units." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,0"/>
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6"><StackPanel Orientation="Horizontal"><Button x:Name="OverlayButton" Content="Overlay plotted" Click="OverlayPlotted_Click" ToolTip="Put all checked channels together on one synchronized time plot"/><Button x:Name="SeparateButton" Content="Separate plots" Click="SeparatePlots_Click" Margin="6,0,0,0" ToolTip="Give each checked channel its own plot"/></StackPanel></StackPanel>
     <DataGrid x:Name="Channels" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" >
      <DataGrid.Columns><DataGridTemplateColumn Header="Plot" Width="42"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-      <DataGridTextColumn Header="Parameter" Binding="{Binding Name}" IsReadOnly="True" Width="*"/><DataGridTextColumn Header="Unit" Binding="{Binding Unit}" IsReadOnly="True" Width="65"/>
+      <DataGridTextColumn Header="Parameter" Binding="{Binding Name}" IsReadOnly="True" Width="*"/><DataGridTextColumn Header="Unit" Binding="{Binding Unit}" IsReadOnly="True" Width="52"/>
+      <DataGridTemplateColumn Header="Color" Width="52"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Background="{Binding ColorBrush}" Click="TraceColor_Click" AutomationProperties.Name="{Binding ColorLabel}" ToolTip="{Binding ColorTip}" Padding="0" MinHeight="0" MinWidth="24" Width="28" Height="20" HorizontalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+      <DataGridTemplateColumn Header="Group" Width="58"><DataGridTemplateColumn.CellTemplate><DataTemplate><ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Plot group" ToolTip="Checked channels with the same group number share one time plot"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
      </DataGrid.Columns>
     </DataGrid>
    </DockPanel>

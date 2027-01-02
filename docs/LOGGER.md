@@ -46,6 +46,13 @@ running-engine sampling behavior still require validation.
    actual or desired mixture row. Leave it blank to log lambda.
 5. Leave **Record CSV** checked to save a recording, then select **Start logging**.
    Use **Plot** to select up to six synchronized charts for logged parameters.
+   Click a **Color** swatch to open the shared palette and exact RGB picker.
+   The chosen color is remembered by channel and used again in Recordings.
+   **Plot group** puts matching numbers on one synchronized plot. **Overlay plotted**
+   stacks the current live traces; **Separate plots** gives each plotted channel
+   its own chart. Matching units share a scale. Mixed-unit overlays compare
+   shape and timing. Grouping and colors are display choices only; they do not
+   change polling, CSV bytes or the recording format.
    Choose **Hide plots** to give the table the full width on a smaller screen.
    **Show plots** brings back your chart selection. This display choice is
    remembered and has no effect on the channels being recorded. **Stop** ends
@@ -124,6 +131,9 @@ before sharing a log publicly.
 
 Selections, units and plot choices are remembered separately for each profile in
 `data/logger-settings.json`, including changes made before closing without logging.
+Live plot groups are stored in the same file. Trace colors, and recording plot
+groups, are stored by channel ID in `data/logger-traces.json` and shared by Live
+and Recordings.
 Rate, stoichiometric AFR and CSV choices are also restored on launch. Load the
 current ECU ROM again to establish its calibration; preferences do not bind a ROM.
 Invalid AFR input leaves the connection available so you can correct it and retry.
@@ -156,6 +166,9 @@ Select up to six parameters for plots with a shared elapsed-time ruler. Move
 the cursor slider or click a plot to inspect the latest preceding observation.
 Use **Zoom** to narrow the displayed time range and **Reset zoom** to show
 the whole recording while keeping the cursor on the same sample time.
+Each channel has the same **Color** picker as Live logging. **Group** overlays
+checked channels that share a number. **Overlay plotted** and **Separate plots**
+switch between one stacked view and one plot per channel.
 
 Values keep their recorded units. Missing readings and long gaps break the
 lines. Cursor readings become unavailable when their sample is too old. Plot
