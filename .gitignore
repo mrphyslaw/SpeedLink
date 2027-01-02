@@ -21,6 +21,7 @@ dotnet/publish/
 .vs/
 *.user
 
+dotnet/src/SpeedLink.Desktop/Assets/vpic.sqlite.gz
 dotnet/release/
 runtime-update.json
 runtime-update.patch

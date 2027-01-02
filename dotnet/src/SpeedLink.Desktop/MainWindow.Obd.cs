@@ -28,6 +28,7 @@ public partial class MainWindow
             };
             obdWorkspace.StopRequested += () => stop?.Cancel();
             obdWorkspace.SaveRequested += SaveObdReport;
+            obdWorkspace.ExportCodesRequested += ExportObdCodes;
             obdWorkspace.OpenReportsRequested += () => { try { string folder = Path.Combine(vault, "obd"); Directory.CreateDirectory(folder); Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true }); } catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or UnauthorizedAccessException) { StatusText.Text = e.Message; } };
         }
         ObdControls(!busy && !closing && !exportingReport && flashWorkspace?.HardwareInUse != true);
@@ -44,7 +45,7 @@ public partial class MainWindow
     }
     private void ObdControls(bool idle) => obdWorkspace?.SetAvailability(idle, ObdAvailable, transport?.ReadAttempted == true, identity, ConnectButton.IsEnabled);
     private ObdDiagnostics ObdWorkflow() => ObdAvailable && transport is IObdTransport link && !link.ReadAttempted
-        ? new(link, identity, ObdDescriptions.From(definitionSnapshot.Editors, identity?.Calibration))
+        ? new(link, identity, ObdDescriptions.Lookup(definitionSnapshot.Editors, identity?.Calibration))
         : throw new InvalidOperationException("Connect an adapter, and reconnect after any ROM read, before using engine diagnostics.");
     private Task ScanObd() => Run(async () =>
     {
@@ -82,5 +83,13 @@ public partial class MainWindow
         if (dialog.ShowDialog(this) != true) return;
         try { ObdReports.SaveNew(dialog.FileName, scan); StatusText.Text = "Diagnostic report saved · " + dialog.FileName; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { StatusText.Text = "Report could not be saved · " + e.Message; }
+    }
+    private void ExportObdCodes()
+    {
+        if (busy || obdWorkspace?.LastScan is not { } scan) return;
+        var dialog = new SaveFileDialog { Title = "Export fault codes from the last scan", Filter = "Fault codes (*.csv)|*.csv", FileName = "SpeedLink-codes-" + scan.CapturedUtc.ToString("yyyyMMdd-HHmmss") + ".csv", OverwritePrompt = true };
+        if (dialog.ShowDialog(this) != true) return;
+        try { ObdReports.SaveCodeList(dialog.FileName, scan); StatusText.Text = "Fault codes exported · " + dialog.FileName; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { StatusText.Text = "Fault codes could not be exported · " + e.Message; }
     }
 }

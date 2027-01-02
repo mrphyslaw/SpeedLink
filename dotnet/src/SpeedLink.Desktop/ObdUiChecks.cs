@@ -12,8 +12,8 @@ public partial class MainWindow
         Show(); Navigate(ObdPage); UpdateLayout();
         var page = ShowObdWorkspace();
         void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
-        Check(Resource("SpeedLink.ObdHelp.md").Contains("Ctrl+8", StringComparison.Ordinal), "Bundled diagnostics guide is missing.");
-        Check(page.ScanButton.IsEnabled && !page.ClearButton.IsEnabled && !page.SaveButton.IsEnabled && image is null, "Offline diagnostics controls are wrong.");
+        Check(Resource("SpeedLink.ObdHelp.md").Contains("Ctrl+8", StringComparison.Ordinal) && Resource("SpeedLink.ObdHelp.md").Contains("Export codes", StringComparison.Ordinal), "Bundled diagnostics guide is missing.");
+        Check(page.ScanButton.IsEnabled && !page.ClearButton.IsEnabled && !page.SaveButton.IsEnabled && !page.ExportCodesButton.IsEnabled && image is null, "Offline diagnostics controls are wrong.");
         using var peer = new ObdUiPeer();
         bool locked = false;
         peer.CheckBusy = () => Dispatcher.Invoke(() => { Check(busy && !page.ScanButton.IsEnabled && !page.ClearButton.IsEnabled && !ConnectButton.IsEnabled && !ReadButton.IsEnabled, "Diagnostics did not lock competing operations."); locked = true; });
@@ -26,11 +26,27 @@ public partial class MainWindow
         await (obdConnectWork ?? throw new InvalidOperationException("Connect & read codes did not start.")); UpdateLayout();
         Check(Pages.SelectedIndex == ObdPage && page.ScanButton.IsEnabled && DisconnectButton.IsEnabled && page.ClearButton.IsEnabled && image is null, "Diagnostics connection left the page or incorrectly required a ROM.");
         Check(page.LastScan?.Stored.Value?.Single().Code == "U0121" && page.CodesGrid.Items.Count == 2 && page.FrameGrid.Items.Count == 1, "Fault or frame results were lost.");
+        Check(page.ExportCodesButton.IsEnabled && page.CodesGrid.Columns.Any(c => Equals(c.Header, "Range")), "Fault-code Range column or export is missing.");
+        var listed = page.CodesGrid.Items.Cast<ObdListedCode>().ToArray();
+        string codesPath = Path.Combine(output, "synthetic-codes.csv");
+        ObdReports.SaveCodeList(codesPath, page.LastScan!);
+        Check(listed.SequenceEqual(ObdCodeList.Shown(page.LastScan!)) && File.ReadAllText(codesPath) == ObdReports.CodeListCsv(page.LastScan!) && listed.All(row => row.Code == "U0121" && row.Range == "Generic" && row.Description != row.Code), "CSV export does not match the fault codes on screen.");
+        Check(IdentityText.Text.Contains("VIN:", StringComparison.Ordinal), "VIN identity was not shown after connect.");
         var firstScan = page.LastScan;
         DisconnectButton.RaiseEvent(new(System.Windows.Controls.Button.ClickEvent)); await activeWork!; UpdateLayout();
         Check(transport is null && Pages.SelectedIndex == ObdPage && page.ScanButton.IsEnabled && !DisconnectButton.IsEnabled, "Disconnect left Diagnostics or failed to restore connection controls.");
         page.ScanButton.RaiseEvent(new(System.Windows.Controls.Button.ClickEvent)); await obdConnectWork!; UpdateLayout();
         Check(Pages.SelectedIndex == ObdPage && page.LastScan is not null && !ReferenceEquals(page.LastScan, firstScan), "Reconnect did not replace the previous scan on Diagnostics.");
+        DisconnectButton.RaiseEvent(new(System.Windows.Controls.Button.ClickEvent)); await activeWork!; UpdateLayout();
+        firstScan = page.LastScan;
+        offlineConnectionFactory = () => (peer, null, new("synthetic", peer.Adapter, null, "L3M6EG000L3T60A1") { ChassisId = "GG3P123456" });
+        page.ScanButton.RaiseEvent(new(System.Windows.Controls.Button.ClickEvent)); await obdConnectWork!; UpdateLayout();
+        Check(Pages.SelectedIndex == ObdPage && page.LastScan is not null && !ReferenceEquals(page.LastScan, firstScan) &&
+            identity?.Vin is null && identity?.ChassisId == "GG3P123456" &&
+            IdentityText.Text.Contains("Chassis ID: GG3P123456", StringComparison.Ordinal) &&
+            IdentityText.Text.Contains("VIN decode skipped", StringComparison.Ordinal) &&
+            page.ScanButton.IsEnabled && page.ClearButton.IsEnabled,
+            "Chassis-only Identify did not keep diagnostics usable without a VIN decode.");
         using var readSession = new ObdUiPeer { ReadAttempted = true };
         transport = readSession;
         Controls();
@@ -55,7 +71,7 @@ public partial class MainWindow
         }
         Width = MinWidth; Height = MinHeight; UpdateLayout();
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle); UpdateLayout();
-        Check(page.CodesGrid.ActualWidth > 500 && page.CodesGrid.ActualHeight > 140 && page.ScanButton.IsVisible && page.SaveButton.IsVisible, "Minimum diagnostics layout is clipped.");
+        Check(page.CodesGrid.ActualWidth > 500 && page.CodesGrid.ActualHeight > 140 && page.ScanButton.IsVisible && page.SaveButton.IsVisible && page.ExportCodesButton.IsVisible, "Minimum diagnostics layout is clipped.");
         Check(page.CodesGrid.Columns.Sum(c => c.ActualWidth) <= page.CodesGrid.ActualWidth, "Diagnostic columns did not fit the smaller window.");
         CaptureWorkbench(Path.Combine(output, "Diagnostics-Minimum.png"));
         UiTheme.Apply(originalAppearance, greenForHighValues);
@@ -80,10 +96,11 @@ public partial class MainWindow
         var migrated = ShortcutPreferences.Load(legacyPath);
         Check(migrated[ShortcutAction.FindMap] == oldChord && migrated[ShortcutAction.Diagnostics] is null && migrated[ShortcutAction.SaveRom] == EditorPane.Shortcuts[ShortcutAction.SaveRom], "New diagnostics shortcut overwrote existing user bindings.");
         page.ResetForConnection();
-        Check(page.LastScan is null && page.CodesGrid.Items.Count == 0 && !page.SaveButton.IsEnabled, "Previous ECU results survived a new connection.");
+        Check(page.LastScan is null && page.CodesGrid.Items.Count == 0 && !page.SaveButton.IsEnabled && !page.ExportCodesButton.IsEnabled, "Previous ECU results survived a new connection.");
         return new { passed = true, hardwareAccessed = false, readCodes = true, clearAndRescan = true, beforeReportRetained = true,
             permanentCodesRemain = true, controlsLocked = locked, romNotRequired = image is null, unknownOutcome = true,
-            navigationShortcut = true, shortcutMigration = true, newConnectionClearsResults = true, samePageConnectReadDisconnect = true, sharedAdapterSettings = true, capturedThemes = new[] { "Light", "Dark" }, pages = Pages.Items.Count };
+            navigationShortcut = true, shortcutMigration = true, newConnectionClearsResults = true, samePageConnectReadDisconnect = true, sharedAdapterSettings = true, capturedThemes = new[] { "Light", "Dark" }, pages = Pages.Items.Count,
+            rangeColumn = true, csvExport = true, chassisDecodeSkipped = true };
     }
     private sealed class ObdUiPeer : IObdTransport
     {

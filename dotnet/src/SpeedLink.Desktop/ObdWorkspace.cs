@@ -9,10 +9,10 @@ namespace SpeedLink.Desktop;
 
 internal sealed class ObdWorkspace : UserControl
 {
-    internal event Action? ScanRequested, ClearRequested, StopRequested, SaveRequested, ConnectRequested, OpenReportsRequested;
+    internal event Action? ScanRequested, ClearRequested, StopRequested, SaveRequested, ExportCodesRequested, ConnectRequested, OpenReportsRequested;
     internal ObdScan? LastScan { get; private set; }
     internal readonly Button ScanButton = new() { Content = "Read codes" }, ClearButton = new() { Content = "Clear codes…" },
-        StopButton = new() { Content = "Stop" }, SaveButton = new() { Content = "Save report…" };
+        StopButton = new() { Content = "Stop" }, SaveButton = new() { Content = "Save report…" }, ExportCodesButton = new() { Content = "Export codes…" };
     private bool connectedHere;
     private bool reconnectForScan;
     internal readonly TextBlock ConnectionText = new(), StatusText = new() { Text = "Select the shared adapter above and choose Connect & read codes. No ROM file is required." },
@@ -28,17 +28,19 @@ internal sealed class ObdWorkspace : UserControl
         ConnectionText.Margin = new(0, 0, 0, 10); top.Children.Add(ConnectionText);
         var actions = new WrapPanel { Margin = new(0, 0, 0, 10) };
         ScanButton.SetResourceReference(StyleProperty, "PrimaryButton");
-        foreach (var button in new[] { ScanButton, ClearButton, StopButton, SaveButton }) actions.Children.Add(button);
+        foreach (var button in new[] { ScanButton, ClearButton, StopButton, SaveButton, ExportCodesButton }) actions.Children.Add(button);
         var reports = new Button { Content = "Open reports" }; reports.Click += (_, _) => OpenReportsRequested?.Invoke(); actions.Children.Add(reports);
         ScanButton.Click += (_, _) => { if (connectedHere && !reconnectForScan) ScanRequested?.Invoke(); else ConnectRequested?.Invoke(); }; ClearButton.Click += (_, _) => ClearRequested?.Invoke();
         StopButton.Click += (_, _) => StopRequested?.Invoke(); SaveButton.Click += (_, _) => SaveRequested?.Invoke();
+        ExportCodesButton.Click += (_, _) => ExportCodesRequested?.Invoke();
+        ExportCodesButton.ToolTip = "Save the fault codes from the last scan as CSV.";
         top.Children.Add(actions);
         StatusText.Margin = new(0, 0, 0, 8); top.Children.Add(StatusText);
         SummaryText.FontWeight = FontWeights.SemiBold; SummaryText.Margin = new(0, 0, 0, 6); top.Children.Add(SummaryText);
         ServiceText.Margin = new(0, 0, 0, 12); top.Children.Add(ServiceText);
         var tabs = new TabControl();
         tabs.SetResourceReference(BackgroundProperty, "PanelBrush"); tabs.SetResourceReference(BorderBrushProperty, "LineBrush");
-        Columns(CodesGrid, ("Code", "Code", 90), ("Description", "Description", 0), ("Status", "Status", 135));
+        Columns(CodesGrid, ("Code", "Code", 90), ("Description", "Description", 0), ("Status", "Status", 110), ("Range", "Range", 120));
         Columns(ReadinessGrid, ("Monitor", "Monitor", 0), ("Status", "Status", 180));
         Columns(FrameGrid, ("Parameter", "Name", 0), ("Value", "Value", 135), ("Unit", "Unit", 90), ("Status", "Status", 180));
         tabs.Items.Add(new TabItem { Header = "Fault codes", Content = CodesGrid });
@@ -65,7 +67,7 @@ internal sealed class ObdWorkspace : UserControl
         ScanButton.Content = reconnectForScan ? "Reconnect & read codes" : connected ? "Read codes" : "Connect & read codes";
         ScanButton.IsEnabled = idle && (connected || canConnect);
         ClearButton.IsEnabled = idle && connected && !readSession;
-        StopButton.IsEnabled = !idle && connected; SaveButton.IsEnabled = idle && LastScan is not null;
+        StopButton.IsEnabled = !idle && connected; SaveButton.IsEnabled = ExportCodesButton.IsEnabled = idle && LastScan is not null;
         ConnectionText.Text = connected ? $"Connected · {identity?.Calibration ?? "Calibration unavailable"}" : "Adapter disconnected · use the shared adapter controls above.";
         if (reconnectForScan) ConnectionText.Text += " · Reconnect after a ROM read to use diagnostics.";
         ConnectionText.ToolTip = identity?.Adapter;
@@ -76,10 +78,7 @@ internal sealed class ObdWorkspace : UserControl
     internal void ShowScan(ObdScan scan)
     {
         LastScan = scan;
-        var rows = new List<object>();
-        void Add(ObdResult<IReadOnlyList<ObdCode>> section, string status)
-        { if (section.Value is not null) rows.AddRange(section.Value.Select(c => (object)new { c.Code, c.Description, Status = status })); }
-        Add(scan.Stored, "Stored"); Add(scan.Pending, "Pending"); Add(scan.Permanent, "Permanent"); CodesGrid.ItemsSource = rows;
+        CodesGrid.ItemsSource = ObdCodeList.Shown(scan);
         string Count(ObdResult<IReadOnlyList<ObdCode>> s) => s.Status == ObdStatus.Supported ? (s.Value?.Count ?? 0).ToString(CultureInfo.InvariantCulture) : Label(s.Status);
         ServiceText.Text = $"Stored: {Count(scan.Stored)} · Pending: {Count(scan.Pending)} · Permanent: {Count(scan.Permanent)}";
         var issues = new[] { ("Readiness", scan.Readiness.Status, scan.Readiness.Detail), ("Stored", scan.Stored.Status, scan.Stored.Detail),
@@ -108,7 +107,7 @@ internal sealed class ObdWorkspace : UserControl
         LastScan = null; CodesGrid.ItemsSource = ReadinessGrid.ItemsSource = FrameGrid.ItemsSource = null;
         SummaryText.Text = ServiceText.Text = FreezeText.Text = ""; ServiceText.ToolTip = FreezeText.ToolTip = null;
         StatusText.Text = "Connected to a new adapter session. Choose Read codes to capture this ECU's current results.";
-        SaveButton.IsEnabled = false;
+        SaveButton.IsEnabled = ExportCodesButton.IsEnabled = false;
     }
     internal void ShowDisconnected()
     {

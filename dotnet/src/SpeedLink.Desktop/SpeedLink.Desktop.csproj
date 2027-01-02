@@ -14,6 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../../firmware/gen2/driver.bin" LogicalName="SpeedLink.Gen2FlashDriver.bin" />
+    <EmbeddedResource Include="Assets/vpic.sqlite.gz" Condition="Exists('Assets/vpic.sqlite.gz')" LogicalName="SpeedLink.Vpic.sqlite.gz" />
     <Resource Include="Assets/SpeedLink.ico" />
     <ProjectReference Include="../SpeedLink.Core/SpeedLink.Core.csproj" />
     <ProjectReference Include="../SpeedLink.Serial/SpeedLink.Serial.csproj" />

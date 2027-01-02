@@ -1,0 +1,16 @@
+Mazda diagnostic trouble code descriptions bundled with SpeedLink are copied
+from https://github.com/kees/scantool
+commit ce6257abd33887ec7acb6abb7ee76c021425e3ab
+file codes/codes-Mazda.txt.
+
+A Mazda code that had two different lines in the source file is omitted.
+The source spelling lmmobilizer is corrected to Immobilizer.
+
+Copyright (C) 2010 ScanTool.net LLC.
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+SpeedLink distributes this copy under GPL-3.0-or-later. The repository
+LICENSE is that text.
