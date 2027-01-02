@@ -32,6 +32,8 @@ foreach ($mode in @('record-stop', 'connection-failure', 'identity-change')) {
     if ($mode -ne 'connection-failure' -and ($result.startStopCycles -ne 3 -or !$result.restartWithoutReconnectVerified -or !$result.immediateStopVerified -or !$result.separateRecordingsVerified -or !$result.recordingOffRestartVerified)) { throw "Logger restart regression missing: $calibration" }
     if ($mode -eq 'identity-change' -and !$result.identityChangeRejected) { throw "Logger identity-change regression missing: $calibration" }
     if ($mode -ne 'connection-failure' -and !$result.latestRecordingShortcutVerified) { throw "Latest-recording shortcut regression missing: $calibration" }
+    if ($mode -ne 'connection-failure' -and !$result.traceColorsAndPlotGroupsVerified) { throw "Trace color and plot group regression missing: $calibration" }
+    if ($mode -eq 'record-stop' -and !(Test-Path -LiteralPath (Join-Path $folder 'logger.overlay.png'))) { throw "Missing live overlay screenshot: $calibration" }
     if ($mode -eq 'connection-failure' -and ($result.startStopCycles -ne 1 -or !$result.connectionReleased -or $result.faultRequests -ne 1)) { throw "Logger failure cleanup regression missing: $calibration" }
     $reports += $result
 }

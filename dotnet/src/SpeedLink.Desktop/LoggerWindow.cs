@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using Microsoft.Win32;
 using SpeedLink.Core;
 
@@ -24,10 +25,29 @@ internal sealed class LoggerRow(LoggerChannel channel) : INotifyPropertyChanged
     public string Id => Channel.Id;
     public string Name => Channel.Name;
     public string Group => Channel.Group;
+    public IReadOnlyList<string> PlotGroups => LogViewerWorkspace.TraceGroups;
+    private string plotGroup = "1";
+    public string PlotGroup { get => plotGroup; set { if (plotGroup == value || !PlotGroups.Contains(value)) return; plotGroup = value; Changed(nameof(PlotGroup)); } }
+    public string ColorTip => $"Choose color for {Name}. Palette and exact RGB values are in the picker.";
+    public string ColorLabel => $"Choose color for {Name}";
     public IReadOnlyList<string> Units => Channel.DisplayUnits;
     private bool selected, plotted, canEdit = true;
     public bool Plotted { get => plotted; set { if (plotted == value) return; plotted = value; Changed(nameof(Plotted)); } }
     private string unit = channel.Unit;
+    private string color = TracePalette.Colors[0];
+    public string Color
+    {
+        get => color;
+        set
+        {
+            if (!TracePalette.TryNormalize(value, out var normalized) || color == normalized) return;
+            color = normalized;
+            ColorBrush = TracePalette.Brush(normalized);
+            Changed(nameof(Color));
+            Changed(nameof(ColorBrush));
+        }
+    }
+    public Brush ColorBrush { get; private set; } = TracePalette.Brush(TracePalette.Colors[0]);
     public bool Selected { get => selected; set { selected = value; Changed(nameof(Selected)); } }
     public bool CanEdit { get => canEdit; set { canEdit = value; Changed(nameof(CanEdit)); } }
     public string Unit { get => unit; set { unit = value; Changed(nameof(Unit)); } }
@@ -107,15 +127,18 @@ public partial class MainWindow
     private long loggerScans;
     private LoggerPreferences loggerPreferences = new();
     private bool loggerSettingsReady, configuringLogger;
+    private bool changingLivePlotGroups;
     private GridLength visiblePlotsWidth = new(1, GridUnitType.Star);
     private bool loggerPlotsHidden;
+    private string TraceChoicesPath => System.IO.Path.Combine(vault, "logger-traces.json");
     private static readonly string[] EssentialChannels = ["engine_rpm", "absolute_load", "boost_pressure", "actual_lambda", "desired_lambda",
         "fuel_rail_pressure", "desired_fuel_rail_pressure", "injection_pulsewidth", "injection_window_degrees", "maximum_injection_pulse", "injector_duty_cycle", "knock_retard", "boost_air_temperature", "relative_throttle_position"];
     private string LoggerFolder => System.IO.Path.Combine(vault, "logs");
 
     private void InitializeLogger()
     {
-        RecordingsPane.ConfigureLibrary(LoggerFolder, () => activeRecordingPath);
+        RecordingsPane.ConfigureLibrary(LoggerFolder, () => activeRecordingPath, TraceChoicesPath);
+        RecordingsPane.TraceColorChanged += ApplyRecordedTraceColor;
         ConfigureLoggerProfile(definitionSnapshot.LoggerFor("L38KEH000")!);
         LoggerGrid.RowHeight = double.NaN;
         LoggerGrid.ItemsSource = loggerRows;
@@ -132,6 +155,11 @@ public partial class MainWindow
         if (loggerSettingsReady) RememberLoggerProfile();
         var saved = loggerPreferences.ForProfile(profile.Id).ToDictionary(c => c.Id, StringComparer.Ordinal);
         var previous = loggerRows.ToDictionary(row => row.Id, row => (row.Selected, row.Unit, row.Plotted));
+        var colors = TraceChoiceStore.Load(TraceChoicesPath);
+        var usedColors = profile.ChannelIds.Select(id => colors.GetValueOrDefault(id)?.Color)
+            .OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var usedPlotGroups = profile.ChannelIds.Select(id => loggerPreferences.LivePlotGroups.GetValueOrDefault(id))
+            .OfType<string>().Where(group => LogViewerWorkspace.TraceGroups.Contains(group)).ToHashSet(StringComparer.Ordinal);
         configuringLogger = true;
         loggerDefinition = profile; loggerCalibration = null; loggerRows.Clear();
         LoggerRomText.Text = "Load the current ECU backup for its logger calibration.";
@@ -143,6 +171,17 @@ public partial class MainWindow
             var row = new LoggerRow(channel) { Selected = previous.TryGetValue(channel.Id, out var prior) ? prior.Selected : EssentialChannels.Contains(channel.Id, StringComparer.Ordinal) };
             row.Plotted = previous.TryGetValue(channel.Id, out prior) ? prior.Plotted : new[] { "engine_rpm", "boost_pressure", "actual_lambda" }.Contains(channel.Id);
             if (previous.TryGetValue(channel.Id, out prior) && row.Units.Contains(prior.Unit)) row.Unit = prior.Unit;
+            string? chosen = colors.GetValueOrDefault(channel.Id)?.Color;
+            if (chosen is null) chosen = TracePalette.NextAvailableColor(usedColors, loggerRows.Count);
+            row.Color = chosen;
+            usedColors.Add(chosen);
+            if (loggerPreferences.LivePlotGroups.GetValueOrDefault(channel.Id) is { } plotGroup && row.PlotGroups.Contains(plotGroup))
+                row.PlotGroup = plotGroup;
+            else
+            {
+                row.PlotGroup = row.PlotGroups.First(group => !usedPlotGroups.Contains(group));
+                usedPlotGroups.Add(row.PlotGroup);
+            }
             if (saved.TryGetValue(channel.Id, out var choice))
             {
                 row.Selected = choice.Selected;
@@ -153,6 +192,10 @@ public partial class MainWindow
             row.PropertyChanged += (_, e) =>
             {
                 if (configuringLogger) return;
+                if (e.PropertyName == nameof(LoggerRow.PlotGroup))
+                {
+                    if (!changingLivePlotGroups) { RememberLivePlotGroups(); SaveLoggerSettings(); DrawLoggerChart(); }
+                }
                 if (e.PropertyName == nameof(LoggerRow.Selected) && IsLoaded) Controls();
                 if (e.PropertyName == nameof(LoggerRow.Plotted))
                 {
@@ -387,7 +430,69 @@ public partial class MainWindow
     }
     private bool drawingLogger;
     private readonly Dictionary<string, LiveLoggerChart> liveCharts = new(StringComparer.Ordinal);
+    private void LiveTraceColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: LoggerRow row }) PickLiveTraceColor(row.Id);
+    }
+    private void ApplyRecordedTraceColor(string id, string color)
+    {
+        var row = loggerRows.FirstOrDefault(row => row.Id == id);
+        if (row is null) return;
+        row.Color = color;
+        DrawLoggerChart();
+    }
+    private void PickLiveTraceColor(string id)
+    {
+        var row = loggerRows.FirstOrDefault(row => row.Id == id);
+        if (row is null) return;
+        var picker = new TraceColorPicker(row.Color, "live and recorded channel") { Owner = this };
+        if (picker.ShowDialog() != true || picker.ChosenColor is not { } color) return;
+        if (!TraceChoiceStore.UpdateColor(TraceChoicesPath, row.Id, color))
+        {
+            StatusText.Text = "Trace color could not be saved in the SpeedLink data folder.";
+            return;
+        }
+        row.Color = color;
+        RecordingsPane.ApplyLiveTraceColor(row.Id, color);
+        DrawLoggerChart();
+    }
     private TextBlock? emptyLoggerChart;
+    private void LoggerGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (LoggerGroupColumn is null) return;
+        LoggerGroupColumn.Visibility = e.NewSize.Width >= 700 ? Visibility.Visible : Visibility.Collapsed;
+    }
+    private void LoggerOverlay_Click(object sender, RoutedEventArgs e) => OverlayLivePlotted();
+    private void LoggerSeparate_Click(object sender, RoutedEventArgs e) => SeparateLivePlots();
+
+    internal void OverlayLivePlotted()
+    {
+        var plotted = loggerRows.Where(row => row.Selected && row.Plotted).ToArray();
+        if (plotted.Length < 2) return;
+        ChangeLivePlotGroups(plotted.Select(row => (row, plotted[0].PlotGroup)));
+    }
+
+    internal void SeparateLivePlots()
+    {
+        var plotted = loggerRows.Where(row => row.Selected && row.Plotted).ToArray();
+        if (plotted.Length < 2) return;
+        ChangeLivePlotGroups(plotted.Select((row, index) => (row, LogViewerWorkspace.TraceGroups[index])));
+    }
+
+    private void ChangeLivePlotGroups(IEnumerable<(LoggerRow Row, string Group)> choices)
+    {
+        changingLivePlotGroups = true;
+        try { foreach (var (row, group) in choices) row.PlotGroup = group; }
+        finally { changingLivePlotGroups = false; }
+        RememberLivePlotGroups();
+        SaveLoggerSettings();
+        DrawLoggerChart();
+    }
+
+    private void RememberLivePlotGroups()
+    {
+        foreach (var row in loggerRows) loggerPreferences.LivePlotGroups[row.Id] = row.PlotGroup;
+    }
     private void LoggerPlots_Click(object sender, RoutedEventArgs e)
     {
         SetLoggerPlotsHidden(!loggerPlotsHidden);
@@ -414,20 +519,25 @@ public partial class MainWindow
         drawingLogger = true;
         try
         {
-            var charts = loggerRows.Where(r => r.Plotted && r.Selected).Take(6).ToArray();
-            foreach (string id in liveCharts.Keys.Where(id => !charts.Any(r => r.Id == id)).ToArray()) liveCharts.Remove(id);
-            if (charts.Length == 0)
+            var plotted = loggerRows.Where(r => r.Plotted && r.Selected).Take(6).ToArray();
+            var groups = plotted.GroupBy(row => row.PlotGroup)
+                .OrderBy(group => int.Parse(group.Key, CultureInfo.InvariantCulture))
+                .Select(group => (Group: group.Key, Rows: group.ToArray(), Key: group.First().Id)).ToArray();
+            if (LoggerOverlayButton is not null) LoggerOverlayButton.IsEnabled = plotted.Length > 1 && groups.Length > 1;
+            if (LoggerSeparateButton is not null) LoggerSeparateButton.IsEnabled = plotted.Length > 1 && groups.Length < plotted.Length;
+            foreach (string id in liveCharts.Keys.Where(id => !groups.Any(group => group.Key == id)).ToArray()) liveCharts.Remove(id);
+            if (groups.Length == 0)
             {
                 emptyLoggerChart ??= new TextBlock { Text = "Select Log and Plot for up to six parameters.", Foreground = UiTheme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new(12) };
                 if (LoggerPlots.Children.Count != 1 || !ReferenceEquals(LoggerPlots.Children[0], emptyLoggerChart))
                 { LoggerPlots.Children.Clear(); LoggerPlots.Children.Add(emptyLoggerChart); }
                 return;
             }
-            foreach (var row in charts) if (!liveCharts.ContainsKey(row.Id)) liveCharts.Add(row.Id, new());
-            if (LoggerPlots.Children.Count != charts.Length || charts.Where((row, index) => !ReferenceEquals(LoggerPlots.Children[index], liveCharts[row.Id])).Any())
-            { LoggerPlots.Children.Clear(); foreach (var row in charts) LoggerPlots.Children.Add(liveCharts[row.Id]); }
+            foreach (var group in groups) if (!liveCharts.ContainsKey(group.Key)) liveCharts.Add(group.Key, new(PickLiveTraceColor));
+            if (LoggerPlots.Children.Count != groups.Length || groups.Where((group, index) => !ReferenceEquals(LoggerPlots.Children[index], liveCharts[group.Key])).Any())
+            { LoggerPlots.Children.Clear(); foreach (var group in groups) LoggerPlots.Children.Add(liveCharts[group.Key]); }
             DateTimeOffset? first = null, last = null;
-            foreach (var row in charts)
+            foreach (var row in plotted)
                 if (row.Points.Count > 0)
                 {
                     if (first is null || row.Points[0].Time < first) first = row.Points[0].Time;
@@ -436,7 +546,7 @@ public partial class MainWindow
             var end = last ?? DateTimeOffset.UtcNow;
             double seconds = first is null ? 30 : Math.Clamp((end - first.Value).TotalSeconds, 1, 30);
             var start = end.AddSeconds(-seconds); double width = Math.Max(100, LoggerPlots.ActualWidth - 24);
-            foreach (var row in charts) liveCharts[row.Id].Update(row, start, end, seconds, width);
+            foreach (var group in groups) liveCharts[group.Key].Update(group.Group, group.Rows, start, end, seconds, width);
         }
         finally { drawingLogger = false; }
     }
@@ -467,6 +577,7 @@ public partial class MainWindow
     {
         if (!loggerSettingsReady) return;
         RememberLoggerProfile();
+        RememberLivePlotGroups();
         loggerPreferences.Target = LoggerRateBox.SelectedValue is int target ? target : 0;
         loggerPreferences.Stoich = StoichBox.Text; loggerPreferences.Record = RecordCsvBox.IsChecked == true;
         loggerPreferences.HidePlots = loggerPlotsHidden;

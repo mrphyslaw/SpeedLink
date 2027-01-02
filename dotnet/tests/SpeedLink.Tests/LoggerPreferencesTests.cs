@@ -25,9 +25,11 @@ public sealed class LoggerPreferencesTests
         var prefs = new LoggerPreferences { Target = 20, Stoich = "14.0", ActiveCalibration = "L3CGEE000" };
         prefs.Profiles["one"] = [new("engine_rpm", false, "rpm", false)];
         prefs.Profiles["two"] = [new("engine_rpm", true, "RPM", true), new("battery_voltage", true, "V", true)]; prefs.Save(path);
+        prefs.LivePlotGroups["engine_rpm"] = "2"; prefs.Save(path);
         var loaded = LoggerPreferences.Load(path);
         Assert.Equal(20, loaded.Target); Assert.Equal("14.0", loaded.Stoich); Assert.Equal("L3CGEE000", loaded.ActiveCalibration);
         Assert.False(loaded.ForProfile("one").Single().Selected); Assert.Equal(2, loaded.ForProfile("two").Count);
+        Assert.Equal("2", loaded.LivePlotGroups["engine_rpm"]);
         Assert.Empty(Directory.GetFiles(folder.Path, "*.pending-*"));
     }
 
@@ -49,6 +51,8 @@ public sealed class LoggerPreferencesTests
     [InlineData("{\"version\":2,\"channels\":null}")]
     [InlineData("{\"version\":2,\"profiles\":null}")]
     [InlineData("{\"version\":2,\"channels\":[{\"id\":\"a\",\"unit\":\"V\"},{\"id\":\"a\",\"unit\":\"V\"}]}")]
+    [InlineData("{\"version\":3,\"livePlotGroups\":{\"engine_rpm\":\"0\"}}")]
+    [InlineData("{\"version\":3,\"livePlotGroups\":null}")]
     public void Unsupported_or_invalid_settings_are_rejected(string json)
     {
         using var folder = new TempFolder(); string path = Path.Combine(folder.Path, "settings.json"); File.WriteAllText(path, json);

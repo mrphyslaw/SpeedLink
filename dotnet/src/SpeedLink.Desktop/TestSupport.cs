@@ -279,6 +279,7 @@ public partial class MainWindow
         LoggerPlotsButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); UpdateLayout();
         if (!LoggerPlotPanel.IsVisible || !loggerRows.Where(row => row.Plotted).Select(row => row.Id).SequenceEqual(plottedBeforeHide))
             throw new InvalidOperationException("Showing plots did not restore the panel and channel choices.");
+        if (!faultExpected) ExerciseLiveOverlay(screenshot);
         var report = new Dictionary<string, object?>
         {
             ["passed"] = true, ["mode"] = "offline UI fixture, no hardware", ["channels"] = loggerRows.Count,
@@ -290,6 +291,7 @@ public partial class MainWindow
             ["recordingOffRestartVerified"] = !faultExpected, ["identityChangeRejected"] = changeIdentity is not null,
             ["latestRecordingShortcutVerified"] = !faultExpected,
             ["minimumWindowLayoutVerified"] = true, ["sixPlotLimitVerified"] = true,
+            ["traceColorsAndPlotGroupsVerified"] = !faultExpected,
             ["calibration"] = profile.SoftwareIds.Single(), ["profile"] = profile.Id,
             ["ecuCalibration"] = completeIdentity, ["matchingRomBound"] = romPath is not null,
             ["profileSwitchClearedCalibration"] = true,

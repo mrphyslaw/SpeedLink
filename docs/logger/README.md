@@ -15,7 +15,8 @@ See the [adapter matrix](../ADAPTERS.md) and [Gen 2 scope](../GEN2.md).
 
 Select the parameters you need, choose display units and leave **Record CSV**
 checked to capture the session. Use **Plot** to select up to six synchronized
-charts for logged parameters.
+charts for logged parameters. Choose a channel color, or put matching plot
+groups on one stacked trace. Separate plots remain available.
 The **Hz** column reports each channel's measured rate.
 
 This screenshot uses simulated values and rates. A separate powered L3M6EG000
@@ -29,7 +30,9 @@ bench ECU passed read-only queries and recording through vLinker FS and Tactrix.
 Choose **Logging → Recordings** to open a recording without an adapter. Select
 up to six channels and move the shared cursor along the elapsed-time ruler.
 Use **Zoom** to inspect part of the run and **Reset zoom** to show the full run.
-Missing readings appear as gaps. This screenshot uses the bundled synthetic example log.
+Missing readings appear as gaps. Channel colors match Live logging. Matching
+group numbers overlay traces; **Separate plots** restores one chart per channel.
+This screenshot uses the bundled synthetic example log.
 
 ## First recording
 

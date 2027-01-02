@@ -14,6 +14,8 @@ public sealed class LoggerPreferences
     public bool HidePlots { get; set; }
     public string? ActiveCalibration { get; set; }
     public Dictionary<string, LoggerChannelPreference[]> Profiles { get; set; } = new(StringComparer.Ordinal);
+    // Live display layout is independent of recorded-log group choices.
+    public Dictionary<string, string> LivePlotGroups { get; set; } = new(StringComparer.Ordinal);
     // Preserve all version-one IDs until their profiles have been selected, including
     // IDs absent from the startup profile. Profile-specific choices take precedence.
     public LoggerChannelPreference[] Channels { get; set; } = [];
@@ -25,8 +27,13 @@ public sealed class LoggerPreferences
         using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (input.Length > 131072) throw new InvalidDataException("Logger settings file is too large.");
         var value = JsonSerializer.Deserialize<LoggerPreferences>(input, options) ?? throw new InvalidDataException("Invalid logger settings.");
-        if (value.Version is not (1 or 2 or 3) || value.Stoich is null || value.Stoich.Length > 128 || value.Profiles is null || value.Profiles.Count > 32 || value.Channels is null)
+        if (value.Version is not (1 or 2 or 3) || value.Stoich is null || value.Stoich.Length > 128 || value.Profiles is null || value.Profiles.Count > 32 || value.Channels is null
+            || value.LivePlotGroups is null || value.LivePlotGroups.Count > 1024)
             throw new InvalidDataException("Invalid logger settings version or limits.");
+        if (value.LivePlotGroups.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 80 || pair.Value is null
+            || !int.TryParse(pair.Value, out int group) || group < 1 || group > 128
+            || pair.Value != group.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            throw new InvalidDataException("Invalid live plot groups.");
         static void Validate(LoggerChannelPreference[] rows)
         {
             if (rows.Length > 128 || rows.Any(r => r is null || string.IsNullOrWhiteSpace(r.Id) || r.Id.Length > 80 || r.Unit is null || r.Unit.Length > 80) || rows.Select(r => r.Id).Distinct(StringComparer.Ordinal).Count() != rows.Length)
