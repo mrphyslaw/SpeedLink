@@ -104,7 +104,7 @@ public partial class EditorWorkspace : UserControl
         SaveButton.IsEnabled = document is not null; CompareButton.IsEnabled = document is not null;
         UndoButton.IsEnabled = document?.CanUndo == true; RedoButton.IsEnabled = document?.CanRedo == true;
         UndoButton.ToolTip = document?.UndoDescription; RedoButton.ToolTip = document?.RedoDescription;
-        foreach (var control in new Control[] { OperandBox, SetMapButton, AddMapButton, MultiplyMapButton, InterpolationBox, InterpolateMapButton })
+        foreach (var control in new Control[] { OperandBox, SetMapButton, AddMapButton, MultiplyMapButton, InterpolationBox, InterpolateMapButton, SmoothMapButton })
             control.IsEnabled = table is not null && !table.IsChoice;
         FitMapButton.IsEnabled = CommandMap.table is not null;
         NoMapPanel.Visibility = table is null ? Visibility.Visible : Visibility.Collapsed;
@@ -362,6 +362,29 @@ public partial class EditorWorkspace : UserControl
             EditorStatus.Text = CurveList ? "Breakpoints and values copied at full precision" : "Values copied at full precision";
         });
     }
+    private void CopyAxes_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(CommandMap, this)) { CommandMap.CopyAxes_Click(sender, e); return; }
+        if (table is null) return; Attempt(() =>
+        {
+            Clipboard.SetText(RomEditor.FormatAxesClipboard(table));
+            EditorStatus.Text = "Axis breakpoints copied at full precision";
+        });
+    }
+    private void CopyExcel_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(CommandMap, this)) { CommandMap.CopyExcel_Click(sender, e); return; }
+        if (document is null || table is null) return; Attempt(() =>
+        {
+            if (CurveList)
+            {
+                var selected = SelectedIndices(); if (selected.Length == 0) throw new InvalidOperationException("Select cells first.");
+                Clipboard.SetText(document.FormatExcelCurveClipboard(table, selected));
+            }
+            else { var r = Rectangle(); Clipboard.SetText(document.FormatExcelClipboard(table, r.Left, r.Top, r.Right, r.Bottom)); }
+            EditorStatus.Text = "Axis headers and values copied for Excel";
+        });
+    }
     private void Paste_Click(object sender, RoutedEventArgs e)
     {
         if (!ReferenceEquals(CommandMap, this)) { CommandMap.Paste_Click(sender, e); return; }
@@ -369,6 +392,8 @@ public partial class EditorWorkspace : UserControl
     }
     private void Interpolate_Click(object sender, RoutedEventArgs e) =>
         Interpolate(CurveList ? "Horizontal" : ((ComboBoxItem)InterpolationBox.SelectedItem).Content.ToString()!);
+    private void Smooth_Click(object sender, RoutedEventArgs e) =>
+        Interpolate(CurveList ? "Smooth Horizontal" : "Smooth " + ((ComboBoxItem)InterpolationBox.SelectedItem).Content.ToString()!);
     private void Reset_Click(object sender, RoutedEventArgs e) { if (!ReferenceEquals(CommandMap, this)) { CommandMap.Reset_Click(sender, e); return; } if (document is not null && table is not null) { RefreshScalar(); Attempt(() => document.Reset(table, SelectedIndices(), Baseline)); } }
     private void Undo_Click(object sender, RoutedEventArgs e) { if (!ReferenceEquals(CommandMap, this)) { CommandMap.Undo_Click(sender, e); return; } MapGrid.CancelEdit(); RefreshScalar(); document?.Undo(); }
     private void Redo_Click(object sender, RoutedEventArgs e) { if (!ReferenceEquals(CommandMap, this)) { CommandMap.Redo_Click(sender, e); return; } MapGrid.CancelEdit(); RefreshScalar(); document?.Redo(); }

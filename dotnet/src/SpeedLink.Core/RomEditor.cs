@@ -178,22 +178,26 @@ public sealed class RomEditor
     public void Interpolate(TuningTable table, int left, int top, int right, int bottom, string direction)
     {
         if (table.IsChoice || left < 0 || right >= table.Columns || top < 0 || bottom >= table.Rows || right < left || bottom < top) throw new ArgumentException("Select a numeric rectangle.");
-        if (direction is not ("Horizontal" or "Vertical" or "2D")) throw new ArgumentException("Unknown interpolation direction.");
-        bool horizontal = direction != "Vertical", vertical = direction != "Horizontal";
+        bool smooth = direction.StartsWith("Smooth ", StringComparison.Ordinal);
+        string axis = smooth ? direction["Smooth ".Length..] : direction;
+        if (axis is not ("Horizontal" or "Vertical" or "2D")) throw new ArgumentException("Unknown interpolation direction.");
+        bool horizontal = axis != "Vertical", vertical = axis != "Horizontal";
         if (horizontal && left == right || vertical && top == bottom) throw new ArgumentException("Select at least two endpoints in each interpolation direction.");
-        static double Weight(double[] axis, int start, int end, int index)
+        static double Weight(double[] values, int start, int end, int index)
         {
-            double span = axis[end] - axis[start];
+            double span = values[end] - values[start];
             if (span == 0 || !double.IsFinite(span)) throw new InvalidDataException("Interpolation endpoints must have different axis values.");
-            return (axis[index] - axis[start]) / span;
+            return (values[index] - values[start]) / span;
         }
+        static double Ease(double t) => (1 - Math.Cos(Math.PI * t)) / 2;
         double V(int row, int col) => Read(table, row * table.Columns + col);
         var edits = new List<CellEdit>();
         for (int row = top; row <= bottom; row++) for (int col = left; col <= right; col++)
         {
             double wx = horizontal ? Weight(table.X.Values, left, right, col) : 0;
             double wy = vertical ? Weight(table.Y.Values, top, bottom, row) : 0;
-            double value = direction switch
+            if (smooth) { wx = Ease(wx); wy = Ease(wy); }
+            double value = axis switch
             {
                 "Horizontal" => V(row, left) * (1 - wx) + V(row, right) * wx,
                 "Vertical" => V(top, col) * (1 - wy) + V(bottom, col) * wy,
@@ -202,6 +206,47 @@ public sealed class RomEditor
             edits.Add(new(table, row * table.Columns + col, value));
         }
         Apply(edits, direction + " interpolation: " + table.Name);
+    }
+    static string ClipboardNumber(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+    static string RowHeader(TuningTable table, int row) =>
+        table.Bits.Length > 0 ? table.BitNames[row] : table.Rows > 1 ? ClipboardNumber(table.Y.Values[row]) : table.Units;
+    static string ColumnHeader(TuningTable table, int col) =>
+        table.Columns > 1 ? ClipboardNumber(table.X.Values[col]) : "Value";
+    /// <summary>Tab-separated X and Y breakpoints for a new spreadsheet. Axes stay read-only.</summary>
+    public static string FormatAxesClipboard(TuningTable table)
+    {
+        if (table.Rows == 1 && table.Columns > 16)
+            return table.X.Name + "\n" + string.Join('\n', table.X.Values.Select(ClipboardNumber));
+        if (table.Rows > 1)
+            return table.Y.Name + " / " + table.X.Name + "\t" + string.Join('\t', table.X.Values.Select(ClipboardNumber)) + "\n" +
+                string.Join('\n', table.Y.Values.Select(ClipboardNumber));
+        return table.X.Name + "\t" + string.Join('\t', table.X.Values.Select(ClipboardNumber));
+    }
+    /// <summary>Tab-separated axis headers and selected values. Paste still expects values without headers.</summary>
+    public string FormatExcelClipboard(TuningTable table, int left, int top, int right, int bottom)
+    {
+        if (left < 0 || right >= table.Columns || top < 0 || bottom >= table.Rows || right < left || bottom < top)
+            throw new ArgumentException("Select a numeric rectangle.");
+        if (table.Rows == 1 && table.Columns > 16)
+            return FormatExcelCurveClipboard(table, Enumerable.Range(left, right - left + 1));
+        return FormatExcelTableClipboard(table, left, top, right, bottom);
+    }
+    public string FormatExcelCurveClipboard(TuningTable table, IEnumerable<int> indices)
+    {
+        var selected = indices.Distinct().Order().ToArray();
+        if (table.Rows != 1 || selected.Length == 0 || selected[0] < 0 || selected[^1] >= table.Count)
+            throw new ArgumentException("Select curve points first.");
+        return table.X.Name + "\t" + table.Units + "\n" + string.Join('\n', selected
+            .Select(i => ClipboardNumber(table.X.Values[i]) + "\t" + ClipboardNumber(Read(table, i))));
+    }
+    string FormatExcelTableClipboard(TuningTable table, int left, int top, int right, int bottom)
+    {
+        var header = table.Rows > 1 || table.Columns > 1 ? table.Y.Name + " / " + table.X.Name : table.Name;
+        var lines = new List<string> { header + "\t" + string.Join('\t', Enumerable.Range(left, right - left + 1).Select(c => ColumnHeader(table, c))) };
+        for (int row = top; row <= bottom; row++)
+            lines.Add(RowHeader(table, row) + "\t" + string.Join('\t', Enumerable.Range(left, right - left + 1)
+                .Select(c => ClipboardNumber(Read(table, row * table.Columns + c)))));
+        return string.Join('\n', lines);
     }
     public static double[][] ParseClipboard(string text)
     {

@@ -58,7 +58,8 @@ Double-click a numeric cell, enter a value using a decimal point, and press
 Enter. Drag or Shift-click to select a rectangle. Axis names label the column
 and row breakpoints directly; their distinct header bands stay visible while
 scrolling. The selected cells highlight their row and column headers.
-Static breakpoints are read-only.
+Static breakpoints are read-only. **Edit → Copy axes** copies the open map’s
+X and Y breakpoints so you can paste them into a new Excel sheet.
 
 Cell colors show values relative to the open map. In both themes, the default
 scale runs from green for low values through amber at the midpoint to red for
@@ -83,10 +84,11 @@ Choose **Table only** for a compact breakpoint/value list. Its width follows
 the text size and it scrolls when the available height cannot show every row.
 Returning to **Table beside graph** restores the previous divider position.
 
-Copy includes both columns at full precision. Paste accepts a value column,
-matching breakpoint/value rows, or one horizontal row of three or more values.
-Supplied breakpoints must match, and the whole paste must fit. Interpolate uses
-the physical X-axis values between the first and last selected points.
+Copy includes both columns at full precision. **Copy for Excel** adds the axis
+name and value-unit headers. Paste accepts a value column, matching
+breakpoint/value rows, or one horizontal row of three or more values.
+Supplied breakpoints must match, and the whole paste must fit. Interpolate and
+Smooth use the physical X-axis values between the first and last selected points.
 
 ## Work on a selection
 
@@ -95,8 +97,11 @@ the physical X-axis values between the first and last selected points.
 | Set | Replace selected values with the amount in the box. |
 | Add | Add the amount to each selected value. Use a negative amount to subtract. |
 | × | Multiply each selected value by the amount. For example, 1.1 applies 110%. |
-| Copy / Paste | Use tab-separated values without headers. Paste starts at the upper-left selected cell and must fit completely. |
-| Interpolate | Fill between selected endpoints using physical axis values: Horizontal along X, Vertical along Y, or 2D between four corners. |
+| Copy / Paste | Copy uses tab-separated values without headers. Paste starts at the upper-left selected cell and must fit completely. |
+| Copy axes | Copy the open map’s X and Y breakpoints, tab-separated, for a new Excel sheet. Axes stay read-only. |
+| Copy for Excel | Copy the selected values with axis headers, tab-separated, so one paste builds a usable sheet. Paste still expects values without headers. |
+| Interpolate | Fill the selected cells between their endpoints using physical axis values: Horizontal along X, Vertical along Y, or 2D between four corners. |
+| Smooth | Fill the selected cells with a smooth curve through those same endpoints, weighted by the physical axis values. Cells outside the selection stay unchanged. |
 | Reset selection to baseline | Restore selected cells from the chosen comparison baseline. |
 
 Undo/Redo restores complete operations and exact prior bytes. The latest 200
@@ -315,9 +320,10 @@ unassign an action, **Use default** to reset one, or **Restore all defaults**
 to reset the list. **Save shortcuts** applies the changes and remembers them
 for the next launch. Menus show the assigned keys.
 
-Right-click selected grid cells for copy, paste, reset, adjustments and
-interpolation. **Map → Edit tools** opens the row for entering an amount
-and applying bulk operations. Choose the baseline from **Map → Comparison baseline**.
+Right-click selected grid cells for copy, copy axes, copy for Excel, paste,
+reset, adjustments, interpolation and smoothing. **Map → Edit tools** opens
+the row for entering an amount and applying bulk operations. Choose the
+baseline from **Map → Comparison baseline**.
 
 Use **View → Appearance** for System, Light, or Dark. System uses the Windows
 app theme. SpeedLink remembers the choice.
@@ -345,7 +351,7 @@ app theme. SpeedLink remembers the choice.
 | Shift+Q / Shift+A | Increase / decrease selected values by ten steps. |
 | Shift+H / Shift+V | Interpolate the selected rectangle horizontally / vertically. |
 | Ctrl+Z / Ctrl+Y | Undo/Redo ROM operations when a text field is not being edited. |
-| Ctrl+C / Ctrl+V | Copy/paste selected table values; in a focused text field, edit its text. |
+| Ctrl+C / Ctrl+V | Copy/paste selected table values; in a focused text field, edit its text. Use **Copy axes** or **Copy for Excel** when the sheet also needs breakpoints. |
 | Enter / Escape in a single-value field | Apply / cancel typing. |
 
 While a text field or drop-down has focus, SpeedLink leaves keyboard input to that control.
@@ -377,7 +383,7 @@ layout. Save open work before reopening the ROM to use it; importing does not
 change existing edits or their definition. [Definition import](DEFINITIONS.md)
 explains supported files and restoring a bundled copy.
 
-Axis editing, patch installation, smoothing, tune-project history and log-to-map
+Axis editing, patch installation, tune-project history and log-to-map
 overlays are not included. Offline checks do not validate engine behavior.
 
 [Editor screenshots](editor/README.md) · [Documentation index](README.md)

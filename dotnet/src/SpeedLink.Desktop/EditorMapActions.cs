@@ -147,6 +147,8 @@ public partial class EditorWorkspace
             actions.Items.Clear();
             bool values = HasEditableCells;
             AddAction(actions, "Copy", Shortcuts.Label(ShortcutAction.Copy), () => Copy_Click(this, new()), MapGrid.SelectedCells.Count > 0);
+            AddAction(actions, "Copy axes", "", () => CopyAxes_Click(this, new()), table is not null);
+            AddAction(actions, "Copy for Excel", "", () => CopyExcel_Click(this, new()), MapGrid.SelectedCells.Count > 0);
             AddAction(actions, "Paste", Shortcuts.Label(ShortcutAction.Paste), () => Paste_Click(this, new()), values);
             AddAction(actions, "Reset to " + ComparisonName.Replace("_", "__", StringComparison.Ordinal),
                 Shortcuts.Label(ShortcutAction.ResetCells), () => Reset_Click(this, new()), values);
@@ -158,6 +160,9 @@ public partial class EditorWorkspace
             actions.Items.Add(new Separator());
             AddAction(actions, "Interpolate horizontally", Shortcuts.Label(ShortcutAction.InterpolateAcross), () => Interpolate("Horizontal"), values && table!.Columns > 1);
             AddAction(actions, "Interpolate vertically", Shortcuts.Label(ShortcutAction.InterpolateDown), () => Interpolate("Vertical"), values && table!.Rows > 1);
+            AddAction(actions, "Smooth horizontally", "", () => Interpolate("Smooth Horizontal"), values && table!.Columns > 1);
+            AddAction(actions, "Smooth vertically", "", () => Interpolate("Smooth Vertical"), values && table!.Rows > 1);
+            AddAction(actions, "Smooth 2D", "", () => Interpolate("Smooth 2D"), values && table!.Columns > 1 && table.Rows > 1);
         };
         var paneMenu = MapContextMenu();
         PaneDragArea.ContextMenu = paneMenu;
