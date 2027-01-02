@@ -21,7 +21,7 @@ try
     }
     else throw new ArgumentException("Adapter must be vlinker or tactrix.");
     var identity=ReadWorkflow.Identify(link);
-    var workflow=new ObdDiagnostics(link,identity,ObdDescriptions.From(TuningDefinition.Known,identity.Calibration));
+    var workflow=new ObdDiagnostics(link,identity,ObdDescriptions.Lookup(TuningDefinition.Known,identity.Calibration));
     var scan=workflow.Scan(); ObdReports.SaveNew(Path.Combine(output,"scan.json"),scan);
     if(args.Contains("--clear"))
     {

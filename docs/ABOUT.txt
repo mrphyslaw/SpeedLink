@@ -5,6 +5,8 @@ Bundled .NET runtime: {runtime}
 Workbench alpha
 ROM reading, verified backups, offline ROM editing, live logging and engine diagnostics.
 Read/clear engine fault codes, MIL/readiness and available freeze frame without a ROM.
+Generic OBD-II and Mazda descriptions, a Range column, and CSV export of the last scan.
+Offline VIN decode confirms Mazdaspeed3, Mazdaspeed6 or CX-7 turbo; a chassis ID skips decode.
 Confirmed clearing retains before/after reports and sends Clear once; permanent codes remain under ECU control.
 ECU → Diagnostics opens with the assignable Ctrl+8 shortcut.
 ECU, Editor, Logging and Flash & Recovery share adapter settings and Connect/Disconnect across the top.

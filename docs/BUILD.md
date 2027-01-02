@@ -30,6 +30,11 @@ dotnet test SpeedLink.slnx -c Release --no-restore
 ./tools/Publish-Windows.ps1 -Output publish
 ```
 
+Publish downloads the current NHTSA vPICList_lite plain release, builds the
+offline VIN catalog subset, and embeds it in the executable. The catalog gzip is
+not stored in Git. The first Identify extracts it to
+`%LOCALAPPDATA%\SpeedLink\vpic.sqlite`. Decoding does not use the network.
+
 The result is **`dotnet/publish/SpeedLink.exe`**, a self-contained Windows x86
 executable. Users do not need to install .NET. Runtime libraries may extract to
 a temporary folder, while backups stay in `data` beside the EXE. Help, licenses

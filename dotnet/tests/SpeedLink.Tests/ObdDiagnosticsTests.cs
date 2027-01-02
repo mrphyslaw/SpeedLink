@@ -59,6 +59,9 @@ public sealed class ObdDiagnosticsTests
         Assert.Equal(85, scan.FreezeFrame.Value.Values.Single(v => v.Pid == 5).Value);
         Assert.Equal(50.19607843137255, scan.FreezeFrame.Value.Values.Single(v => v.Pid == 4).Value);
         Assert.DoesNotContain(peer.Requests, r => r[0] == 4 || r[0] == 2 && r[1] == 0x10);
+        Assert.Equal("Manufacturer", ObdProtocol.CodeRange("P1131"));
+        Assert.Equal("Generic", ObdProtocol.CodeRange("P0133"));
+        Assert.Equal("Manufacturer", ObdProtocol.CodeRange("C1234"));
     }
 
     [Fact]
@@ -159,12 +162,101 @@ public sealed class ObdDiagnosticsTests
     }
 
     [Fact]
+    public void CodeListCsvCopiesShownCodesAndLeavesEveryOtherCodeOut()
+    {
+        using var folder = new TempFolder(); using var peer = new ObdPeer();
+        string? Describe(string code) => code switch
+        {
+            "P0100" => "Mass or Volume Air Flow \"A\", sensor",
+            "P0122" => null,
+            _ => throw new InvalidOperationException(code)
+        };
+        var scan = new ObdDiagnostics(peer, describe: Describe).Scan();
+        Assert.Equal(
+        [
+            new ObdListedCode("P0100", "Mass or Volume Air Flow \"A\", sensor", "Stored", "Generic"),
+            new ObdListedCode("P0122", "P0122", "Stored", "Generic"),
+            new ObdListedCode("P0122", "P0122", "Pending", "Generic")
+        ], ObdCodeList.Shown(scan));
+        string path = Path.Combine(folder.Path, "codes.csv");
+        ObdReports.SaveCodeList(path, scan);
+        const string expected =
+            "\"Code\",\"Description\",\"Status\",\"Range\"\r\n" +
+            "\"P0100\",\"Mass or Volume Air Flow \"\"A\"\", sensor\",\"Stored\",\"Generic\"\r\n" +
+            "\"P0122\",\"P0122\",\"Stored\",\"Generic\"\r\n" +
+            "\"P0122\",\"P0122\",\"Pending\",\"Generic\"\r\n";
+        Assert.Equal(expected, File.ReadAllText(path));
+        byte[] saved = File.ReadAllBytes(path);
+        Assert.Throws<IOException>(() => ObdReports.SaveCodeList(path, scan));
+        Assert.Equal(saved, File.ReadAllBytes(path));
+
+        var partial = new ObdScan(DateTimeOffset.UnixEpoch, "synthetic", null,
+            new(ObdStatus.CommunicationError, null, "missing"),
+            new(ObdStatus.Supported, []),
+            new(ObdStatus.NotAttempted, null, "not read"),
+            new(ObdStatus.Supported, [new ObdCode("C1234", "shown, \"text\"")]),
+            new(ObdStatus.Supported, new ObdFreezeFrame("P0100", [], "frame")),
+            false);
+        Assert.Equal([new ObdListedCode("C1234", "shown, \"text\"", "Permanent", "Manufacturer")], ObdCodeList.Shown(partial));
+        Assert.Equal("\"Code\",\"Description\",\"Status\",\"Range\"\r\n\"C1234\",\"shown, \"\"text\"\"\",\"Permanent\",\"Manufacturer\"\r\n", ObdReports.CodeListCsv(partial));
+
+        using var broken = new ObdPeer { BreakStored = true };
+        var failed = new ObdDiagnostics(broken).Scan();
+        Assert.Empty(ObdCodeList.Shown(failed));
+        string emptyPath = Path.Combine(folder.Path, "empty.csv");
+        ObdReports.SaveCodeList(emptyPath, failed);
+        Assert.Equal("\"Code\",\"Description\",\"Status\",\"Range\"\r\n", File.ReadAllText(emptyPath));
+    }
+
+    [Fact]
     public void DescriptionsUseMatchingDefinitionsAndPreserveUnknownCodeNumbers()
     {
         var describe = ObdDescriptions.From(TuningDefinition.Known, "L38KEG000L3T6021");
         Assert.NotNull(describe("P0012")); Assert.DoesNotContain("DTC Reporting", describe("P0012")!);
         Assert.Null(describe("P3FFF"));
-        Assert.Equal("P3FFF", Assert.Single(ObdProtocol.Codes(3, [0x43, 1, 0x3F, 0xFF], describe)).Code);
+        var unknown = Assert.Single(ObdProtocol.Codes(3, [0x43, 1, 0x3F, 0xFF], describe));
+        Assert.Equal("P3FFF", unknown.Code);
+        Assert.Equal("P3FFF", unknown.Description);
+    }
+
+    [Fact]
+    public void GenericListDescribesStandardCodesAndLeavesOtherCodesRaw()
+    {
+        Assert.Equal(9299, DtcDescriptions.GenericCount);
+        Assert.Equal("https://github.com/Wal33D/dtc-database", DtcDescriptions.Repository);
+        Assert.Equal("04c43d72e7db7197658b6f72fe582c5076d9eee8", DtcDescriptions.Commit);
+        Assert.Equal("Random/Multiple Cylinder Misfire Detected", DtcDescriptions.Generic("P0300"));
+        Assert.Equal("Catalyst System Efficiency Below Threshold Bank 1", DtcDescriptions.Generic("P0420"));
+        Assert.Equal("Driver Frontal Stage 1 Deployment Control", DtcDescriptions.Generic("B0001"));
+        Assert.Equal("TCS Control Channel A Valve 1", DtcDescriptions.Generic("C0001"));
+        Assert.Equal("High Speed CAN Communication Bus", DtcDescriptions.Generic("U0001"));
+        Assert.Equal("Lost Communication With Anti-Lock Brake System (ABS) Control Module A", DtcDescriptions.Generic("U0121"));
+        Assert.Null(DtcDescriptions.Generic("P1105"));
+        Assert.Null(DtcDescriptions.Generic("P3FFF"));
+        var described = Assert.Single(ObdProtocol.Codes(3, [0x43, 1, 0x03, 0x00], DtcDescriptions.Generic));
+        Assert.Equal("Random/Multiple Cylinder Misfire Detected", described.Description);
+    }
+
+    [Fact]
+    public void DiagnosticLookupPrefersMazdaTextThenGenericThenDefinition()
+    {
+        var definitions = ObdDescriptions.From(TuningDefinition.Known, "L3M7EF000");
+        Assert.Equal("Variable air duct valve circuit", definitions("P1410"));
+        var describe = ObdDescriptions.Lookup(TuningDefinition.Known, "L3M7EF000");
+        Assert.Equal("Random/Multiple Cylinder Misfire Detected", describe("P0300"));
+        Assert.Equal("EGR Boost Solenoid Valve Stuck", describe("P1410"));
+        Assert.Equal("Bypass Air Solenoid '1' Circuit", describe("P1508"));
+        Assert.Null(describe("P3FFF"));
+        Assert.Equal("P3FFF", Assert.Single(ObdProtocol.Codes(3, [0x43, 1, 0x3F, 0xFF], describe)).Description);
+        Assert.Equal(DtcMake.Mazda, DtcDescriptions.MakeFor("L3M7EF000"));
+        Assert.Equal(DtcMake.Mazda, DtcDescriptions.MakeFor("L37JEF000"));
+        Assert.Equal(DtcMake.Mazda, DtcDescriptions.MakeFor("L3CGEE000"));
+        Assert.Equal(DtcMake.Unknown, DtcDescriptions.MakeFor("NOT-A-CAL"));
+        Assert.Equal(DtcMake.Unknown, DtcDescriptions.MakeFor("6HM8C"));
+        Assert.Null(ObdDescriptions.Lookup(TuningDefinition.Known, "6HM8C")("P1508"));
+        Assert.Equal(167, DtcDescriptions.MazdaCount);
+        Assert.Equal("https://github.com/kees/scantool", DtcDescriptions.ManufacturerRepository);
+        Assert.Equal("ce6257abd33887ec7acb6abb7ee76c021425e3ab", DtcDescriptions.ManufacturerCommit);
     }
 
     [Fact]

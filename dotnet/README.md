@@ -78,6 +78,8 @@ dotnet test SpeedLink.slnx -c Release --no-restore
 ./tools/Publish-Windows.ps1 -Output publish
 ```
 
+Publish builds the offline VIN catalog before producing the EXE.
+
 The release is a self-contained **SpeedLink.exe**; users do not need to install .NET. The runtime may extract its native libraries into a temporary directory. Backups stay beside the EXE.
 
 The [logger catalog](../definitions/logging/All_ROM_Coverage.md) includes each

@@ -36,6 +36,13 @@ jobs:
           global-json-file: dotnet/global.json
       - run: node --test ../.github/scripts/*.test.mjs
       - run: dotnet restore SpeedLink.slnx --locked-mode
+      - name: Build offline VIN catalog
+        run: |
+          $gzip = Join-Path (Get-Location) 'src/SpeedLink.Desktop/Assets/vpic.sqlite.gz'
+          $cache = Join-Path $env:TEMP 'speedlink-vpic'
+          New-Item -ItemType Directory -Force -Path (Split-Path -Parent $gzip) | Out-Null
+          dotnet run --project tools/SpeedLink.VpicBuild/SpeedLink.VpicBuild.csproj -c Release --no-restore -- --gzip $gzip --cache $cache
+          if ($LASTEXITCODE -ne 0) { throw 'vPIC catalog build failed.' }
       - run: dotnet test SpeedLink.slnx -c Release --no-restore --logger "trx;LogFileName=CSharp.trx" --results-directory TestResults
       - run: ./tools/Verify-Regression.ps1 -Results TestResults/CSharp.trx
       - run: ./tools/Verify-RomSaveIntegrity.ps1 -Results TestResults/CSharp.trx -Report TestResults/RomSaveIntegrity.json

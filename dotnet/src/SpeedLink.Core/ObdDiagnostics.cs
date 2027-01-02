@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -14,6 +15,7 @@ public interface IObdTransport : IReadTransport
 public enum ObdStatus { Supported, Unsupported, Rejected, CommunicationError, NotAttempted }
 public sealed record ObdResult<T>(ObdStatus Status, T? Value, string? Detail = null);
 public sealed record ObdCode(string Code, string Description);
+public sealed record ObdListedCode(string Code, string Description, string Status, string Range);
 public sealed record ObdMonitor(string Name, bool Supported, bool? Complete);
 public sealed record ObdReadiness(bool MilOn, int StoredCodeCount, string IgnitionType, IReadOnlyList<ObdMonitor> Monitors);
 public sealed record ObdFrameValue(byte Pid, string Name, double? Value, string Unit, ObdStatus Status, string? Detail = null);
@@ -49,6 +51,7 @@ public static class ObdProtocol
             throw new InvalidDataException("Malformed OBD reply, wrong service/identifier, or unexpected trailing bytes.");
     }
     public static string DecodeCode(byte high, byte low) => $"{"PCBU"[high >> 6]}{(high >> 4) & 3}{high & 15:X}{low:X2}";
+    public static string CodeRange(string code) => code.Length == 5 && (code[1] is '1' or '3') ? "Manufacturer" : "Generic";
     public static IReadOnlyList<ObdCode> Codes(byte service, byte[] reply, Func<string, string?>? describe = null)
     {
         if (service is not (3 or 7 or 0x0A) || reply.Length < 2 || reply[0] != service + 0x40)
@@ -61,7 +64,7 @@ public static class ObdProtocol
         {
             if (reply[i] == 0 && reply[i + 1] == 0) throw new InvalidDataException("Empty code inside the reported trouble-code count.");
             string code = DecodeCode(reply[i], reply[i + 1]);
-            codes.Add(new(code, describe?.Invoke(code) ?? "Description unavailable in bundled definitions"));
+            codes.Add(new(code, DtcDescriptions.Shown(code, describe?.Invoke(code))));
         }
         return codes;
     }
@@ -198,11 +201,44 @@ public sealed class ObdDiagnostics(IObdTransport transport, EcuIdentity? identit
     }
 }
 
+public static class ObdCodeList
+{
+    public static IReadOnlyList<ObdListedCode> Shown(ObdScan scan)
+    {
+        var rows = new List<ObdListedCode>();
+        Add(scan.Stored, "Stored"); Add(scan.Pending, "Pending"); Add(scan.Permanent, "Permanent");
+        return rows;
+        void Add(ObdResult<IReadOnlyList<ObdCode>> section, string status)
+        {
+            if (section.Value is null) return;
+            foreach (var code in section.Value) rows.Add(new(code.Code, code.Description, status, ObdProtocol.CodeRange(code.Code)));
+        }
+    }
+}
+
 public static class ObdReports
 {
     public static void SaveNew(string path, ObdScan scan)
     {
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 1, scope = "Engine ECU OBD over 500 kbit/s CAN (7E0/7E8)", scan }, new JsonSerializerOptions { WriteIndented = true });
+        WriteNew(path, bytes);
+    }
+
+    public static void SaveCodeList(string path, ObdScan scan) => WriteNew(path, Encoding.UTF8.GetBytes(CodeListCsv(scan)));
+
+    public static string CodeListCsv(ObdScan scan)
+    {
+        var csv = new StringBuilder();
+        csv.Append("\"Code\",\"Description\",\"Status\",\"Range\"\r\n");
+        foreach (var row in ObdCodeList.Shown(scan))
+            csv.Append('"').Append(Csv(row.Code)).Append("\",\"").Append(Csv(row.Description)).Append("\",\"").Append(Csv(row.Status)).Append("\",\"").Append(Csv(row.Range)).Append("\"\r\n");
+        return csv.ToString();
+    }
+
+    private static string Csv(string value) => value.Replace("\"", "\"\"", StringComparison.Ordinal);
+
+    private static void WriteNew(string path, byte[] bytes)
+    {
         path = Path.GetFullPath(path);
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".partial";
         try
@@ -229,5 +265,12 @@ public static partial class ObdDescriptions
             .GroupBy(m => m.Groups[1].Value).Select(g => (Code: g.Key, Names: g.Select(m => m.Groups[2].Value).Distinct().ToArray()))
             .Where(g => g.Names.Length == 1).ToDictionary(g => g.Code, g => g.Names[0], StringComparer.Ordinal);
         return code => rows.GetValueOrDefault(code);
+    }
+
+    public static Func<string, string?> Lookup(IEnumerable<TuningDefinition> definitions, string? calibration)
+    {
+        var make = DtcDescriptions.MakeFor(calibration);
+        var named = From(definitions, calibration);
+        return code => DtcDescriptions.ForMake(make, code) ?? DtcDescriptions.Generic(code) ?? named(code);
     }
 }

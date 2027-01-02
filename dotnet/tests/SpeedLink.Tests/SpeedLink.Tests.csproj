@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SpeedLink.Core/SpeedLink.Core.csproj" />
+    <ProjectReference Include="../../tools/SpeedLink.VpicBuild/SpeedLink.VpicBuild.csproj" />
     <ProjectReference Include="../../src/SpeedLink.Serial/SpeedLink.Serial.csproj" />
     <ProjectReference Include="../../src/SpeedLink.J2534/SpeedLink.J2534.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

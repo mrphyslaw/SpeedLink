@@ -1,0 +1,18 @@
+NHTSA vPIC
+
+The offline VIN decoder uses the Vehicle Product Information Catalog and Vehicle
+Listing (vPIC) published by the National Highway Traffic Safety Administration,
+part of the United States Department of Transportation.
+
+This is a work of the United States Government. Under 17 U.S.C. § 105, copyright
+protection is not available for United States Government works.
+
+Source: https://vpic.nhtsa.dot.gov/
+
+SpeedLink keeps the tables required to decode make, model, year, and engine.
+It does not include WMIYearValidChars. Publish downloads the current vPICList_lite
+plain release, builds that subset, and embeds it in the executable. The first
+Identify extracts it to %LOCALAPPDATA%\SpeedLink\vpic.sqlite. Later launches
+open that file. Decoding does not use the network.
+
+The catalog is queried with SQLite, which is in the public domain.

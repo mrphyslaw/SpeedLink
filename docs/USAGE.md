@@ -37,7 +37,9 @@ Open **ECU → Diagnostics** (Ctrl+8), select the shared adapter above, and choo
 **Connect & read codes**. Connect/Disconnect stays available in the top bar.
 Once connected, **Read codes** refreshes
 stored/pending codes, supported permanent codes, readiness and available freeze
-frame. **Save report…** exports the results. **Clear codes…** confirms the action,
+frame. Fault codes show generic OBD-II and Mazda descriptions plus a Range
+column. **Save report…** exports the results. **Export codes…** saves the last
+scan as CSV. **Clear codes…** confirms the action,
 retains current information, checks zero RPM, sends Clear once and rescans.
 Clearing resets readiness and removes freeze-frame information; faults can return.
 See the [engine diagnostics guide](DIAGNOSTICS.md). Stop logging first; reconnect
@@ -84,6 +86,9 @@ padding, and still reads the calibration. It keeps that ID separate from VINs in
 backup metadata and checks it again before reading. A chassis number does not
 identify a ROM layout: unknown calibrations can be dumped using the compatible
 read protocol, while editing and logging require their own matching definitions.
+VIN decode is skipped for a chassis ID; diagnostics and the rest of the workflow
+stay usable. A 17-character VIN may be decoded offline only to confirm
+Mazdaspeed3, Mazdaspeed6 or CX-7 turbo. Calibration remains the authority.
 
 During the backup, **ECU → Read backup** shows the current pass, bytes read, overall
 progress across both reads and elapsed time. Remaining time is estimated from

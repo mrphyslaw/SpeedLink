@@ -22,9 +22,23 @@ The freeze-frame tab shows frame 0's trigger code and the supported basic
 parameters captured by the ECU when that fault occurred. These are historical
 values. Unsupported parameters are omitted or identified explicitly.
 
-Descriptions come from the matching bundled Mazda definition where available.
-Unknown codes remain visible with their code number. A code description identifies
-the ECU's reported condition; it does not establish which component needs repair.
+The fault-code list shows the code, description, stored/pending/permanent status,
+and a **Range** of Generic or Manufacturer. For a known Mazdaspeed or CX-7
+calibration, SpeedLink prefers the bundled Mazda manufacturer list, then the
+generic OBD-II list, then a matching bundled definition name. Unknown codes stay
+visible with their code number. A code description identifies the ECU's reported
+condition; it does not establish which component needs repair.
+
+When the ECU reports a 17-character VIN, SpeedLink can decode it offline against
+the bundled NHTSA vPIC catalog to confirm Mazdaspeed3 / Mazda3 MPS, Mazdaspeed6 /
+Mazda 6 MPS, or CX-7 2.3 DISI Turbo. Decode does not use the network after the
+catalog is extracted. Calibration remains the authority for editor, logger, read
+and flash. A decode never opens another vehicle family.
+
+If the ECU reports a chassis ID instead of a VIN, SpeedLink keeps that chassis ID,
+skips decode, and leaves diagnostics, backup, logging and flashing usable. A
+failed check digit, catalog miss, or unavailable catalog also leaves the current
+workflow unchanged.
 
 ## Clear codes
 
@@ -47,8 +61,10 @@ clearing; read again if the following scan was stopped.
 ## Reports and operation limits
 
 **Save report…** creates a new JSON report without overwriting an existing file.
-Reports may contain VIN/chassis ID and calibration information; review them before
-sharing. **Open reports** opens the local folder containing clear-operation reports.
+**Export codes…** saves the fault codes from the last scan as CSV with Code,
+Description, Status and Range. Reports may contain VIN/chassis ID and calibration
+information; review them before sharing. **Open reports** opens the local folder
+containing clear-operation reports.
 Starting a new adapter connection clears the displayed scan so results from a
 previous ECU are not attributed to the new connection. Saved reports remain intact.
 

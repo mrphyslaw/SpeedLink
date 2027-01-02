@@ -210,6 +210,7 @@ public partial class MainWindow : Window
             flashWorkspace?.ResetSharedConnectionState();
             diagnosticSession?.Record("connection.ready", new { identity.Adapter, identity.Calibration, identity.VinStatus, identity.CalibrationStatus });
             LoggerIdentityChanged();
+            DecodeConnectedVin();
             ShowEcuIdentity();
             StatusText.Text = "Connected · identification recorded";
             Log(IdentityText.Text);
@@ -219,7 +220,10 @@ public partial class MainWindow : Window
     private void ShowEcuIdentity()
     {
         if (identity is not null)
-            IdentityText.Text = $"{identity.Adapter}\n{identity.VehicleIdentifierLabel}: {identity.VehicleIdentifier ?? "unavailable"}    Calibration: {identity.Calibration ?? "unavailable"}";
+        {
+            if (lastVinDecode is null && identity.Vin is { Length: 17 }) DecodeConnectedVin();
+            IdentityText.Text = identity.Adapter + "\n" + VinPresentation.IdentityLine(identity, lastVinDecode);
+        }
     }
     private async void Disconnect_Click(object sender, RoutedEventArgs e) => await Run(() => Disconnect());
     private async Task Disconnect(bool updateStatus = true)
@@ -229,6 +233,7 @@ public partial class MainWindow : Window
         transport = null;
         connection = null;
         identity = null;
+        lastVinDecode = null;
         loggerReadReconnectRequired = false;
         if (link is not null)
         {
